@@ -25,8 +25,8 @@ let { content, sectionTitle } = Astro.props;
 	<NavigationBar active="cv" />
 </header>
 
-<main class="mx-auto grid max-w-[49.6rem] grid-cols-[1fr_auto] gap-5 px-6 py-10 md:grid-cols-[1fr_4fr_1.5fr] print:max-w-[210mm] print:py-0 print:pr-0 print:pl-[0.125in]">
-	<div class="col-start-2 row-start-1 md:col-start-1">
+<main class="mx-auto grid max-w-[49.6rem] grid-cols-[1fr_auto] gap-5 px-6 py-10 resume-wide:grid-cols-[1fr_4fr_1.5fr] print:max-w-[210mm] print:py-0 print:pr-0 print:pl-[0.125in]">
+	<div class="col-start-2 row-start-1 resume-wide:col-start-1">
 		<img
 			src={photo.src}
 			width={120}
@@ -37,7 +37,7 @@ let { content, sectionTitle } = Astro.props;
 	</div>
 
 	<Stack
-		class="col-start-1 row-start-1 py-1.5 md:col-start-2"
+		class="col-start-1 row-start-1 py-1.5 resume-wide:col-start-2"
 		justifyContent="between"
 	>
 		<Stack>
@@ -62,7 +62,7 @@ let { content, sectionTitle } = Astro.props;
 	</Stack>
 
 	<Stack
-		class="col-start-2 row-start-2 md:col-start-3 md:row-start-1"
+		class="col-start-2 row-start-2 resume-wide:col-start-3 resume-wide:row-start-1"
 		alignItems="end"
 	>
 		<Text>{content.location}</Text>
@@ -84,13 +84,13 @@ let { content, sectionTitle } = Astro.props;
 		</div>
 	</Stack>
 
-	<div class="col-span-2 row-start-3 pr-[0.825rem] md:row-start-2">
+	<div class="col-span-2 row-start-3 pr-[0.825rem] resume-wide:row-start-2">
 		<Section title={sectionTitle.about}>
 			<Text html={content.about} />
 		</Section>
 	</div>
 
-	<div class="col-start-1 row-start-2 md:col-start-3">
+	<div class="col-start-1 row-start-2 resume-wide:col-start-3">
 		<Section title={sectionTitle.languages}>
 			<List items={content.languages}>
 				{
@@ -110,14 +110,14 @@ let { content, sectionTitle } = Astro.props;
 
 	<div
 		id="employmentHistory"
-		class="col-span-2 row-start-4 pr-[0.825rem] md:row-start-3"
+		class="col-span-2 row-start-4 pr-[0.825rem] resume-wide:row-start-3"
 	>
 		<Section title={sectionTitle.employmentHistory}>
 			<ExperienceList items={content.employmentHistory} />
 		</Section>
 	</div>
 
-	<div class="col-span-2 row-start-6 md:col-span-1 md:col-start-3 md:row-span-2 md:row-start-3">
+	<div class="col-span-2 row-start-6 resume-wide:col-span-1 resume-wide:col-start-3 resume-wide:row-span-2 resume-wide:row-start-3">
 		<Section title={sectionTitle.skills}>
 			<Pills items={content.skills} />
 		</Section>
@@ -138,7 +138,7 @@ let { content, sectionTitle } = Astro.props;
 		</Section>
 	</div>
 
-	<div class="col-span-2 row-start-5 md:row-start-4">
+	<div class="col-span-2 row-start-5 resume-wide:row-start-4">
 		<Section title={sectionTitle.additionalActivities}>
 			<ExperienceList items={content.additionalActivities} />
 		</Section>

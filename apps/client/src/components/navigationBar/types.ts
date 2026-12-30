@@ -1,19 +1,10 @@
+import type { TNavigationBarI18nKeys } from "#app/i18n/navigationBar/types.ts";
+
 export type TLink = {
 	id: string;
-	type: "text" | "icon";
 	url: string;
-	icon?: string | never;
-	label?: string | never;
-	isActive: boolean;
+	label: TNavigationBarI18nKeys;
 } & (
-	| {
-			type: "icon";
-			icon: "home";
-			label?: never;
-	  }
-	| {
-			type: "text";
-			icon?: never;
-			label: "CV" | "About";
-	  }
+	| { type: "icon"; icon: "home" }
+	| { type: "text" }
 );

@@ -15,10 +15,16 @@ let { title, description, keywords } = Astro.props;
 ---
 
 <BaseLayout
-	class="flex flex-col justify-between bg-[#fafafa] font-resume text-[9pt] leading-none text-[#1f1f1f] dark:bg-[#0e0e0e] dark:text-[#fafafa] print:bg-transparent! [&_strong]:font-medium"
+	class="flex flex-col justify-between bg-resume-background font-resume text-[9pt] leading-none text-resume-foreground print:bg-transparent [&_strong]:font-medium"
 	title={title}
 	description={description}
 	keywords={keywords}
 >
 	<slot />
 </BaseLayout>
+
+<style is:global>
+	@page {
+		size: A4;
+	}
+</style>
