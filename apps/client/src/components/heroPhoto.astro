@@ -10,26 +10,13 @@ let content = {
 ---
 
 <Image
-	class="photo"
+	class="m-[5px] rounded-full bg-zinc-100 bg-cover shadow-[0_0_0_5px_rgba(255,255,255,0.125)]"
 	src={photo}
 	alt={content.alt}
 	width={130}
 	quality={90}
 	densities={[1, 1.5, 2, 2.5, 3]}
 	style={{
-		"--placeholder-url": `url(${placeholder})`,
+		backgroundImage: `url(${placeholder})`,
 	}}
 />
-
-<style>
-	.photo {
-		margin: 5px;
-
-		border-radius: 100%;
-		box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.125);
-
-		background-color: var(--color-white);
-		background-image: var(--placeholder-url);
-		background-size: cover;
-	}
-</style>

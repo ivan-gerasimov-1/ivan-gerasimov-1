@@ -18,17 +18,21 @@ let { active } = Astro.props;
 let t = createBoundTranslate(locale, navigationBarI18nDictionary);
 ---
 
-<nav class="nav">
-	<div class="selector"></div>
+<nav data-navigation class="relative flex overflow-hidden rounded-b-[0.875rem] border border-t-0 border-zinc-100/5 bg-zinc-100/2.5 p-1.5 text-[0.75rem] backdrop-blur-[100px]">
+	<div class:list={[
+		"pointer-events-none absolute inset-y-1.5 left-0 rounded-lg bg-zinc-100/7.5",
+		"w-[var(--selector-width,2rem)] opacity-[var(--selector-opacity,0)]",
+		"transform-[translateX(var(--selector-start,0.375rem))_scale(var(--selector-scale,0.875))]",
+		"transition-[var(--selector-transition-property,opacity)] duration-250 ease-[cubic-bezier(0.4,1.3,0.9,1)] will-change-[transform,opacity,width]",
+	]}></div>
 	{
 		content.links.map((link) => {
 			return (
 				<a
 					class:list={[
-						"navLink",
-						{
-							active: active === link.id,
-						},
+						"relative flex cursor-default items-center justify-center rounded-lg px-4 py-1.5 md:px-5.5",
+						active === link.id &&
+							"after:absolute after:top-[calc(12.5%+12.5px)] after:left-[calc(50%-12.5px)] after:-z-1 after:size-[25px] after:rounded-full after:bg-zinc-100/50 after:blur-md",
 					]}
 					href={createI18nLink(link.url, locale)}
 				>
@@ -82,9 +86,9 @@ let t = createBoundTranslate(locale, navigationBarI18nDictionary);
 		});
 	}
 
-	let nav: HTMLElement | null = document.querySelector(".nav");
+	let nav: HTMLElement | null = document.querySelector("[data-navigation]");
 	let navLinks: NodeListOf<HTMLElement> | null =
-		document.querySelectorAll(".navLink");
+		document.querySelectorAll("[data-navigation] a");
 
 	if (nav && navLinks.length > 0) {
 		for (let navLink of navLinks) {
@@ -103,124 +107,3 @@ let t = createBoundTranslate(locale, navigationBarI18nDictionary);
 		}
 	}
 </script>
-
-<style>
-	.nav {
-		--spacing-m: 0.375rem;
-		--spacing-l: 1rem;
-		--spacing-xl: 1.375rem;
-
-		--fs-m: 0.75rem;
-
-		--c-white_7-5: oklch(from var(--color-white) l c h / 7.5%);
-		--c-white_5: oklch(from var(--color-white) l c h / 5%);
-		--c-white_2-5: oklch(from var(--color-white) l c h / 2.5%);
-
-		--c-border: var(--c-white_5);
-		--c-background: var(--c-white_2-5);
-
-		--br-inner: 0.5rem;
-		--br-outer: calc(var(--br-inner) + var(--spacing-m));
-
-		--border-100: 1px solid var(--c-border);
-
-		--transition-100: 0.15s ease-in-out;
-
-		--selector-start: var(--spacing-m);
-		--selector-width: 2rem;
-		--selector-opacity: 0;
-		--selector-transition-property: opacity;
-		--selector-scale: 0.875;
-
-		position: relative;
-
-		display: flex;
-
-		padding: var(--spacing-m);
-
-		font-family: var(--ff-monospace);
-		font-size: var(--fs-m);
-
-		border-radius: var(--br-outer);
-		border-top-left-radius: 0;
-		border-top-right-radius: 0;
-
-		border: var(--border-100);
-		border-top: none;
-
-		background-color: var(--c-background);
-
-		backdrop-filter: blur(100px);
-
-		overflow: hidden;
-	}
-
-	.navLink {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		position: relative;
-
-		padding: var(--spacing-m) var(--spacing-xl);
-
-		border-radius: var(--br-inner);
-
-		text-decoration: none;
-		color: inherit;
-		cursor: default;
-
-		@media (max-width: 48rem) {
-			& {
-				padding-inline: var(--spacing-l);
-			}
-		}
-
-		&.active {
-			&::after {
-				position: absolute;
-
-				content: "";
-
-				top: calc(12.5% + 12.5px);
-				left: calc(50% - 12.5px);
-
-				width: 25px;
-				height: 25px;
-
-				border-radius: 100%;
-
-				background-color: oklch(from var(--color-white) l c h / 50%);
-
-				filter: blur(12px);
-
-				z-index: -1;
-			}
-		}
-	}
-
-	.selector {
-		position: absolute;
-
-		top: var(--spacing-m);
-		bottom: var(--spacing-m);
-		left: 0;
-
-		width: var(--selector-width);
-
-		opacity: var(--selector-opacity);
-
-		background-color: var(--c-white_7-5);
-
-		border-radius: var(--br-inner);
-
-		transition: none 0.25s cubic-bezier(0.4, 1.3, 0.9, 1);
-		transition-property: var(--selector-transition-property);
-
-		transform: translateX(var(--selector-start)) scale(var(--selector-scale));
-
-		pointer-events: none;
-
-		will-change: transform, opacity, width;
-	}
-</style>

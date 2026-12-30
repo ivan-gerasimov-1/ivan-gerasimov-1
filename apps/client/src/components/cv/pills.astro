@@ -9,28 +9,7 @@ let { items } = Astro.props;
 ---
 
 <Optional condition={items.length}>
-	<ul class="pills font-secondary fc-primary">
-		{items.map((item) => <li>{item}</li>)}
+	<ul class="flex flex-wrap gap-1 font-mono text-[8pt] leading-[1.33]">
+		{items.map((item) => <li class="grow rounded-[5px] bg-resume-pill px-1.5 py-1 text-center">{item}</li>)}
 	</ul>
 </Optional>
-
-<style>
-	.pills {
-		display: flex;
-		flex-wrap: wrap;
-
-		gap: 0.25rem;
-
-		& li {
-			flex-grow: 1;
-
-			padding: 0.25rem 0.375rem;
-
-			background-color: var(--c-pill);
-
-			border-radius: 5px;
-
-			text-align: center;
-		}
-	}
-</style>

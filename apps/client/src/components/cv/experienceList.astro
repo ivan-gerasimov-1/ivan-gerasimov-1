@@ -35,7 +35,7 @@ let content = {
 <Stack class="gap-6 mt-4">
 	{
 		items.map((item) => (
-			<div class="item">
+			<div class="print:break-inside-avoid">
 				<Stack type="line" justifyContent="between">
 					<Text bold>{item.company}</Text>
 					<Text bold>{item.position}</Text>
@@ -51,16 +51,16 @@ let content = {
 					</Optional>
 				</Stack>
 
-				<Stack class="mt-90">
+				<Stack class="mt-1">
 					<Text type="secondary">{item.description}</Text>
 				</Stack>
 
-				<div class="mt-100">
+				<div class="mt-2.5">
 					<Text>{item.summary}</Text>
 
 					<Optional condition={item.achievements}>
 						<List
-							class="mt-100"
+							class="mt-2.5"
 							title={content.achievementsSectionTitle}
 							items={item.achievements}
 							spacing="small"
@@ -70,7 +70,7 @@ let content = {
 					</Optional>
 
 					<Optional condition={item.skills}>
-						<Text class="mt-100" type="secondary">
+						<Text class="mt-2.5" type="secondary">
 							{item.skills}
 						</Text>
 					</Optional>
@@ -79,11 +79,3 @@ let content = {
 		))
 	}
 </Stack>
-
-<style>
-	@media print {
-		.item {
-			break-inside: avoid;
-		}
-	}
-</style>

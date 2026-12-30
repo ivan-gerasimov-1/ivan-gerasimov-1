@@ -19,13 +19,15 @@ let color = Astro.props.color ?? type;
 let height = Astro.props.height ?? type;
 
 let classList = [
-	"text",
 	className,
-	`fc-${color}`,
-	`lh-${height}`,
 	{
-		bold,
-		"font-secondary": type === "secondary",
+		"font-medium": bold,
+		"font-mono text-[8pt]": type === "secondary",
+		"text-resume-muted": color === "secondary",
+		"leading-none": height === "base",
+		"leading-[1.33]": height === "secondary",
+		// Keep the first two employers on one printed page in Russian.
+		"leading-[1.55] [&:lang(ru)]:leading-[1.49]": height === "primary",
 	},
 ];
 ---
@@ -39,9 +41,3 @@ let classList = [
 		</p>
 	)
 }
-
-<style>
-	.bold {
-		font-weight: var(--fw-110);
-	}
-</style>

@@ -21,46 +21,39 @@ type Props = {
 let { content, sectionTitle } = Astro.props;
 ---
 
-<header class="header no-print">
+<header class="sticky top-0 mx-auto z-1 print:hidden">
 	<NavigationBar active="cv" />
 </header>
 
-<main class="grid">
-	<div
-		style={{
-			gridArea: "photo",
-		}}
-	>
+<main class="mx-auto grid max-w-[49.6rem] grid-cols-[1fr_auto] gap-5 px-6 py-10 md:grid-cols-[1fr_4fr_1.5fr] print:max-w-[210mm] print:py-0 print:pr-0 print:pl-[0.125in]">
+	<div class="col-start-2 row-start-1 md:col-start-1">
 		<img
 			src={photo.src}
 			width={120}
 			height={120}
 			alt="Ivan Gerasimov, headshot photo"
-			class="photo"
+			class="rounded-[15%]"
 		/>
 	</div>
 
 	<Stack
-		class="pt-95 pb-95"
-		style={{
-			gridArea: "profile",
-		}}
+		class="col-start-1 row-start-1 py-1.5 md:col-start-2"
 		justifyContent="between"
 	>
 		<Stack>
-			<h1 class="fs-primary-120">
+			<h1 class="text-[14pt]">
 				{content.name}
 			</h1>
 
-			<h2 class="mt-90 font-secondary fs-secondary-110">
+			<h2 class="mt-1 font-mono text-[10pt] leading-[1.33] text-resume-muted">
 				{content.occupation}
 			</h2>
 		</Stack>
 
-		<Stack class="mt-110">
+		<Stack class="mt-3">
 			{
 				content.links.map((link) => (
-					<Link class="mt-90" url={link.url}>
+					<Link class="mt-1" url={link.url}>
 						{link.title}
 					</Link>
 				))
@@ -69,22 +62,20 @@ let { content, sectionTitle } = Astro.props;
 	</Stack>
 
 	<Stack
-		style={{
-			gridArea: "contact",
-		}}
+		class="col-start-2 row-start-2 md:col-start-3 md:row-start-1"
 		alignItems="end"
 	>
 		<Text>{content.location}</Text>
 
-		<div class="mt-90">
+		<div class="mt-1">
 			{
 				content.contacts.map((contact) => (
-					<Stack class="mt-100" alignItems="end">
+					<Stack class="mt-2.5" alignItems="end">
 						<Text color="secondary" height="base">
 							{contact.label}
 						</Text>
 
-						<Text height="base" class="mt-90">
+						<Text height="base" class="mt-1">
 							<Link url={contact.url}>{contact.contact}</Link>
 						</Text>
 					</Stack>
@@ -93,22 +84,13 @@ let { content, sectionTitle } = Astro.props;
 		</div>
 	</Stack>
 
-	<div
-		class="pr-120"
-		style={{
-			gridArea: "about",
-		}}
-	>
+	<div class="col-span-2 row-start-3 pr-[0.825rem] md:row-start-2">
 		<Section title={sectionTitle.about}>
 			<Text html={content.about} />
 		</Section>
 	</div>
 
-	<div
-		style={{
-			gridArea: "languages",
-		}}
-	>
+	<div class="col-start-1 row-start-2 md:col-start-3">
 		<Section title={sectionTitle.languages}>
 			<List items={content.languages}>
 				{
@@ -128,26 +110,19 @@ let { content, sectionTitle } = Astro.props;
 
 	<div
 		id="employmentHistory"
-		class="pr-120"
-		style={{
-			gridArea: "employmentHistory",
-		}}
+		class="col-span-2 row-start-4 pr-[0.825rem] md:row-start-3"
 	>
 		<Section title={sectionTitle.employmentHistory}>
 			<ExperienceList items={content.employmentHistory} />
 		</Section>
 	</div>
 
-	<div
-		style={{
-			gridArea: "skills",
-		}}
-	>
+	<div class="col-span-2 row-start-6 md:col-span-1 md:col-start-3 md:row-span-2 md:row-start-3">
 		<Section title={sectionTitle.skills}>
 			<Pills items={content.skills} />
 		</Section>
 
-		<div class="mt-200"></div>
+		<div class="mt-7.5"></div>
 
 		<Section title={sectionTitle.education}>
 			<List items={content.education}>
@@ -163,57 +138,9 @@ let { content, sectionTitle } = Astro.props;
 		</Section>
 	</div>
 
-	<div
-		style={{
-			gridArea: "additionalActivities",
-		}}
-	>
+	<div class="col-span-2 row-start-5 md:row-start-4">
 		<Section title={sectionTitle.additionalActivities}>
 			<ExperienceList items={content.additionalActivities} />
 		</Section>
 	</div>
 </main>
-
-<style>
-	.header {
-		position: sticky;
-		top: 0;
-
-		margin: 0 auto 0 auto;
-
-		z-index: 1;
-	}
-
-	.grid {
-		max-width: var(--resume-width);
-
-		margin: 0 auto;
-		padding: var(--resume-padding);
-
-		display: grid;
-		grid-template-columns: 1fr 4fr 1.5fr;
-		grid-template-areas:
-			"photo profile contact"
-			"about about languages"
-			"employmentHistory employmentHistory skills"
-			"additionalActivities additionalActivities skills";
-		gap: 1.25rem;
-	}
-
-	@media (max-width: 48rem) {
-		.grid {
-			grid-template-columns: 1fr auto;
-			grid-template-areas:
-				"profile photo"
-				"languages contact"
-				"about about"
-				"employmentHistory employmentHistory"
-				"additionalActivities additionalActivities"
-				"skills skills";
-		}
-	}
-
-	.photo {
-		border-radius: 15%;
-	}
-</style>

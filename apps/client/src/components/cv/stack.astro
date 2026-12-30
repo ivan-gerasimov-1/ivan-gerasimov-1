@@ -2,9 +2,6 @@
 type Props = {
 	id?: string;
 	class?: string;
-	style?: {
-		gridArea?: string;
-	};
 	type?: "column" | "line";
 	alignItems?: "end";
 	justifyContent?: "between";
@@ -13,7 +10,6 @@ type Props = {
 let {
 	id,
 	class: className = [],
-	style,
 	type = "column",
 	alignItems,
 	justifyContent,
@@ -31,7 +27,6 @@ let {
 			"justify-between": justifyContent === "between",
 		},
 	]}
-	style={style}
 >
 	<slot />
 </div>

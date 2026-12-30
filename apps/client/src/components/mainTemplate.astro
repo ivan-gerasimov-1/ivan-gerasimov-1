@@ -15,35 +15,32 @@ let { name, role, description, email, cv, socialLinks, companies } =
 	Astro.props;
 ---
 
-<header class="header">
+<header class="sticky top-0 mx-auto">
 	<NavigationBar active="home" />
 </header>
 
-<main class="main">
-	<div class="profile">
+<main class="mx-8 mt-20 flex items-center justify-center leading-[1.4] text-zinc-300">
+	<div class="flex flex-col gap-8 md:grid md:grid-cols-[1fr_auto]">
 		<Photo />
 
-		<div class="about">
-			<h1 class="name">{name}</h1>
+		<div class="mt-4 flex flex-col justify-end md:mt-0">
+			<h1 class="font-display text-[clamp(1rem,7vw,7rem)] leading-none font-black tracking-[-0.75px] whitespace-nowrap text-zinc-100 md:tracking-[-2.75px]">{name}</h1>
 
-			<span class="role">{role}</span>
+			<span class="mt-1 text-[clamp(1rem,2vw,1.5rem)] tracking-[-0.5px]">{role}</span>
 		</div>
 
-		<div class="description" set:html={description} />
+		<div class="col-start-2 row-start-2 max-w-[40rem]" set:html={description} />
 
-		<div class="companies">
+		<div class="col-start-2 row-start-3 flex flex-wrap gap-1.5 md:grid md:grid-cols-6 md:grid-rows-2">
 			{
 				companies.map((company) => {
 					return (
 						<div
-							class="company"
-							style={{
-								gridArea: company.id,
-							}}
+							class="flex grow basis-[35%] gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+2]:col-span-3"
 						>
-							<div class="companyInfo">
+							<div class="flex grow flex-col">
 								{company.name}
-								<span class="companyYears">{company.years}</span>
+								<span class="mt-1 text-[0.625rem] opacity-62.5">{company.years}</span>
 							</div>
 
 							<Icon name={company.id} width="24px" height="24px" />
@@ -55,11 +52,11 @@ let { name, role, description, email, cv, socialLinks, companies } =
 	</div>
 </main>
 
-<footer class="footer">
+<footer class="mx-8 mt-16 mb-8">
 	<Divider />
 
-	<div class="footerContent">
-		<div class="socialLinks">
+	<div class="mx-2 mt-3 mb-2 flex flex-wrap items-end justify-between gap-4 tracking-[-0.5px] text-zinc-300">
+		<div class="grid grid-cols-[1.5rem_1.5rem_auto] gap-4">
 			<SocialLink
 				name="linkedIn"
 				url={socialLinks.linkedin.link}
@@ -80,171 +77,3 @@ let { name, role, description, email, cv, socialLinks, companies } =
 		<Link to=`mailto:${email.to}`>{email.label}</Link>
 	</div>
 </footer>
-
-<style>
-	.header {
-		position: sticky;
-		top: 0;
-
-		margin: 0 auto 0 auto;
-	}
-
-	.main {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-
-		margin: 5rem 2rem 0 2rem;
-
-		font-family: var(--ff-monospace);
-		font-size: 1rem;
-		line-height: 1.4;
-
-		color: var(--color-font-200);
-	}
-
-	.profile {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		grid-gap: 2rem;
-
-		@media (max-width: 48rem) {
-			display: flex;
-			flex-direction: column;
-		}
-	}
-
-	.about {
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-
-		@media (max-width: 48rem) {
-			margin-top: 1rem;
-		}
-	}
-
-	.name {
-		margin: 0;
-
-		font-family: var(--ff-transitional);
-		font-size: clamp(1rem, 7vw, 7rem);
-		font-weight: 900;
-
-		letter-spacing: -2.75px;
-		line-height: 1;
-		white-space: nowrap;
-
-		color: var(--color-font-100);
-
-		@media (max-width: 48rem) {
-			letter-spacing: -0.75px;
-		}
-	}
-
-	.role {
-		margin-top: 0.25rem;
-
-		font-size: clamp(1rem, 2vw, 1.5rem);
-		letter-spacing: -0.5px;
-	}
-
-	.description {
-		max-width: 40rem;
-
-		grid-column: 2;
-		grid-row: 2;
-	}
-
-	.companies {
-		display: grid;
-		grid-template-columns: repeat(6, 1fr);
-		grid-template-rows: repeat(2, 1fr);
-
-		grid-template-areas:
-			"fundraiseUp fundraiseUp fundraiseUp connio connio connio"
-			"arm arm efResearch efResearch postcardAndTag postcardAndTag";
-
-		grid-column: 2;
-		grid-row: 3;
-
-		gap: 0.375rem;
-
-		@media (max-width: 48rem) {
-			display: flex;
-			flex-wrap: wrap;
-
-			gap: 0.375rem;
-		}
-	}
-
-	.company {
-		display: flex;
-		flex-grow: 1;
-		flex-basis: 35%;
-
-		gap: 2rem;
-
-		padding: 0.75rem 0.625rem;
-
-		font-size: 0.75rem;
-		line-height: 1;
-
-		color: var(--color-font-100);
-
-		background-color: rgba(255, 255, 255, calc(0.125 / 1.75));
-
-		border: 1px solid rgba(255, 255, 255, calc(0.125 / 2));
-		border-radius: 11px;
-
-		transition: border-color 0.15s ease-in-out;
-
-		@media (max-width: 48rem) {
-			min-height: auto;
-		}
-
-		&:hover {
-			border: 1px solid rgba(255, 255, 255, 0.125);
-		}
-	}
-
-	.companyInfo {
-		display: flex;
-		flex-direction: column;
-		flex-grow: 1;
-	}
-
-	.companyYears {
-		margin-top: 0.25rem;
-
-		font-size: 0.625rem;
-
-		opacity: 0.625;
-	}
-
-	.footer {
-		margin: 4rem 2rem 2rem 2rem;
-	}
-
-	.footerContent {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: flex-end;
-
-		margin: 0.75rem 0.5rem 0.5rem 0.5rem;
-		gap: 1rem;
-
-		font-family: var(--ff-monospace);
-		font-size: 1rem;
-		letter-spacing: -0.5px;
-
-		color: var(--color-font-200);
-	}
-
-	.socialLinks {
-		display: grid;
-		grid-template-columns: 1.5rem 1.5rem auto;
-		grid-gap: 1rem;
-	}
-</style>

@@ -6,7 +6,7 @@ type Props<T = unknown> = {
 	class?: string;
 	title?: string;
 	items: T[];
-	spacing: "small" | "medium";
+	spacing?: "small" | "medium";
 };
 
 let { class: className, spacing = "medium", title, items = [] } = Astro.props;
@@ -21,31 +21,11 @@ let { class: className, spacing = "medium", title, items = [] } = Astro.props;
 		items.map(async (item) => (
 			<li
 				class:list={[
-					"listItem",
-					{
-						["mt-80"]: spacing === "small",
-						["mt-90"]: spacing === "medium",
-					},
+					"relative leading-[1.33] before:absolute before:top-[0.035rem] before:-left-2.5 before:content-['•']",
+					spacing === "small" ? "mt-0.5" : "mt-1",
 				]}
 				set:html={await Astro.slots.render("default", [item])}
 			/>
 		))
 	}
 </ul>
-
-<style>
-	.listItem {
-		position: relative;
-
-		line-height: var(--lh-secondary);
-
-		&:before {
-			position: absolute;
-
-			top: 0.035rem;
-			left: -0.625rem;
-
-			content: "•";
-		}
-	}
-</style>

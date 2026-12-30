@@ -7,22 +7,6 @@ type Props = {
 let { class: className, url } = Astro.props;
 ---
 
-<a class:list={["link", className]} href={url}>
+<a class:list={["transition-colors ease-[ease] hover:text-resume-link", className]} href={url}>
 	<slot />
 </a>
-
-<style>
-	.link {
-		color: inherit;
-
-		text-decoration: none;
-
-		transition: color 0.15s ease;
-
-		&:hover {
-			color: var(--c-link);
-
-			cursor: pointer;
-		}
-	}
-</style>

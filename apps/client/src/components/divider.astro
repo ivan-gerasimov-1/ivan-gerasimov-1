@@ -2,22 +2,4 @@
 let { class: className } = Astro.props;
 ---
 
-<hr class:list={["divider", className]} />
-
-<style>
-	.divider {
-		display: block;
-
-		margin: 0;
-
-		height: 1px;
-		width: 100%;
-
-		border: none;
-		border-radius: 2px;
-
-		background-color: var(--color-white);
-
-		opacity: 0.25;
-	}
-</style>
+<hr class:list={["h-px w-full rounded-xs border-0 bg-zinc-100 opacity-25", className]} />

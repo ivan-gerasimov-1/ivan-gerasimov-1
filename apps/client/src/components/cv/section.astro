@@ -6,15 +6,8 @@ type Props = {
 let { title } = Astro.props;
 ---
 
-<h3 class="sectionTitle">{title}</h3>
+<h3 class="text-[12pt] font-light">{title}</h3>
 
-<div class="mt-110">
+<div class="mt-3">
 	<slot />
 </div>
-
-<style>
-	.sectionTitle {
-		font-size: var(--fs-primary-110);
-		font-weight: var(--fw-90);
-	}
-</style>

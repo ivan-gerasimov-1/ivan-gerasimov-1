@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+@theme {
+	/* Keep the mobile layout through 48rem inclusive. */
+	--breakpoint-md: 48.0625rem;
+	--font-display: "Noto Serif Display", Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+	--font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+	--font-resume: "Fira Sans", sans-serif;
+	--color-resume-muted: #666;
+	--color-resume-link: #1155cc;
+	--color-resume-pill: #f3f3f3;
+}
+
+@layer base {
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--color-resume-muted: #b8b4bf;
+			--color-resume-link: #fb773c;
+			--color-resume-pill: #1f1f1f;
+		}
+	}
+}
