@@ -11,14 +11,13 @@ import "@fontsource/jetbrains-mono/400.css";
 
 type Props = TPageMeta;
 
-const { title, description, keywords } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
 <BaseLayout
 	class="flex flex-col justify-between bg-resume-background font-resume text-[9pt] leading-none text-resume-foreground print:bg-transparent [&_strong]:font-medium"
 	title={title}
 	description={description}
-	keywords={keywords}
 >
 	<slot />
 </BaseLayout>

@@ -4,15 +4,13 @@ import { Image } from "astro:assets";
 import photo from "#app/assets/ivan-gerasimov_headshot-photo.jpeg";
 import placeholder from "#app/assets/ivan-gerasimov_headshot-photo_placeholder.webp?inline";
 
-const content = {
-	alt: "Ivan Gerasimov, headshot photo",
-};
+type Props = { alt: string };
 ---
 
 <Image
 	class="m-[5px] rounded-full bg-zinc-100 bg-cover shadow-[0_0_0_5px_rgba(255,255,255,0.125)]"
 	src={photo}
-	alt={content.alt}
+	alt={Astro.props.alt}
 	width={130}
 	quality={90}
 	densities={[1, 1.5, 2, 2.5, 3]}

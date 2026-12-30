@@ -1,6 +1,6 @@
 ---
 import Icon from "#app/components/icon/icon.astro";
-import { createI18nLink } from "#app/i18n/i18nLink.ts";
+import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 import { content } from "#app/i18n/navigationBar/content.ts";
 import { navigationBarI18nDictionary } from "#app/i18n/navigationBar/dictionary.ts";
 import { createBoundTranslate } from "#app/i18n/translate.ts";
@@ -9,8 +9,10 @@ type Props = {
 	active?: (typeof content.links)[number]["id"];
 };
 
-const locale = Astro.currentLocale === "ru" ? "ru" : "en";
+const locale = resolveLocale(Astro.currentLocale);
+const alternate = locale === "ru" ? "en" : "ru";
 const { active } = Astro.props;
+const current = content.links.find((link) => link.id === active);
 const t = createBoundTranslate(locale, navigationBarI18nDictionary);
 ---
 
@@ -40,6 +42,17 @@ const t = createBoundTranslate(locale, navigationBarI18nDictionary);
 			)}
 		</a>
 	))}
+	{current && (
+		<a
+			class="flex items-center rounded-lg px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 md:px-5.5"
+			href={createI18nLink(current.url, alternate)}
+			hreflang={alternate}
+			lang={alternate}
+			aria-label={alternate === "ru" ? "Русский" : "English"}
+		>
+			{alternate.toUpperCase()}
+		</a>
+	)}
 </nav>
 
 <script>

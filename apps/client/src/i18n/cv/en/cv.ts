@@ -1,12 +1,9 @@
 import type { TCVContent, TSectionTitle } from "#app/i18n/cv/types.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
-import { keywords } from "#app/i18n/keywords/en/keywords.ts";
-
 export const meta: TPageMeta = {
-	keywords: keywords.join(", "),
-
-	description: "Ivan Gerasimov | Product Engineer, CV",
+	description:
+		"Ivan Gerasimov’s CV: product engineering experience at Fundraise Up, Connio and ARM, technical skills, education and contact details.",
 	title: "Ivan Gerasimov | CV",
 };
 

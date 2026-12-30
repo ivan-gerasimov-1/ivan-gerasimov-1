@@ -16,14 +16,13 @@ import "@fontsource/noto-serif-display/cyrillic-900.css";
 
 type Props = TPageMeta;
 
-const { title, description, keywords } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
 <BaseLayout
 	class="flex flex-col justify-between bg-zinc-800 font-mono text-zinc-100"
 	title={title}
 	description={description}
-	keywords={keywords}
 >
 	<BackgroundNoise>
 		<BackgroundImage />

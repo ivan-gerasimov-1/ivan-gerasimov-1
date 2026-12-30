@@ -27,13 +27,7 @@ const { content, sectionTitle } = Astro.props;
 
 <main class="mx-auto grid max-w-[49.6rem] grid-cols-[1fr_auto] gap-5 px-6 py-10 print:max-w-[210mm] print:py-0 print:pr-0 print:pl-[0.125in] resume-wide:grid-cols-[1fr_4fr_1.5fr]">
 	<div class="col-start-2 row-start-1 resume-wide:col-start-1">
-		<img
-			src={photo.src}
-			width={120}
-			height={120}
-			alt="Ivan Gerasimov, headshot photo"
-			class="rounded-[15%]"
-		/>
+		<img src={photo.src} width={120} height={120} alt={content.name} class="rounded-[15%]" />
 	</div>
 
 	<Stack class="col-start-1 row-start-1 py-1.5 resume-wide:col-start-2" justifyContent="between">

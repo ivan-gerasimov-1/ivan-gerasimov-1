@@ -4,6 +4,7 @@ import Optional from "#app/components/cv/optional.astro";
 import Stack from "#app/components/cv/stack.astro";
 import Text from "#app/components/cv/text.astro";
 
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
 import type { TLocale } from "#app/i18n/types.ts";
 
 type Props = {
@@ -20,7 +21,7 @@ type Props = {
 };
 
 const { items } = Astro.props;
-const locale: TLocale = (Astro.currentLocale ?? "en") as TLocale;
+const locale = resolveLocale(Astro.currentLocale);
 
 const achievementsSectionTitleI18n: Record<TLocale, string> = {
 	en: "Key Achievements:",

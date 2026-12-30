@@ -1,12 +1,9 @@
 import type { TCVContent, TSectionTitle } from "#app/i18n/cv/types.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
-import { keywords } from "#app/i18n/keywords/ru/keywords.ts";
-
 export const meta: TPageMeta = {
-	keywords: keywords.join(", "),
-
-	description: "Резюме Product Engineer — Иван Герасимов",
+	description:
+		"Резюме Ивана Герасимова, продуктового инженера. Опыт работы в Fundraise Up, Connio и ARM, технические навыки, образование и контакты.",
 	title: "Иван Герасимов | Резюме",
 };
 

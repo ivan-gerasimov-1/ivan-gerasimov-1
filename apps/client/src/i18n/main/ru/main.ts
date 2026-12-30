@@ -1,12 +1,9 @@
 import type { TMainContent } from "#app/i18n/main/types.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
-import { keywords } from "#app/i18n/keywords/ru/keywords.ts";
-
 export const meta: TPageMeta = {
-	keywords: keywords.join(", "),
-
-	description: "Иван Герасимов | Продуктовый инженер",
+	description:
+		"Иван Герасимов, продуктовый инженер. Разрабатываю веб-приложения с поддержкой офлайн-работы на TypeScript, React и Node.js. Опыт, резюме и контакты.",
 	title: "Иван Герасимов | Продуктовый инженер",
 };
 

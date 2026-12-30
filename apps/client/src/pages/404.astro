@@ -6,17 +6,14 @@ import Icon from "#app/components/icon/icon.astro";
 import Link from "#app/components/link.astro";
 import NavigationBar from "#app/components/navigationBar/navigationBar.astro";
 
-import { keywords } from "#app/i18n/keywords/ru/keywords.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
 export const metaRu: TPageMeta = {
-	keywords: keywords.join(", "),
 	description: "Страница, которую вы ищете, не найдена",
 	title: "Иван Герасимов | Страница не найдена",
 };
 
 export const metaEn: TPageMeta = {
-	keywords: keywords.join(", "),
 	description: "The page you are looking for was not found",
 	title: "Ivan Gerasimov | Page not found",
 };
