@@ -1,0 +1,6 @@
+packages:
+  - 'apps/*'
+allowBuilds:
+  esbuild@0.27.0: true
+  sharp@0.34.5: true
+  workerd@1.20260116.0: true

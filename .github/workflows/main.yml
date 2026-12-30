@@ -11,7 +11,9 @@ on:
     paths:
       - "apps/client/**"
       - "package.json"
-      - "package-lock.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/main.yml"
 
   workflow_dispatch:
 
@@ -25,15 +27,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24.13.0"
-          cache: "npm"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
 
       - name: Install dependencies
-        run: |
-          npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build the project
-        run: |
-          npm --workspace=@gerasimov/client run build
+        run: pnpm --filter @gerasimov/client run build
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -52,7 +55,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24.13.0"
-          cache: "npm"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Load secrets from 1Password
         uses: 1Password/load-secrets-action@581a835fb51b8e7ec56b71cf2ffddd7e68bb25e0 # v2.0.0
@@ -62,10 +71,6 @@ jobs:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "op://LV48/Cloudflare Wrangler/Account ID"
           CLOUDFLARE_API_TOKEN: "op://LV48/Cloudflare Wrangler/API Token"
-
-      - name: Install dependencies
-        run: |
-          npm ci
 
       - name: Download build artifact
         uses: actions/download-artifact@v4
@@ -77,6 +82,7 @@ jobs:
         uses: cloudflare/wrangler-action@392082e81ffbcb9ebdde27400634aa004b35ea37 # v3.14.0
 
         with:
+          packageManager: "pnpm"
           wranglerVersion: "4.59.3"
           apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
