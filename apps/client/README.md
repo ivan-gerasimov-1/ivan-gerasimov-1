@@ -1,6 +1,6 @@
 # Сайт
 
-Из корня репозитория (Node.js 24 и pnpm 12.30.1, версия pnpm закреплена в `package.json`):
+Из корня репозитория (Node.js 24.24.0 и pnpm 12.31.0, версия pnpm закреплена в `package.json`):
 
 ```sh
 pnpm install --frozen-lockfile
