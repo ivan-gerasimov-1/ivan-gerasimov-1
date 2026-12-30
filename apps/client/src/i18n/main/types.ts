@@ -22,7 +22,6 @@ export type TMainContent = {
 	};
 	companies: {
 		id:
-			| "apliteni"
 			| "fundraiseUp"
 			| "connio"
 			| "arm"

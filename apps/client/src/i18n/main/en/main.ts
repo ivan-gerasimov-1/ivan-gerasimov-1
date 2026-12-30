@@ -41,14 +41,9 @@ export const content: TMainContent = {
 	},
 	companies: [
 		{
-			id: "apliteni",
-			name: "Apliteni",
-			years: "2025—2026",
-		},
-		{
 			id: "fundraiseUp",
 			name: "Fundraise Up",
-			years: "2021—2024",
+			years: "2021—Present",
 		},
 		{
 			id: "connio",
