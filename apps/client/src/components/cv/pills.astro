@@ -1,6 +1,4 @@
 ---
-import Optional from "#app/components/cv/optional.astro";
-
 type Props = {
 	items: string[];
 };
@@ -8,10 +6,10 @@ type Props = {
 const { items } = Astro.props;
 ---
 
-<Optional condition={items.length}>
+{items.length > 0 && (
 	<ul class="flex flex-wrap gap-1 font-mono text-[8pt] leading-[1.33]">
 		{items.map((item) => (
 			<li class="grow rounded-[5px] bg-resume-pill px-1.5 py-1 text-center">{item}</li>
 		))}
 	</ul>
-</Optional>
+)}

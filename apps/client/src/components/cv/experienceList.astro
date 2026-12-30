@@ -1,82 +1,54 @@
 ---
 import List from "#app/components/cv/list.astro";
-import Optional from "#app/components/cv/optional.astro";
-import Stack from "#app/components/cv/stack.astro";
 import Text from "#app/components/cv/text.astro";
-
+import type { TExperience } from "#app/i18n/cv/types.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
-import type { TLocale } from "#app/i18n/types.ts";
 
 type Props = {
-	items: {
-		company: string;
-		position: string;
-		years: string;
-		description?: string;
-		additional?: string;
-		summary: string;
-		achievements?: string[];
-		skills?: string;
-	}[];
+	items: TExperience[];
 };
 
 const { items } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale);
-
-const achievementsSectionTitleI18n: Record<TLocale, string> = {
-	en: "Key Achievements:",
-	ru: "Основные достижения:",
-};
-
-const content = {
-	achievementsSectionTitle: achievementsSectionTitleI18n[locale],
-};
+const achievementsTitle = locale === "ru" ? "Основные достижения:" : "Key Achievements:";
 ---
 
-<Stack class="mt-4 gap-6">
+<div class="mt-4 flex flex-col gap-6">
 	{items.map((item) => (
 		<div class="print:break-inside-avoid">
-			<Stack type="line" justifyContent="between">
+			<div class="flex justify-between">
 				<Text bold>{item.company}</Text>
 				<Text bold>{item.position}</Text>
-			</Stack>
+			</div>
 
-			<Stack type="line" justifyContent="between">
+			<div class="flex justify-between">
 				<Text type="secondary">{item.years}</Text>
-
-				<Optional condition={item.additional}>
+				{item.additional && (
 					<Text color="secondary" height="secondary">
 						{item.additional}
 					</Text>
-				</Optional>
-			</Stack>
+				)}
+			</div>
 
 			{item.description && (
-				<Stack class="mt-1">
+				<div class="mt-1 flex flex-col">
 					<Text type="secondary">{item.description}</Text>
-				</Stack>
+				</div>
 			)}
 
 			<div class="mt-2.5">
 				<Text>{item.summary}</Text>
-
 				{item.achievements && (
-					<List
-						class="mt-2.5"
-						title={content.achievementsSectionTitle}
-						items={item.achievements}
-						spacing="small"
-					>
+					<List class="mt-2.5" title={achievementsTitle} items={item.achievements} spacing="small">
 						{(achievement: string) => <Text>{achievement}</Text>}
 					</List>
 				)}
-
-				<Optional condition={item.skills}>
+				{item.skills && (
 					<Text class="mt-2.5" type="secondary">
 						{item.skills}
 					</Text>
-				</Optional>
+				)}
 			</div>
 		</div>
 	))}
-</Stack>
+</div>

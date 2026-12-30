@@ -1,3 +1,14 @@
+export type TExperience = {
+	company: string;
+	position: string;
+	years: string;
+	summary: string;
+	description?: string;
+	additional?: string;
+	achievements?: string[];
+	skills?: string;
+};
+
 export type TCVContent = {
 	name: string;
 	occupation: string;
@@ -17,22 +28,8 @@ export type TCVContent = {
 		level?: string;
 	}[];
 	skills: string[];
-	employmentHistory: {
-		company: string;
-		description: string;
-		position: string;
-		years: string;
-		additional?: string;
-		summary: string;
-		achievements?: string[];
-		skills?: string;
-	}[];
-	additionalActivities: {
-		company: string;
-		position: string;
-		years: string;
-		summary: string;
-	}[];
+	employmentHistory: (TExperience & { description: string })[];
+	additionalActivities: Pick<TExperience, "company" | "position" | "years" | "summary">[];
 	education: {
 		institution: string;
 		years: string;

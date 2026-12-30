@@ -2,10 +2,8 @@
 import ExperienceList from "#app/components/cv/experienceList.astro";
 import Link from "#app/components/cv/link.astro";
 import List from "#app/components/cv/list.astro";
-import Optional from "#app/components/cv/optional.astro";
 import Pills from "#app/components/cv/pills.astro";
 import Section from "#app/components/cv/section.astro";
-import Stack from "#app/components/cv/stack.astro";
 import Text from "#app/components/cv/text.astro";
 import NavigationBar from "#app/components/navigationBar/navigationBar.astro";
 
@@ -30,33 +28,30 @@ const { content, sectionTitle } = Astro.props;
 		<img src={photo.src} width={120} height={120} alt={content.name} class="rounded-[15%]" />
 	</div>
 
-	<Stack class="col-start-1 row-start-1 py-1.5 resume-wide:col-start-2" justifyContent="between">
-		<Stack>
+	<div class="col-start-1 row-start-1 flex flex-col justify-between py-1.5 resume-wide:col-start-2">
+		<div class="flex flex-col">
 			<h1 class="text-[14pt]">{content.name}</h1>
 
 			<h2 class="mt-1 font-mono text-[10pt] leading-[1.33] text-resume-muted">
 				{content.occupation}
 			</h2>
-		</Stack>
+		</div>
 
-		<Stack class="mt-3">
+		<div class="mt-3 flex flex-col">
 			{content.links.map((link) => (
 				<Link class="mt-1" url={link.url}>
 					{link.title}
 				</Link>
 			))}
-		</Stack>
-	</Stack>
+		</div>
+	</div>
 
-	<Stack
-		class="col-start-2 row-start-2 resume-wide:col-start-3 resume-wide:row-start-1"
-		alignItems="end"
-	>
+	<div class="col-start-2 row-start-2 flex flex-col items-end resume-wide:col-start-3 resume-wide:row-start-1">
 		<Text>{content.location}</Text>
 
 		<div class="mt-1">
 			{content.contacts.map((contact) => (
-				<Stack class="mt-2.5" alignItems="end">
+				<div class="mt-2.5 flex flex-col items-end">
 					<Text color="secondary" height="base">
 						{contact.label}
 					</Text>
@@ -64,10 +59,10 @@ const { content, sectionTitle } = Astro.props;
 					<Text height="base" class="mt-1">
 						<Link url={contact.url}>{contact.contact}</Link>
 					</Text>
-				</Stack>
+				</div>
 			))}
 		</div>
-	</Stack>
+	</div>
 
 	<div class="col-span-2 row-start-3 pr-[0.825rem] resume-wide:row-start-2">
 		<Section title={sectionTitle.about}>
@@ -82,9 +77,7 @@ const { content, sectionTitle } = Astro.props;
 					<>
 						<Text height="secondary">{language.name}</Text>
 
-						<Optional condition={language.level}>
-							<Text type="secondary">{language.level}</Text>
-						</Optional>
+						{language.level && <Text type="secondary">{language.level}</Text>}
 					</>
 				)}
 			</List>

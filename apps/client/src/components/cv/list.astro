@@ -1,5 +1,4 @@
 ---
-import Optional from "#app/components/cv/optional.astro";
 import Text from "#app/components/cv/text.astro";
 
 type Props<T = unknown> = {
@@ -13,9 +12,7 @@ const { class: className, spacing = "medium", title, items = [] } = Astro.props;
 ---
 
 <ul class={className}>
-	<Optional condition={title}>
-		<Text>{title}</Text>
-	</Optional>
+	{title && <Text>{title}</Text>}
 
 	{items.map(async (item) => (
 		<li
