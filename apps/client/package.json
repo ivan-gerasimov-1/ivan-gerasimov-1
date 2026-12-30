@@ -14,7 +14,6 @@
 		"astro": "astro"
 	},
 	"dependencies": {
-		"@fontsource-variable/jetbrains-mono": "6.0.1",
 		"@fontsource/fira-sans": "6.0.1",
 		"@fontsource/jetbrains-mono": "6.0.1",
 		"@fontsource/noto-serif-display": "6.0.1",

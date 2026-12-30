@@ -191,9 +191,6 @@ importers:
 
   apps/client:
     dependencies:
-      '@fontsource-variable/jetbrains-mono':
-        specifier: 6.0.1
-        version: 6.0.1
       '@fontsource/fira-sans':
         specifier: 6.0.1
         version: 6.0.1
@@ -653,9 +650,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource-variable/jetbrains-mono@6.0.1':
-    resolution: {integrity: sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg==}
 
   '@fontsource/fira-sans@6.0.1':
     resolution: {integrity: sha512-HVo60cF+qqGHPkOq4qKsRaDlg0Glg7YTQVLmZd9s75qZiOQjArf/BdOrt/Er7q1ZPlAGXsTKFXNV4NAzVCGgdQ==}
@@ -2589,8 +2583,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource-variable/jetbrains-mono@6.0.1': {}
 
   '@fontsource/fira-sans@6.0.1': {}
 
