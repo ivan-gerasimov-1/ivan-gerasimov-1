@@ -8,12 +8,7 @@ type Props = {
 	height?: "base" | "primary" | "secondary";
 };
 
-const {
-	html,
-	class: className = [],
-	bold = false,
-	type = "primary",
-} = Astro.props;
+const { html, class: className = [], bold = false, type = "primary" } = Astro.props;
 
 const color = Astro.props.color ?? type;
 const height = Astro.props.height ?? type;
@@ -32,12 +27,10 @@ const classList = [
 ];
 ---
 
-{
-	html ? (
-		<p class:list={classList} set:html={html} />
-	) : (
-		<p class:list={classList}>
-			<slot />
-		</p>
-	)
-}
+{html ? (
+	<p class:list={classList} set:html={html} />
+) : (
+	<p class:list={classList}>
+		<slot />
+	</p>
+)}

@@ -17,15 +17,13 @@ const { class: className, spacing = "medium", title, items = [] } = Astro.props;
 		<Text>{title}</Text>
 	</Optional>
 
-	{
-		items.map(async (item) => (
-			<li
-				class:list={[
-					"relative leading-[1.33] before:absolute before:top-[0.035rem] before:-left-2.5 before:content-['•']",
-					spacing === "small" ? "mt-0.5" : "mt-1",
-				]}
-				set:html={await Astro.slots.render("default", [item])}
-			/>
-		))
-	}
+	{items.map(async (item) => (
+		<li
+			class:list={[
+				"relative leading-[1.33] before:absolute before:top-[0.035rem] before:-left-2.5 before:content-['•']",
+				spacing === "small" ? "mt-0.5" : "mt-1",
+			]}
+			set:html={await Astro.slots.render("default", [item])}
+		/>
+	))}
 </ul>

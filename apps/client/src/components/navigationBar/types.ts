@@ -4,7 +4,4 @@ export type TLink = {
 	id: string;
 	url: string;
 	label: TNavigationBarI18nKeys;
-} & (
-	| { type: "icon"; icon: "home" }
-	| { type: "text" }
-);
+} & ({ type: "icon"; icon: "home" } | { type: "text" });

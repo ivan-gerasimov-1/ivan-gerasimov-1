@@ -40,11 +40,6 @@ export type TCVContent = {
 };
 
 export type TSectionTitle = Record<
-	| "about"
-	| "languages"
-	| "employmentHistory"
-	| "skills"
-	| "education"
-	| "additionalActivities",
+	"about" | "languages" | "employmentHistory" | "skills" | "education" | "additionalActivities",
 	string
 >;

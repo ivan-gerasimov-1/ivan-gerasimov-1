@@ -1,7 +1,7 @@
 {
 	"name": "@gerasimov/client",
-	"type": "module",
 	"version": "0.0.2",
+	"type": "module",
 	"imports": {
 		"#app/*": [
 			"./src/*"

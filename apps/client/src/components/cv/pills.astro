@@ -10,6 +10,8 @@ const { items } = Astro.props;
 
 <Optional condition={items.length}>
 	<ul class="flex flex-wrap gap-1 font-mono text-[8pt] leading-[1.33]">
-		{items.map((item) => <li class="grow rounded-[5px] bg-resume-pill px-1.5 py-1 text-center">{item}</li>)}
+		{items.map((item) => (
+			<li class="grow rounded-[5px] bg-resume-pill px-1.5 py-1 text-center">{item}</li>
+		))}
 	</ul>
 </Optional>

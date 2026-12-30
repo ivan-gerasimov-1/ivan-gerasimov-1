@@ -186,8 +186,7 @@ export const content: TCVContent = {
 			position: "Frontend Engineer",
 			years: "May 2017 — June 2018",
 			additional: "",
-			description:
-				"Enterprise eSIM platform for managing connected devices at scale",
+			description: "Enterprise eSIM platform for managing connected devices at scale",
 			summary: `
 				As a Lead Developer, collaborated with ARM's development and management teams to create the user interface for Kigen - a new platform for enterprise eSIM management.
 			`,
@@ -241,8 +240,7 @@ export const content: TCVContent = {
 			position: "Frontend Engineer",
 			years: "August 2015 — January 2016",
 			additional: "",
-			description:
-				"Product company building web experiences for travel and hospitality",
+			description: "Product company building web experiences for travel and hospitality",
 			summary: `
 				Started my career as a UI Developer, focusing on HTML/CSS development. Gradually transitioned to refactoring legacy JavaScript code, and then to developing new features using AngularJS and partially React.
 			`,
@@ -281,8 +279,7 @@ export const content: TCVContent = {
 
 	education: [
 		{
-			institution:
-				"Samara State Aerospace University, Applied Mathematics and Computer Science",
+			institution: "Samara State Aerospace University, Applied Mathematics and Computer Science",
 			years: "2009—2013",
 		},
 		{

@@ -11,8 +11,7 @@ import type { TMainContent } from "#app/i18n/main/types.ts";
 
 type Props = TMainContent;
 
-const { name, role, description, email, cv, socialLinks, companies } =
-	Astro.props;
+const { name, role, description, email, cv, socialLinks, companies } = Astro.props;
 ---
 
 <header class="sticky top-0 mx-auto">
@@ -24,7 +23,9 @@ const { name, role, description, email, cv, socialLinks, companies } =
 		<Photo />
 
 		<div class="mt-4 flex flex-col justify-end md:mt-0">
-			<h1 class="font-display text-[clamp(1rem,7vw,7rem)] leading-none font-black tracking-[-0.75px] whitespace-nowrap text-zinc-100 md:tracking-[-2.75px]">{name}</h1>
+			<h1 class="font-display text-[clamp(1rem,7vw,7rem)] leading-none font-black tracking-[-0.75px] whitespace-nowrap text-zinc-100 md:tracking-[-2.75px]">
+				{name}
+			</h1>
 
 			<span class="mt-1 text-[clamp(1rem,2vw,1.5rem)] tracking-[-0.5px]">{role}</span>
 		</div>
@@ -32,22 +33,18 @@ const { name, role, description, email, cv, socialLinks, companies } =
 		<div class="col-start-2 row-start-2 max-w-[40rem]" set:html={description} />
 
 		<div class="col-start-2 row-start-3 flex flex-wrap gap-1.5 md:grid md:grid-cols-6 md:grid-rows-2">
-			{
-				companies.map((company) => {
-					return (
-						<div
-							class="flex grow basis-[35%] gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+2]:col-span-3"
-						>
-							<div class="flex grow flex-col">
-								{company.name}
-								<span class="mt-1 text-[0.625rem] opacity-62.5">{company.years}</span>
-							</div>
-
-							<Icon name={company.id} width="24px" height="24px" />
+			{companies.map((company) => {
+				return (
+					<div class="flex grow basis-[35%] gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+2]:col-span-3">
+						<div class="flex grow flex-col">
+							{company.name}
+							<span class="mt-1 text-[0.625rem] opacity-62.5">{company.years}</span>
 						</div>
-					);
-				})
-			}
+
+						<Icon name={company.id} width="24px" height="24px" />
+					</div>
+				);
+			})}
 		</div>
 	</div>
 </main>
@@ -63,11 +60,7 @@ const { name, role, description, email, cv, socialLinks, companies } =
 				label={socialLinks.linkedin.label}
 			/>
 
-			<SocialLink
-				name="github"
-				url={socialLinks.github.link}
-				label={socialLinks.github.label}
-			/>
+			<SocialLink name="github" url={socialLinks.github.link} label={socialLinks.github.label} />
 
 			<Link to={cv.link} target="_blank" download>
 				{cv.label}

@@ -65,13 +65,15 @@ export const content: TContent = contentEn;
 
 	<main class="m-4 flex min-h-[70vh] items-center justify-center md:m-8">
 		<section class="flex max-w-[40rem] flex-col items-center text-center">
-			<p class="mb-4 font-display text-[clamp(4rem,15vw,12rem)] leading-none font-black tracking-[-3px]">404</p>
-
-			<h1 class="mb-6 font-display text-[clamp(1.5rem,5vw,3rem)] font-black tracking-[-1px]">{content.title}</h1>
-
-			<p class="mb-8 text-zinc-300">
-				{content.description}
+			<p class="mb-4 font-display text-[clamp(4rem,15vw,12rem)] leading-none font-black tracking-[-3px]">
+				404
 			</p>
+
+			<h1 class="mb-6 font-display text-[clamp(1.5rem,5vw,3rem)] font-black tracking-[-1px]">
+				{content.title}
+			</h1>
+
+			<p class="mb-8 text-zinc-300">{content.description}</p>
 
 			<div class="flex gap-4">
 				<Link to={content.action.link} class="flex items-center gap-2">

@@ -41,13 +41,7 @@ type Props = {
 	hasHover?: boolean;
 };
 
-const {
-	name,
-	class: className,
-	width = "100%",
-	height = "100%",
-	hasHover = false,
-} = Astro.props;
+const { name, class: className, width = "100%", height = "100%", hasHover = false } = Astro.props;
 
 const TargetIcon = EIcon[name];
 ---
@@ -55,8 +49,7 @@ const TargetIcon = EIcon[name];
 <TargetIcon
 	class:list={[
 		{
-			"transition will-change-transform hover:text-orange-600 hover:scale-95":
-				hasHover,
+			"transition will-change-transform hover:scale-95 hover:text-orange-600": hasHover,
 		},
 		className,
 	]}

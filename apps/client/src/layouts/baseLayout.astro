@@ -28,10 +28,11 @@ const { title, keywords, description, class: className } = Astro.props;
 		<script
 			defer
 			src="https://cloud.umami.is/script.js"
-			data-website-id="0cf95b61-ae80-4f60-891e-8e4ffcc76d5f"></script>
+			data-website-id="0cf95b61-ae80-4f60-891e-8e4ffcc76d5f"
+		></script>
 	</head>
 
-	<body class={cn("antialiased cursor-default", className)}>
+	<body class={cn("cursor-default antialiased", className)}>
 		<slot />
 	</body>
 </html>
