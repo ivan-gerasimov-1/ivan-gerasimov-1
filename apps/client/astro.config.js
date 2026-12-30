@@ -9,6 +9,7 @@ export default defineConfig({
 	site: "https://gerasimov.dev",
 	trailingSlash: "never",
 	scopedStyleStrategy: "class",
+	compressHTML: true,
 
 	vite: {
 		plugins: [tailwindcss()],

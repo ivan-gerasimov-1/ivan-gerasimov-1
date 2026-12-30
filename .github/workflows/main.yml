@@ -10,6 +10,8 @@ on:
       - main
     paths:
       - "apps/client/**"
+      - "package.json"
+      - "package-lock.json"
 
   workflow_dispatch:
 
