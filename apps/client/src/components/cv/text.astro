@@ -8,17 +8,17 @@ type Props = {
 	height?: "base" | "primary" | "secondary";
 };
 
-let {
+const {
 	html,
 	class: className = [],
 	bold = false,
 	type = "primary",
 } = Astro.props;
 
-let color = Astro.props.color ?? type;
-let height = Astro.props.height ?? type;
+const color = Astro.props.color ?? type;
+const height = Astro.props.height ?? type;
 
-let classList = [
+const classList = [
 	className,
 	{
 		"font-medium": bold,

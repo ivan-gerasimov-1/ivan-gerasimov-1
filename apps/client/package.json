@@ -9,6 +9,7 @@
 	},
 	"scripts": {
 		"start": "astro dev",
+		"typecheck": "astro sync && tsc --noEmit --runExternalCode",
 		"build": "astro build",
 		"preview": "astro preview",
 		"astro": "astro"
@@ -24,8 +25,10 @@
 	},
 	"devDependencies": {
 		"@astrojs/sitemap": "3.7.8",
+		"@astrojs/ts-content-mapper": "0.2.1",
 		"@tailwindcss/vite": "4.3.5",
 		"astro-robots-txt": "1.0.0",
+		"typescript": "7.1.2",
 		"vite": "8.4.6",
 		"wrangler": "4.177.0"
 	}

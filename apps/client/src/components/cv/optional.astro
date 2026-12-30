@@ -3,7 +3,7 @@ type Props = {
 	condition: unknown;
 };
 
-let { condition } = Astro.props;
+const { condition } = Astro.props;
 ---
 
 {condition && <slot />}

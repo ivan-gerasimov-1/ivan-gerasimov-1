@@ -5,7 +5,7 @@ type Props = {
 	items: string[];
 };
 
-let { items } = Astro.props;
+const { items } = Astro.props;
 ---
 
 <Optional condition={items.length}>

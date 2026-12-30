@@ -41,7 +41,7 @@ type Props = {
 	hasHover?: boolean;
 };
 
-let {
+const {
 	name,
 	class: className,
 	width = "100%",
@@ -49,7 +49,7 @@ let {
 	hasHover = false,
 } = Astro.props;
 
-let TargetIcon = EIcon[name];
+const TargetIcon = EIcon[name];
 ---
 
 <TargetIcon

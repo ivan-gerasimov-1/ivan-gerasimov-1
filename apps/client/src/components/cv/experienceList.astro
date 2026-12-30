@@ -11,7 +11,7 @@ type Props = {
 		company: string;
 		position: string;
 		years: string;
-		description: string;
+		description?: string;
 		additional?: string;
 		summary: string;
 		achievements?: string[];
@@ -19,15 +19,15 @@ type Props = {
 	}[];
 };
 
-let { items } = Astro.props;
-let locale: TLocale = (Astro.currentLocale ?? "en") as TLocale;
+const { items } = Astro.props;
+const locale: TLocale = (Astro.currentLocale ?? "en") as TLocale;
 
-let achievementsSectionTitleI18n: Record<TLocale, string> = {
+const achievementsSectionTitleI18n: Record<TLocale, string> = {
 	en: "Key Achievements:",
 	ru: "Основные достижения:",
 };
 
-let content = {
+const content = {
 	achievementsSectionTitle: achievementsSectionTitleI18n[locale],
 };
 ---
@@ -51,14 +51,16 @@ let content = {
 					</Optional>
 				</Stack>
 
-				<Stack class="mt-1">
-					<Text type="secondary">{item.description}</Text>
-				</Stack>
+				{item.description && (
+					<Stack class="mt-1">
+						<Text type="secondary">{item.description}</Text>
+					</Stack>
+				)}
 
 				<div class="mt-2.5">
 					<Text>{item.summary}</Text>
 
-					<Optional condition={item.achievements}>
+					{item.achievements && (
 						<List
 							class="mt-2.5"
 							title={content.achievementsSectionTitle}
@@ -67,7 +69,7 @@ let content = {
 						>
 							{(achievement: string) => <Text>{achievement}</Text>}
 						</List>
-					</Optional>
+					)}
 
 					<Optional condition={item.skills}>
 						<Text class="mt-2.5" type="secondary">
