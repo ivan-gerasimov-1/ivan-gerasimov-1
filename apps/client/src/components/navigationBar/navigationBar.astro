@@ -28,7 +28,6 @@ let t = createBoundTranslate(locale, navigationBarI18nDictionary);
 						"navLink",
 						{
 							active: active === link.id,
-							disabled: link.isDisabled,
 						},
 					]}
 					href={createI18nLink(link.url, locale)}
@@ -38,12 +37,7 @@ let t = createBoundTranslate(locale, navigationBarI18nDictionary);
 					)}
 
 					{link.type === "text" && (
-						<span
-							class="navItemLabel"
-							data-disabled-label={link.isDisabled ? t("Soon") : undefined}
-						>
-							{t(link.label)}
-						</span>
+						<span>{t(link.label)}</span>
 					)}
 				</a>
 			);
@@ -116,15 +110,11 @@ let t = createBoundTranslate(locale, navigationBarI18nDictionary);
 		--spacing-l: 1rem;
 		--spacing-xl: 1.375rem;
 
-		--fs-xs: 0.5rem;
 		--fs-m: 0.75rem;
 
 		--c-white_7-5: oklch(from var(--color-white) l c h / 7.5%);
 		--c-white_5: oklch(from var(--color-white) l c h / 5%);
 		--c-white_2-5: oklch(from var(--color-white) l c h / 2.5%);
-
-		--color-font-100_50: oklch(from var(--color-font-100) l c h / 50%);
-		--color-font-100_25: oklch(from var(--color-font-100) l c h / 25%);
 
 		--c-border: var(--c-white_5);
 		--c-background: var(--c-white_2-5);
@@ -206,29 +196,6 @@ let t = createBoundTranslate(locale, navigationBarI18nDictionary);
 
 				z-index: -1;
 			}
-		}
-
-		&.disabled {
-			pointer-events: none;
-
-			color: var(--color-font-100_50);
-		}
-	}
-
-	.navItemLabel {
-		position: relative;
-
-		&::before {
-			position: absolute;
-
-			top: -0.5rem;
-			right: -0.5rem;
-
-			content: attr(data-disabled-label);
-
-			font-size: var(--fs-xs);
-
-			color: var(--color-font-100_25);
 		}
 	}
 

@@ -5,7 +5,6 @@ export type TLink = {
 	icon?: string | never;
 	label?: string | never;
 	isActive: boolean;
-	isDisabled: boolean;
 } & (
 	| {
 			type: "icon";
@@ -15,6 +14,6 @@ export type TLink = {
 	| {
 			type: "text";
 			icon?: never;
-			label: "CV" | "About" | "Blog" | "Playground";
+			label: "CV" | "About";
 	  }
 );

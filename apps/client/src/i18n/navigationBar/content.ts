@@ -1,7 +1,6 @@
 import type { TLink } from "#app/components/navigationBar/types.ts";
 
 export let content = {
-	soon: "Soon",
 	links: [
 		{
 			id: "home",
@@ -9,7 +8,6 @@ export let content = {
 			url: "/",
 			icon: "home",
 			isActive: true,
-			isDisabled: false,
 		},
 		{
 			id: "cv",
@@ -17,23 +15,6 @@ export let content = {
 			url: "/cv",
 			label: "CV",
 			isActive: false,
-			isDisabled: false,
-		},
-		{
-			id: "blog",
-			type: "text",
-			url: "/blog",
-			label: "Blog",
-			isActive: false,
-			isDisabled: true,
-		},
-		{
-			id: "playground",
-			type: "text",
-			url: "/playground",
-			label: "Playground",
-			isActive: false,
-			isDisabled: true,
 		},
 	] satisfies TLink[],
 };
