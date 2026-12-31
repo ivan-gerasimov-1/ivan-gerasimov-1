@@ -1,0 +1,115 @@
+---
+const ru = Astro.currentLocale === "ru";
+---
+
+<div id="inspector" hidden aria-hidden="true">
+	<div id="bounds"></div>
+	<pre></pre>
+</div>
+<button
+	hidden
+	id="exit-inspector"
+	class="fixed top-3 right-3 z-50 cursor-pointer rounded bg-cyan-200 px-3 py-2 text-xs text-black"
+>
+	{ru ? "Выйти" : "Exit"} · Esc
+</button>
+<style>
+	#inspector {
+		position: fixed;
+		inset: 0;
+		z-index: 40;
+		pointer-events: none;
+		background:
+			linear-gradient(#66ddff13 1px, transparent 1px),
+			linear-gradient(90deg, #66ddff13 1px, transparent 1px);
+		background-size: 8px 8px;
+	}
+	#bounds {
+		position: fixed;
+		outline: 1px solid #7df;
+		background: #77ddff12;
+	}
+	pre {
+		position: fixed;
+		padding: 10px;
+		color: #cff;
+		background: #071720;
+		font: 12px/1.55 monospace;
+		border-radius: 5px;
+	}
+	:global(body.inspecting :is(header, main, footer, #portrait, h1, .company, main > div > div)) {
+		outline: 1px dashed #77ddff88;
+	}
+</style>
+<script>
+	const overlay = document.querySelector<HTMLElement>("#inspector")!;
+	const exit = document.querySelector<HTMLButtonElement>("#exit-inspector")!;
+	const box = overlay.querySelector<HTMLElement>("#bounds")!;
+	const info = overlay.querySelector("pre")!;
+	const components: Record<string, string> = {
+		"#portrait": "HeroPhoto",
+		".company": "CompanyCard",
+		"[data-navigation]": "NavigationBar",
+		h1: "Heading",
+		'main [class*="col-start-2"][class*="row-start-2"]': "Description",
+		footer: "Footer",
+		main: "MainTemplate",
+	};
+	let target = document.querySelector("h1")! as HTMLElement;
+	function draw() {
+		if (overlay.hidden) return;
+		const rect = target.getBoundingClientRect();
+		const style = getComputedStyle(target);
+		const name =
+			Object.entries(components).find(([selector]) => target.matches(selector))?.[1] ??
+			target.tagName.toLowerCase();
+		const size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
+		info.textContent = `<${name} />  ${size}\npadding: ${style.padding}\nmargin: ${style.margin}\n${style.fontFamily.split(",")[0]} ${style.fontSize}\n${style.color}`;
+		Object.assign(box.style, {
+			left: `${rect.left}px`,
+			top: `${rect.top}px`,
+			width: `${rect.width}px`,
+			height: `${rect.height}px`,
+		});
+		info.style.left = `${Math.max(4, Math.min(rect.left, innerWidth - info.offsetWidth - 4))}px`;
+		info.style.top = `${rect.bottom + info.offsetHeight + 10 < innerHeight ? rect.bottom + 6 : Math.max(4, rect.top - info.offsetHeight - 6)}px`;
+	}
+	function toggle() {
+		overlay.hidden = exit.hidden = !overlay.hidden;
+		document.body.classList.toggle("inspecting", !overlay.hidden);
+		draw();
+	}
+	exit.onclick = toggle;
+	document.querySelector<HTMLButtonElement>("#inspect-command")!.onclick = () => {
+		document.querySelector<HTMLDialogElement>("#commands")!.close();
+		toggle();
+	};
+	window.addEventListener("keydown", (event) => {
+		if (
+			event.repeat ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.altKey ||
+			document.querySelector("dialog[open],input:focus,textarea:focus,[contenteditable]:focus")
+		)
+			return;
+		if (
+			event.code === "Backquote" ||
+			event.key === "~" ||
+			(event.key === "Escape" && !overlay.hidden)
+		)
+			toggle();
+	});
+	window.addEventListener("pointermove", (event) => {
+		if (overlay.hidden || !(event.target instanceof Element)) return;
+		const node = event.target.closest<HTMLElement>(
+			Object.keys(components).join(",") + ",footer a, main span, footer button",
+		);
+		if (node && node !== target) {
+			target = node;
+			draw();
+		}
+	});
+	window.addEventListener("resize", draw);
+	window.addEventListener("scroll", draw);
+</script>
