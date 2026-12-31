@@ -1,4 +1,5 @@
 ---
+import Eggs from './eggs.astro';
 import Themes from "./themes.astro";
 import Inspector from "./inspector.astro";
 import type { TMainContent } from "#app/i18n/main/types.ts";
@@ -44,6 +45,11 @@ const title = ru ? "Команды" : "Commands";
 		<a href={ru ? '/ru/changelog' : '/changelog'}>{ru ? 'История изменений' : 'Changelog'}</a>
 		<a href="/api/me.json">{ru ? 'Посмотреть JSON' : 'View as JSON'}</a>
 		<button id="theme-command">{ru ? "Оформление" : "Appearance"}</button>
+		<button data-egg="surprise">{ru ? 'Удиви меня' : 'Surprise me'}</button>
+		<button data-egg="fact">{ru ? 'Мне повезёт' : "I'm feeling lucky"}</button>
+		<button data-egg="css">{ru ? 'Отключить CSS' : 'Disable CSS'} · Esc</button>
+		<button data-egg="production">{ru ? 'Обычный режим' : 'Enable production mode'}</button>
+		<button data-egg="matrix" hidden>Matrix</button>
 		<button id="inspect-command">{ru ? "Режим разработчика" : "Developer mode"} · ~</button>
 	</div>
 	<p
@@ -52,6 +58,7 @@ const title = ru ? "Команды" : "Commands";
 		data-success={ru ? "Скопировано ✓" : "Copied ✓"}
 	></p>
 </dialog>
+<Eggs />
 <Inspector />
 <Themes />
 <style>
@@ -80,13 +87,13 @@ const title = ru ? "Команды" : "Commands";
 		experience: () => profile('experience'),
 		contact: () => profile('contacts'),
 		theme(name: string) {
-			const options = [...document.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+			const options = [...document.querySelectorAll<HTMLButtonElement>('[data-choice]:not([hidden])')];
 			const option = options.find(el => el.dataset.choice?.toLowerCase() === name?.toLowerCase());
 			if (!option) return options.map(el => el.dataset.choice);
 			option.click();
 			return option.dataset.choice;
 		},
-		secrets: () => '⌘/Ctrl K · ~ Inspector · /changelog · /api/me.json',
+		secrets: () => '⌘/Ctrl K · ~ Inspector · type matrix in the palette · /changelog · /api/me.json',
 	} });
 	console.info('%c< i / >  gerasimov.dev\n%civan.about() · ivan.experience() · ivan.contact() · ivan.theme() · ivan.secrets()', 'color:#2bbfa8;font:bold 18px monospace', 'font:12px monospace');
 	const input = palette.querySelector("input")!;
@@ -95,7 +102,7 @@ const title = ru ? "Команды" : "Commands";
 	if (!/Mac|iPhone|iPad/.test(navigator.platform)) launcher.textContent = "Ctrl K";
 	function filter() {
 		for (const action of actions)
-			action.hidden = !action.textContent?.toLowerCase().includes(input.value.trim().toLowerCase());
+			action.hidden = (action.dataset.egg === 'matrix' && input.value.trim().toLowerCase() !== 'matrix') || !action.textContent?.toLowerCase().includes(input.value.trim().toLowerCase());
 		status.textContent = actions.every((item) => item.hidden)
 			? document.documentElement.lang.startsWith("ru")
 				? "Ничего не найдено"

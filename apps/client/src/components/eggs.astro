@@ -1,0 +1,78 @@
+---
+const ru = Astro.currentLocale === 'ru';
+---
+<button hidden id="restore-view" class="fixed top-3 right-3 z-50 rounded bg-black p-3 text-white">{ru ? 'Вернуться' : 'Restore'} · Esc</button>
+<dialog id="discovery" class="m-auto max-w-sm rounded-xl bg-zinc-900 p-6 text-zinc-100 backdrop:bg-black/60">
+	<p></p><form method="dialog"><button class="mt-4 underline">OK</button></form>
+</dialog>
+<script>
+	const palette = document.querySelector<HTMLDialogElement>('#commands')!;
+	const restore = document.querySelector<HTMLButtonElement>('#restore-view')!;
+	const discovery = document.querySelector<HTMLDialogElement>('#discovery')!;
+	const prism = document.querySelector<HTMLButtonElement>('[data-choice="Prism"]')!;
+	const ru = document.documentElement.lang.startsWith('ru');
+	const secrets = ['matrix', 'css', 'fact'];
+	const found = new Set<string>();
+	try {
+		for (const key of secrets) if (localStorage.getItem(`egg:${key}`)) found.add(key);
+	} catch {}
+	prism.hidden = found.size !== secrets.length;
+	const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]!;
+	let disabled: StyleSheet[] = [];
+	function reset() {
+		for (const sheet of disabled) sheet.disabled = false;
+		disabled = [];
+		document.body.classList.remove('matrix');
+		restore.hidden = true;
+	}
+	restore.onclick = reset;
+	window.addEventListener('keydown', event => {
+		if (event.key === 'Escape' && !document.querySelector('dialog[open]')) reset();
+	});
+	for (const button of palette.querySelectorAll<HTMLButtonElement>('[data-egg]')) {
+		button.onclick = () => {
+			palette.close();
+			reset();
+			let key = button.dataset.egg!;
+			if (key === 'production') {
+				document.querySelector<HTMLButtonElement>('[data-choice="Midnight"]')!.click();
+				document.querySelector<HTMLButtonElement>('#exit-inspector:not([hidden])')?.click();
+				return;
+			}
+			if (key === 'surprise') {
+				const missing = secrets.filter(item => !found.has(item));
+				key = pick(missing.length ? missing : secrets);
+			}
+			found.add(key);
+			try { localStorage.setItem(`egg:${key}`, '1'); } catch {}
+			const unlocked = prism.hidden && found.size === secrets.length;
+			if (unlocked) prism.hidden = false;
+			let message = '';
+			if (key === 'fact') {
+				const fact = pick([...document.querySelectorAll('main dialog li')]);
+				message = fact.textContent?.trim() || '';
+			} else {
+				restore.hidden = false;
+				if (key === 'matrix') document.body.classList.add('matrix');
+				else {
+					disabled = [...document.styleSheets].filter(sheet => !sheet.disabled);
+					for (const sheet of disabled) sheet.disabled = true;
+					restore.focus();
+				}
+			}
+			if (unlocked) message += ru ? ' ✦ Открыта тема Prism!' : ' ✦ Prism theme unlocked!';
+			if (message) {
+				discovery.querySelector('p')!.textContent = `${message} · ${found.size}/${secrets.length}`;
+				discovery.showModal();
+			}
+		};
+	}
+</script>
+<style is:global>
+	body.matrix {background:#001207;color:#80ff96;--color-zinc-100:#80ff96;--color-zinc-300:#80ff96;font-family:monospace}
+	body.matrix .ambient {opacity:0}
+	body.matrix::before {content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#12fe681a 3px 4px);z-index:40}
+	body.matrix #portrait {filter:grayscale(1) sepia(1) hue-rotate(75deg) saturate(4)}
+	@media (prefers-reduced-motion:no-preference) {body.matrix::before {animation:scan 1s linear infinite}}
+	@keyframes scan {to {background-position:0 12px}}
+</style>
