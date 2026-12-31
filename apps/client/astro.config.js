@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
+import { buildOfflineCache } from './offline.js';
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import robotsTxt from "astro-robots-txt";
@@ -14,7 +15,7 @@ export default defineConfig({
 	vite: {
 		plugins: [tailwindcss()],
 	},
-	integrations: [sitemap(), robotsTxt()],
+	integrations: [sitemap(), robotsTxt(), { name: 'offline', hooks: { 'astro:build:done': buildOfflineCache } }],
 
 	build: {
 		assets: "assets",

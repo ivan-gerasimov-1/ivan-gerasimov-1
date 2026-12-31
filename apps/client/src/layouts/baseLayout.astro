@@ -40,5 +40,18 @@ const { title, description, class: className } = Astro.props;
 
 	<body class={cn("cursor-default antialiased", className)}>
 		<slot />
+		<aside id="offline" hidden role="status" class="fixed bottom-3 left-3 rounded-lg bg-black p-3 text-sm text-white print:hidden">
+			{locale === 'ru' ? 'Нет сети. Сайт доступен офлайн. Это моя специальность.' : "You're offline. This site still works. That's my thing."}
+		</aside>
+		<script>
+			if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+				navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+					const update = () => { document.getElementById('offline')!.hidden = navigator.onLine; };
+					window.addEventListener('online', update);
+					window.addEventListener('offline', update);
+					update();
+				}).catch(console.warn);
+			}
+		</script>
 	</body>
 </html>
