@@ -80,8 +80,21 @@ const { name, role, description, email, cv, socialLinks, companies } = Astro.pro
 									×
 								</button>
 							</form>
-							<nav class="timeline" aria-label={locale === 'ru' ? 'Машина времени' : 'Time machine'}>
-								{companies.slice().reverse().map(entry => <button data-era={entry.id} aria-current={entry.id === company.id ? 'step' : undefined}>{entry.years.slice(0,4)}</button>)}
+							<nav
+								class="timeline"
+								aria-label={locale === "ru" ? "Машина времени" : "Time machine"}
+							>
+								{companies
+									.slice()
+									.reverse()
+									.map((entry) => (
+										<button
+											data-era={entry.id}
+											aria-current={entry.id === company.id ? "step" : undefined}
+										>
+											{entry.years.slice(0, 4)}
+										</button>
+									))}
 							</nav>
 							<h2 id={`${company.id}-title`} class="text-xl font-bold">
 								{company.name}
@@ -176,26 +189,65 @@ const { name, role, description, email, cv, socialLinks, companies } = Astro.pro
 	}
 </style>
 <style>
-	.timeline {display:flex; gap:.3rem; flex-wrap:wrap; margin-bottom:1rem; font: 12px monospace}
-	.timeline button {cursor:pointer; padding:.45rem; border-bottom:2px solid transparent}
-	.timeline :is([aria-current],button:hover) {border-color:currentColor}
-	#postcardAndTag {background:#00695c;color:white;border-radius:2px;box-shadow:0 8px 24px #0006}
-	#efResearch {background:#3949ab;color:white;border-radius:4px}
-	#arm {font-family:monospace;background:#14263b;color:#94ecff;border-radius:0}
-	#connio {background:linear-gradient(135deg,#462493,#92255f);color:white}
-	#connio h2 {font-size:2rem}
-	#fundraiseUp {background:#182036db;backdrop-filter:blur(18px);color:white}
-	:global(body:has(#postcardAndTag[open],#efResearch[open]) #portrait) {filter:sepia(.8)}
-	:global(body:has(#arm[open]) #portrait) {filter:grayscale(1)}
+	.timeline {
+		display: flex;
+		gap: 0.3rem;
+		flex-wrap: wrap;
+		margin-bottom: 1rem;
+		font: 12px monospace;
+	}
+	.timeline button {
+		cursor: pointer;
+		padding: 0.45rem;
+		border-bottom: 2px solid transparent;
+	}
+	.timeline :is([aria-current], button:hover) {
+		border-color: currentColor;
+	}
+	#postcardAndTag {
+		background: #00695c;
+		color: white;
+		border-radius: 2px;
+		box-shadow: 0 8px 24px #0006;
+	}
+	#efResearch {
+		background: #3949ab;
+		color: white;
+		border-radius: 4px;
+	}
+	#arm {
+		font-family: monospace;
+		background: #14263b;
+		color: #94ecff;
+		border-radius: 0;
+	}
+	#connio {
+		background: linear-gradient(135deg, #462493, #92255f);
+		color: white;
+	}
+	#connio h2 {
+		font-size: 2rem;
+	}
+	#fundraiseUp {
+		background: #182036db;
+		backdrop-filter: blur(18px);
+		color: white;
+	}
+	:global(body:has(#postcardAndTag[open], #efResearch[open]) #portrait) {
+		filter: sepia(0.8);
+	}
+	:global(body:has(#arm[open]) #portrait) {
+		filter: grayscale(1);
+	}
 </style>
 <script>
-	for (const step of document.querySelectorAll<HTMLButtonElement>('[data-era]')) {
+	for (const step of document.querySelectorAll<HTMLButtonElement>("[data-era]")) {
 		step.onclick = () => {
 			const next = document.getElementById(step.dataset.era!) as HTMLDialogElement;
 			if (next.open) return;
-			step.closest('dialog')!.close();
+			step.closest("dialog")!.close();
 			next.showModal();
-			next.querySelector<HTMLButtonElement>('[aria-current]')!.focus();
+			next.querySelector<HTMLButtonElement>("[aria-current]")!.focus();
 		};
 	}
 	const copy = document.querySelector<HTMLButtonElement>("#copy-email")!;

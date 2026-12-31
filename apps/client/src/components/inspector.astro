@@ -6,8 +6,17 @@ const ru = Astro.currentLocale === "ru";
 	<div id="bounds"></div>
 	<pre></pre>
 </div>
-<select hidden id="layer" aria-label={ru ? 'Слой' : 'Layer'} class="fixed top-3 left-3 z-50 rounded bg-cyan-200 p-2 text-sm text-black">
-	<option>CSS</option><option>HTML</option><option>Components</option><option>Accessibility</option><option>Performance</option>
+<select
+	hidden
+	id="layer"
+	aria-label={ru ? "Слой" : "Layer"}
+	class="fixed top-3 left-3 z-50 rounded bg-cyan-200 p-2 text-sm text-black"
+>
+	<option>CSS</option>
+	<option>HTML</option>
+	<option>Components</option>
+	<option>Accessibility</option>
+	<option>Performance</option>
 </select>
 <button
 	hidden
@@ -59,7 +68,7 @@ const ru = Astro.currentLocale === "ru";
 		main: "MainTemplate",
 	};
 	let target = document.querySelector("h1")! as HTMLElement;
-	const layer = document.querySelector<HTMLSelectElement>('#layer')!;
+	const layer = document.querySelector<HTMLSelectElement>("#layer")!;
 	layer.onchange = draw;
 	function draw() {
 		if (overlay.hidden) return;
@@ -70,18 +79,23 @@ const ru = Astro.currentLocale === "ru";
 			target.tagName.toLowerCase();
 		const size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
 		info.textContent = `<${name} />  ${size}\npadding: ${style.padding}\nmargin: ${style.margin}\n${style.fontFamily.split(",")[0]} ${style.fontSize}\n${style.color}`;
-		if (layer.value === 'HTML') info.textContent = (target.cloneNode(false) as Element).outerHTML;
-		if (layer.value === 'Components') info.textContent = `<${name} />\n${size}`;
-		if (layer.value === 'Accessibility') {
-			const order = [...document.querySelectorAll<HTMLElement>('a[href],button,input,select,[tabindex]')].filter(el => el.tabIndex >= 0 && el.getClientRects().length && el !== layer && el !== exit);
-			info.textContent = `element: ${target.localName}\nrole: ${target.role || 'implicit'}\nlabel: ${target.ariaLabel || target.getAttribute('alt') || target.innerText.trim().slice(0,80)}\nTab: ${order.indexOf(target)+1 || '—'}`;
+		if (layer.value === "HTML") info.textContent = (target.cloneNode(false) as Element).outerHTML;
+		if (layer.value === "Components") info.textContent = `<${name} />\n${size}`;
+		if (layer.value === "Accessibility") {
+			const order = [
+				...document.querySelectorAll<HTMLElement>("a[href],button,input,select,[tabindex]"),
+			].filter(
+				(el) => el.tabIndex >= 0 && el.getClientRects().length && el !== layer && el !== exit,
+			);
+			info.textContent = `element: ${target.localName}\nrole: ${target.role || "implicit"}\nlabel: ${target.ariaLabel || target.getAttribute("alt") || target.innerText.trim().slice(0, 80)}\nTab: ${order.indexOf(target) + 1 || "—"}`;
 		}
-		if (layer.value === 'Performance') {
-			const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-			const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-			info.textContent = `DOM ready: ${Math.round(nav.domContentLoadedEventEnd)} ms\n${resources.length} resources\nTransferred: ${Math.round(resources.reduce((n,r) => n+r.transferSize,nav.transferSize)/1024)} KiB`;
+		if (layer.value === "Performance") {
+			const resources = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+			const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+			info.textContent = `DOM ready: ${Math.round(nav.domContentLoadedEventEnd)} ms\n${resources.length} resources\nTransferred: ${Math.round(resources.reduce((n, r) => n + r.transferSize, nav.transferSize) / 1024)} KiB`;
 		}
-		info.style.cssText = 'max-width: min(32rem,95vw); white-space: pre-wrap; overflow-wrap:anywhere;max-height:45vh;overflow:auto';
+		info.style.cssText =
+			"max-width: min(32rem,95vw); white-space: pre-wrap; overflow-wrap:anywhere;max-height:45vh;overflow:auto";
 		Object.assign(box.style, {
 			left: `${rect.left}px`,
 			top: `${rect.top}px`,
@@ -127,8 +141,14 @@ const ru = Astro.currentLocale === "ru";
 			draw();
 		}
 	});
-	document.addEventListener('focusin', event => {
-		if (!overlay.hidden && event.target instanceof HTMLElement && event.target.closest('main,footer') && event.target !== layer && event.target !== exit) {
+	document.addEventListener("focusin", (event) => {
+		if (
+			!overlay.hidden &&
+			event.target instanceof HTMLElement &&
+			event.target.closest("main,footer") &&
+			event.target !== layer &&
+			event.target !== exit
+		) {
 			target = event.target;
 			draw();
 		}

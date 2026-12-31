@@ -16,7 +16,7 @@ const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", 
 	</form>
 	{themes.map((name) => (
 		<button
-			hidden={name === 'Prism'}
+			hidden={name === "Prism"}
 			data-choice={name}
 			class="block w-full cursor-pointer rounded-lg p-3 text-left hover:bg-current/10 aria-pressed:after:float-right aria-pressed:after:content-['✓']"
 		>
@@ -42,10 +42,17 @@ const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", 
 		themes.showModal();
 	};
 	let previous: string | undefined;
-	window.addEventListener('keydown', event => {
-		if (!previous || !(event.ctrlKey || event.metaKey) || event.code !== 'KeyZ' || event.shiftKey || document.querySelector('dialog[open],input:focus,textarea:focus,[contenteditable]:focus')) return;
+	window.addEventListener("keydown", (event) => {
+		if (
+			!previous ||
+			!(event.ctrlKey || event.metaKey) ||
+			event.code !== "KeyZ" ||
+			event.shiftKey ||
+			document.querySelector("dialog[open],input:focus,textarea:focus,[contenteditable]:focus")
+		)
+			return;
 		event.preventDefault();
-		const option = [...choices].find(el => el.dataset.choice === previous);
+		const option = [...choices].find((el) => el.dataset.choice === previous);
 		option?.click();
 		previous = undefined;
 	});
@@ -53,7 +60,8 @@ const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", 
 		choice.onclick = () => {
 			const theme = choice.dataset.choice!;
 			if (choice.hidden) return;
-			if (theme !== document.body.dataset.theme) previous = document.body.dataset.theme || 'Midnight';
+			if (theme !== document.body.dataset.theme)
+				previous = document.body.dataset.theme || "Midnight";
 			document.body.dataset.theme = theme;
 			try {
 				localStorage.setItem("appearance", theme);
@@ -70,9 +78,16 @@ const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", 
 			transition-duration: 0.45s, 0.45s, 0.8s, 0.8s, 0.2s, 2s;
 		}
 	}
-	body[data-theme="Prism"] {background:linear-gradient(135deg,#210a42,#073855,#44204e)}
-	body[data-theme="Prism"] .ambient {opacity:.25}
-	body[data-theme="Prism"] h1 {color:#a4fff5;text-shadow:2px 2px #b1247e}
+	body[data-theme="Prism"] {
+		background: linear-gradient(135deg, #210a42, #073855, #44204e);
+	}
+	body[data-theme="Prism"] .ambient {
+		opacity: 0.25;
+	}
+	body[data-theme="Prism"] h1 {
+		color: #a4fff5;
+		text-shadow: 2px 2px #b1247e;
+	}
 	body[data-theme="Graphite"] {
 		background-color: #36383c;
 	}
