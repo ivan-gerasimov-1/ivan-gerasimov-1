@@ -70,6 +70,25 @@ const title = ru ? "Команды" : "Commands";
 <script>
 	const launcher = document.querySelector<HTMLButtonElement>("#launcher")!;
 	const palette = document.querySelector<HTMLDialogElement>("#commands")!;
+	const profile = async (resource: string) => {
+		const response = await fetch(`/api/${resource}.json`);
+		if (!response.ok) throw new Error(response.statusText);
+		return response.json();
+	};
+	Object.assign(window, { ivan: {
+		about: () => profile('me'),
+		experience: () => profile('experience'),
+		contact: () => profile('contacts'),
+		theme(name: string) {
+			const options = [...document.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+			const option = options.find(el => el.dataset.choice?.toLowerCase() === name?.toLowerCase());
+			if (!option) return options.map(el => el.dataset.choice);
+			option.click();
+			return option.dataset.choice;
+		},
+		secrets: () => '⌘/Ctrl K · ~ Inspector · /changelog · /api/me.json',
+	} });
+	console.info('%c< i / >  gerasimov.dev\n%civan.about() · ivan.experience() · ivan.contact() · ivan.theme() · ivan.secrets()', 'color:#2bbfa8;font:bold 18px monospace', 'font:12px monospace');
 	const input = palette.querySelector("input")!;
 	const status = palette.querySelector("p")!;
 	const actions = [...palette.querySelectorAll<HTMLElement>("#actions > *")];
