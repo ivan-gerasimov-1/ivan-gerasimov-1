@@ -9,6 +9,19 @@ import Icon from "#app/components/icon/icon.astro";
 
 import type { TMainContent } from "#app/i18n/main/types.ts";
 
+import { content as en } from "#app/i18n/cv/en/cv.ts";
+import { content as ru } from "#app/i18n/cv/ru/cv.ts";
+import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
+
+const locale = resolveLocale(Astro.currentLocale);
+const history = (locale === "ru" ? ru : en).employmentHistory;
+const accents = {
+	fundraiseUp: "#ff853d",
+	connio: "#42c6ff",
+	arm: "#40d4cb",
+	efResearch: "#c89aff",
+	postcardAndTag: "#ff839b",
+};
 type Props = TMainContent;
 
 const { name, role, description, email, cv, socialLinks, companies } = Astro.props;
@@ -34,15 +47,56 @@ const { name, role, description, email, cv, socialLinks, companies } = Astro.pro
 
 		<div class="col-start-2 row-start-3 flex flex-wrap gap-1.5 md:grid md:grid-cols-6 md:grid-rows-2">
 			{companies.map((company) => {
+				const job = history.find(
+					(item) =>
+						item.company.split(",")[0]?.replaceAll(" ", "") === company.name.replaceAll(" ", ""),
+				);
+				if (!job) throw new Error(`Missing CV entry: ${company.name}`);
 				return (
-					<div class="flex grow basis-[35%] gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+2]:col-span-3">
-						<div class="flex grow flex-col">
-							{company.name}
-							<span class="mt-1 text-[0.625rem] opacity-62.5">{company.years}</span>
-						</div>
-
-						<Icon name={company.id} width="24px" height="24px" />
-					</div>
+					<>
+						<button
+							aria-haspopup="dialog"
+							aria-controls={company.id}
+							style={{ "--accent": accents[company.id] }}
+							class="company flex grow basis-[35%] cursor-pointer gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-left text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+3]:col-span-3"
+						>
+							<span class="flex grow flex-col">
+								{company.name}
+								<span class="mt-1 text-[0.625rem] opacity-62.5">{company.years}</span>
+							</span>
+							<Icon name={company.id} width="24px" height="24px" />
+						</button>
+						<dialog
+							id={company.id}
+							aria-labelledby={`${company.id}-title`}
+							class="m-auto max-h-[85dvh] w-[min(36rem,90vw)] rounded-2xl border border-white/15 bg-zinc-900 p-6 text-sm leading-relaxed text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+						>
+							<form method="dialog" class="float-right">
+								<button
+									class="size-8 cursor-pointer text-xl"
+									aria-label={locale === "ru" ? "Закрыть" : "Close"}
+								>
+									×
+								</button>
+							</form>
+							<h2 id={`${company.id}-title`} class="text-xl font-bold">
+								{company.name}
+							</h2>
+							<p>
+								{job.position} · {company.years}
+							</p>
+							<p class="my-4">{job.summary}</p>
+							<ul class="list-disc space-y-2 pl-5">
+								{job.achievements?.slice(0, 3).map((item) => (
+									<li>{item}</li>
+								))}
+							</ul>
+							<p class="my-4 text-xs opacity-75">{job.skills}</p>
+							<a class="underline" href={createI18nLink("/cv", locale)}>
+								{locale === "ru" ? "Полное резюме" : "Full CV"} →
+							</a>
+						</dialog>
+					</>
 				);
 			})}
 		</div>
@@ -70,3 +124,30 @@ const { name, role, description, email, cv, socialLinks, companies } = Astro.pro
 		<Link to=`mailto:${email.to}`>{email.label}</Link>
 	</div>
 </footer>
+
+<style>
+	.company:is(:hover, :focus-visible) {
+		border-color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog[open] {
+			animation: expand 0.22s ease-out;
+		}
+		@keyframes expand {
+			from {
+				opacity: 0;
+				transform: scale(0.92);
+			}
+		}
+	}
+</style>
+<script>
+	for (const card of document.querySelectorAll<HTMLButtonElement>(".company")) {
+		const dialog = card.nextElementSibling as HTMLDialogElement;
+		card.onclick = () => dialog.showModal();
+		dialog.addEventListener("click", (e) => {
+			if (e.target === dialog && !dialog.matches(":hover")) dialog.close();
+		});
+	}
+</script>
