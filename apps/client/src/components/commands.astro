@@ -1,4 +1,5 @@
 ---
+import Themes from "./themes.astro";
 import Inspector from "./inspector.astro";
 import type { TMainContent } from "#app/i18n/main/types.ts";
 import { createI18nLink } from "#app/i18n/i18nLink.ts";
@@ -40,6 +41,7 @@ const title = ru ? "Команды" : "Commands";
 		<a href={socialLinks.github.link}>GitHub ↗</a>
 		<a href={socialLinks.linkedin.link}>LinkedIn ↗</a>
 		<a href={createI18nLink("/", ru ? "en" : "ru")}>{ru ? "English" : "Русский"}</a>
+		<button id="theme-command">{ru ? "Оформление" : "Appearance"}</button>
 		<button id="inspect-command">{ru ? "Режим разработчика" : "Developer mode"} · ~</button>
 	</div>
 	<p
@@ -49,6 +51,7 @@ const title = ru ? "Команды" : "Commands";
 	></p>
 </dialog>
 <Inspector />
+<Themes />
 <style>
 	#actions > :not([hidden]) {
 		display: block;

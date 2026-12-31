@@ -1,0 +1,108 @@
+---
+const ru = Astro.currentLocale === "ru";
+const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal"];
+---
+
+<dialog
+	id="themes"
+	aria-labelledby="theme-title"
+	class="m-auto w-[min(23rem,92vw)] rounded-2xl border border-current/20 bg-zinc-900 p-4 text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+>
+	<form method="dialog" class="flex items-center justify-between px-2 pb-3">
+		<h2 id="theme-title">{ru ? "Оформление" : "Appearance"}</h2>
+		<button class="size-8 cursor-pointer" aria-label={ru ? "Закрыть" : "Close"}>
+			×
+		</button>
+	</form>
+	{themes.map((name) => (
+		<button
+			data-choice={name}
+			class="block w-full cursor-pointer rounded-lg p-3 text-left hover:bg-current/10 aria-pressed:after:float-right aria-pressed:after:content-['✓']"
+		>
+			{name}
+		</button>
+	))}
+</dialog>
+<script is:inline>
+	try {
+		document.body.dataset.theme = localStorage.getItem("appearance") || "Midnight";
+	} catch {}
+</script>
+<script>
+	const themes = document.querySelector<HTMLDialogElement>("#themes")!;
+	const choices = themes.querySelectorAll<HTMLButtonElement>("[data-choice]");
+	document.querySelector<HTMLButtonElement>("#theme-command")!.onclick = () => {
+		document.querySelector<HTMLDialogElement>("#commands")!.close();
+		for (const choice of choices)
+			choice.setAttribute(
+				"aria-pressed",
+				String(choice.dataset.choice === (document.body.dataset.theme || "Midnight")),
+			);
+		themes.showModal();
+	};
+	for (const choice of choices)
+		choice.onclick = () => {
+			const theme = choice.dataset.choice!;
+			document.body.dataset.theme = theme;
+			try {
+				localStorage.setItem("appearance", theme);
+			} catch {}
+			themes.close();
+		};
+</script>
+<style is:global>
+	@media (prefers-reduced-motion: no-preference) {
+		body,
+		body .ambient,
+		body :is(main, footer, h1, .company) {
+			transition-property: background-color, color, filter, opacity, border-color, translate;
+			transition-duration: 0.45s, 0.45s, 0.8s, 0.8s, 0.2s, 2s;
+		}
+	}
+	body[data-theme="Graphite"] {
+		background-color: #36383c;
+	}
+	body[data-theme="Graphite"] .ambient {
+		filter: grayscale(1) blur(6px);
+	}
+	body[data-theme="Aurora"] {
+		background-color: #123841;
+	}
+	body[data-theme="Aurora"] .ambient {
+		filter: hue-rotate(150deg) saturate(2) blur(6px);
+	}
+	body[data-theme="Ember"] {
+		background-color: #45211d;
+	}
+	body[data-theme="Ember"] .ambient {
+		filter: sepia(0.65) saturate(2) blur(6px);
+	}
+	body[data-theme="Paper"] {
+		background-color: #eee8db;
+		--color-zinc-100: #29241e;
+		--color-zinc-300: #443c32;
+		--color-zinc-900: #fffaf1;
+	}
+	body[data-theme="Paper"] .ambient {
+		opacity: 0.09;
+		filter: grayscale(1) blur(6px);
+	}
+	body[data-theme="Paper"] .company:not(:hover, :focus-visible) {
+		background: #4337210d;
+		border-color: #43372125;
+	}
+	body[data-theme="Terminal"] {
+		background-color: #020904;
+		--color-zinc-100: #8dffa5;
+		--color-zinc-300: #74e590;
+		--color-zinc-900: #061209;
+	}
+	body[data-theme="Terminal"] .ambient {
+		opacity: 0;
+	}
+	body[data-theme="Terminal"] h1 {
+		font-family: var(--font-mono);
+		font-size: clamp(1rem, 6vw, 6rem);
+		text-shadow: 0 0 18px #65ff8644;
+	}
+</style>
