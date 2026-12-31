@@ -7,14 +7,39 @@ import placeholder from "#app/assets/ivan-gerasimov_headshot-photo_placeholder.w
 type Props = { alt: string };
 ---
 
-<Image
-	class="m-[5px] rounded-full bg-zinc-100 bg-cover shadow-[0_0_0_5px_rgba(255,255,255,0.125)]"
-	src={photo}
-	alt={Astro.props.alt}
-	width={130}
-	quality={90}
-	densities={[1, 1.5, 2, 2.5, 3]}
-	style={{
-		backgroundImage: `url(${placeholder})`,
-	}}
-/>
+<div id="portrait" class="w-fit self-start rounded-full p-[5px]">
+	<Image
+		class="rounded-full bg-zinc-100 bg-cover"
+		src={photo}
+		alt={Astro.props.alt}
+		width={130}
+		quality={90}
+		densities={[1, 1.5, 2, 2.5, 3]}
+		style={{
+			backgroundImage: `url(${placeholder})`,
+		}}
+	/>
+</div>
+<style>
+	#portrait {
+		background: repeating-conic-gradient(
+			from var(--angle, -45deg),
+			#fff9,
+			#fff2 28deg,
+			#8882 90deg,
+			#fff2 152deg,
+			#fff9 180deg
+		);
+	}
+</style>
+<script>
+	const photo = document.querySelector<HTMLElement>("#portrait")!;
+	const enabled = matchMedia("(prefers-reduced-motion: no-preference) and (any-hover: hover)");
+	window.addEventListener("pointermove", (event) => {
+		if (!enabled.matches || event.pointerType !== "mouse") return;
+		const rect = photo.getBoundingClientRect();
+		const x = event.clientX - rect.left - rect.width / 2;
+		const y = event.clientY - rect.top - rect.height / 2;
+		photo.style.setProperty("--angle", `${Math.atan2(x, -y)}rad`);
+	});
+</script>
