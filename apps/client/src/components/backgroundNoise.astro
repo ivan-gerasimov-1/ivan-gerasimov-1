@@ -3,9 +3,9 @@ import noiseInline from "#app/assets/noise.webp?inline";
 import noise from "#app/assets/noise.webp";
 ---
 
-<div class="fixed inset-0 -z-1 bg-inherit">
+<div class="fixed inset-0 -z-1 overflow-hidden bg-inherit">
 	<div
-		class="absolute inset-0 mix-blend-overlay"
+		class="grain absolute inset-0 mix-blend-overlay"
 		style={{
 			backgroundImage: `url(${noiseInline})`,
 			backgroundSize: `${noise.width / 2}px ${noise.width / 2}px`,
@@ -14,3 +14,10 @@ import noise from "#app/assets/noise.webp";
 
 	<slot />
 </div>
+
+<style>
+	@media (prefers-reduced-motion: no-preference) {
+		.grain { animation: shimmer 5s ease-in-out infinite alternate; }
+	}
+	@keyframes shimmer { to { opacity: .82; } }
+</style>
