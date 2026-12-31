@@ -17,7 +17,13 @@ import noise from "#app/assets/noise.webp";
 
 <style>
 	@media (prefers-reduced-motion: no-preference) {
-		.grain { animation: shimmer 5s ease-in-out infinite alternate; }
+		.grain {
+			animation: shimmer 5s ease-in-out infinite alternate;
+		}
 	}
-	@keyframes shimmer { to { opacity: .82; } }
+	@keyframes shimmer {
+		to {
+			opacity: 0.82;
+		}
+	}
 </style>

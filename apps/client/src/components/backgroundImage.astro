@@ -13,7 +13,9 @@ import background from "#app/assets/background.jpg";
 />
 
 <style>
-	.ambient { filter: blur(6px) hue-rotate(var(--temperature, 0deg)); }
+	.ambient {
+		filter: blur(6px) hue-rotate(var(--temperature, 0deg));
+	}
 	@media (prefers-reduced-motion: no-preference) {
 		.ambient {
 			animation: drift 38s ease-in-out infinite alternate;
@@ -22,23 +24,27 @@ import background from "#app/assets/background.jpg";
 		}
 	}
 	@keyframes drift {
-		from { transform: scale(1.12) translate(-2%, 1%); }
-		to { transform: scale(1.18) translate(3%, -2%); }
+		from {
+			transform: scale(1.12) translate(-2%, 1%);
+		}
+		to {
+			transform: scale(1.18) translate(3%, -2%);
+		}
 	}
 </style>
 
 <script>
-	const image = document.querySelector<HTMLElement>('.ambient')!;
+	const image = document.querySelector<HTMLElement>(".ambient")!;
 	function updateTemperature() {
 		const hour = new Date().getHours();
-		image.style.setProperty('--temperature', `${-10 * Math.cos(hour * Math.PI / 12)}deg`);
+		image.style.setProperty("--temperature", `${-10 * Math.cos((hour * Math.PI) / 12)}deg`);
 	}
 	updateTemperature();
 	setInterval(updateTemperature, 3600000);
-	const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-	window.addEventListener('pointermove', event => {
-		if (!motion.matches || event.pointerType !== 'mouse') return;
-		image.style.setProperty('--x', `${1 - 2 * event.clientX / innerWidth}%`);
-		image.style.setProperty('--y', `${1 - 2 * event.clientY / innerHeight}%`);
+	const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+	window.addEventListener("pointermove", (event) => {
+		if (!motion.matches || event.pointerType !== "mouse") return;
+		image.style.setProperty("--x", `${1 - (2 * event.clientX) / innerWidth}%`);
+		image.style.setProperty("--y", `${1 - (2 * event.clientY) / innerHeight}%`);
 	});
 </script>
