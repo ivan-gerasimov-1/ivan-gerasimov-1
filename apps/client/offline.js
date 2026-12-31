@@ -10,7 +10,7 @@ export function buildOfflineCache({ dir }) {
 		if (!file.isFile()) continue;
 		const path = join(file.parentPath, file.name);
 		const url = '/' + relative(fileURLToPath(dir), path);
-		if (!/^\/(assets\/|.*\.(html|pdf|svg)$)/.test(url)) continue;
+		if (!/^\/(assets\/|.*\.(html|pdf|svg|json)$)/.test(url)) continue;
 		hash.update(url).update(readFileSync(path));
 		paths.push(url.replace(/\/index.html$/, '') || '/');
 	}
