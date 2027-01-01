@@ -3,7 +3,12 @@ import ResumeLayout from "#app/layouts/resumeLayout.astro";
 
 import ResumeTemplate from "#app/features/resumes/resumeTemplate.astro";
 
-import { content, meta, sectionTitle } from "#app/features/resumes/ru.ts";
+import { content as details, meta, sectionTitle } from "#app/features/resumes/ru.ts";
+import { content as profile } from "#app/features/profiles/ru.ts";
+import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
+import { createResume } from "#app/features/resumes/resume.ts";
+
+let content = createResume(profile, formattedExperiences("ru"), details);
 ---
 
 <ResumeLayout {...meta}>

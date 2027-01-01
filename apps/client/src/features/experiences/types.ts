@@ -13,6 +13,14 @@ export type TJobDescriptions = Record<
 	}
 >;
 
+export type TJob = TJobDescriptions[TCompanyId] & {
+	id: TCompanyId;
+	name: string;
+	shortName?: string;
+	start: readonly [number, number];
+	end: readonly [number, number] | null;
+};
+
 export const ECompany = {
 	fundraiseUp: "fundraiseUp",
 	connio: "connio",

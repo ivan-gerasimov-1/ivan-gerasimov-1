@@ -1,6 +1,6 @@
 ---
 import Text from "#app/features/resumes/text.astro";
-import type { TCVContent, TExperience } from "#app/features/resumes/types.ts";
+import type { TCVContent, TResumeExperience } from "#app/features/resumes/types.ts";
 
 type Props = {
 	class?: string;
@@ -8,7 +8,7 @@ type Props = {
 	items:
 		| TCVContent["languages"]
 		| TCVContent["education"]
-		| NonNullable<TExperience["achievements"]>;
+		| NonNullable<TResumeExperience["achievements"]>;
 	spacing?: keyof typeof ESpacing;
 };
 

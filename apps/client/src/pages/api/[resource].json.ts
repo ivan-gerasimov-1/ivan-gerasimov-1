@@ -1,11 +1,11 @@
 import type { APIContext } from "astro";
 import { content } from "#app/features/profiles/en.ts";
-import { experiences } from "#app/features/experiences/experiences.ts";
+import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
 
 let { name, role, location, skills } = content;
 let contacts = content.contacts.map(({ label, contact, url }) => ({ label, contact, url }));
 let links = content.links.map(({ url, title }) => ({ url, title }));
-let employmentHistory = experiences("en").map(
+let employmentHistory = formattedExperiences("en").map(
 	({ company, position, years, additional, description, summary, achievements, skills }) => ({
 		company,
 		position,

@@ -1,4 +1,5 @@
 import { queryElement } from "#app/utils/queryElement.ts";
+import type { TEggAction } from "./types.ts";
 import { type createDiscoveries, pick } from "./discoveries.ts";
 
 export function initializeEggs(
@@ -21,11 +22,9 @@ export function initializeEggs(
 
 	return { run, reset };
 
-	function run(action: string) {
+	function run(action: TEggAction) {
 		reset();
-		let result = discoveries.discover(
-			action === "surprise" ? (discoveries.surprise() ?? "") : action,
-		);
+		let result = discoveries.discover(action === "surprise" ? discoveries.surprise() : action);
 		if (!result) return;
 		let { key, unlocked, progress } = result;
 		let text = "";

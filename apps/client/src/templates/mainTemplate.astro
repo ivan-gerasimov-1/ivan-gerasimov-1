@@ -1,4 +1,5 @@
 ---
+import { eggActions } from "#app/features/eggs/actions.ts";
 import Commands from "#app/features/commands/commands.astro";
 import Divider from "#app/components/divider.astro";
 import Photo from "#app/features/profiles/heroPhoto.astro";
@@ -10,7 +11,7 @@ import CompanyTimeline from "#app/features/experiences/companyTimeline.astro";
 import EmailLink from "#app/features/profiles/emailLink.astro";
 import type { TProfile } from "#app/features/profiles/types.ts";
 
-import { experiences } from "#app/features/experiences/experiences.ts";
+import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
 import Eggs from "#app/features/eggs/eggs.astro";
 import Inspector from "#app/features/inspectors/inspector.astro";
@@ -19,7 +20,8 @@ import Themes from "#app/features/themes/themes.astro";
 type Props = TProfile;
 
 let { name, role, description, email, cv, socialLinks } = Astro.props;
-let companies = experiences(resolveLocale(Astro.currentLocale));
+let locale = resolveLocale(Astro.currentLocale);
+let companies = formattedExperiences(locale);
 let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ?? []);
 ---
 
@@ -73,7 +75,7 @@ let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ??
 			</Link>
 		</div>
 
-		<Commands {cv} {email} {socialLinks} />
+		<Commands commands={eggActions(locale)} {cv} {email} {socialLinks} />
 		<EmailLink {email} />
 	</div>
 </footer>
@@ -87,21 +89,25 @@ let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ??
 	import { registerConsoleCommands } from "#app/features/commands/consoleCommands.ts";
 	import { initializeInspector } from "#app/features/inspectors/initializeInspector.ts";
 	import { initializeEggs } from "#app/features/eggs/initializeEggs.ts";
-	import { createDiscoveries } from "#app/features/eggs/discoveries.ts";
+	import { loadDiscoveries } from "#app/features/eggs/discoveryStorage.ts";
+	import { EGG_ACTIONS, MATRIX_KEYWORD } from "#app/features/eggs/types.ts";
 
 	let storage: Storage | undefined;
 	try {
 		storage = window.localStorage;
 	} catch {}
-	let discoveries = createDiscoveries(storage);
+	let discoveries = loadDiscoveries(storage);
 	let themes = initializeThemes(storage, discoveries.complete());
 	let eggs = initializeEggs(discoveries, themes.unlockPrism);
 	let inspector = initializeInspector();
-	registerConsoleCommands(themes);
+	registerConsoleCommands(themes.selectByName, MATRIX_KEYWORD);
 	initializeCommands({
 		openThemes: themes.open,
 		toggleInspector: inspector.toggle,
-		runEgg: eggs.run,
+		commands: EGG_ACTIONS.map((id) => ({
+			id,
+			execute: () => eggs.run(id),
+		})),
 		reset() {
 			themes.reset();
 			eggs.reset();

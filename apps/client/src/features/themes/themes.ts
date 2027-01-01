@@ -15,6 +15,7 @@ export function createThemes(
 		available,
 		current: () => current,
 		select,
+		selectByName,
 		undo,
 		canUndo: () => previous !== undefined,
 		unlockPrism,
@@ -27,6 +28,15 @@ export function createThemes(
 
 	function unlockPrism() {
 		unlocked = true;
+	}
+
+	function selectByName(name?: string) {
+		let options = available();
+		let requested = name?.toLowerCase();
+		let option = options.find((item) => item.toLowerCase() === requested);
+		if (!option) return options;
+		select(option);
+		return option;
 	}
 
 	function select(name: TTheme) {

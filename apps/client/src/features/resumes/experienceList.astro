@@ -1,17 +1,17 @@
 ---
-import { ui } from "#app/i18n/ui.ts";
+import { labelsByLocale } from "./content.ts";
 import List from "#app/features/resumes/list.astro";
 import Text from "#app/features/resumes/text.astro";
-import type { TExperience } from "#app/features/resumes/types.ts";
+import type { TResumeExperience } from "#app/features/resumes/types.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
 
 type Props = {
-	items: TExperience[];
+	items: TResumeExperience[];
 };
 
 let { items } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
-let labels = ui[locale];
+let labels = labelsByLocale[locale];
 let achievementsTitle = labels.achievements;
 ---
 

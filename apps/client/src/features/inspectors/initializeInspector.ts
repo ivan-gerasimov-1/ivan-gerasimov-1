@@ -27,16 +27,16 @@ export function initializeInspector() {
 	}
 
 	function describe(rect: DOMRect) {
-		if (layer.value === "Performance") return performanceInfo();
-		if (layer.value === "Accessibility") return accessibilityInfo();
-		if (layer.value === "HTML") {
+		if (layer.value === "performance") return performanceInfo();
+		if (layer.value === "accessibility") return accessibilityInfo();
+		if (layer.value === "html") {
 			let clone = target.cloneNode(false);
 			return clone instanceof Element ? clone.outerHTML : "";
 		}
 
 		let name = target.dataset.component ?? target.localName;
 		let size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
-		if (layer.value === "Components") return `<${name} />\n${size}`;
+		if (layer.value === "components") return `<${name} />\n${size}`;
 
 		let style = getComputedStyle(target);
 		return [

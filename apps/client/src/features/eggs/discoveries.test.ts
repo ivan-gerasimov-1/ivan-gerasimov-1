@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { loadDiscoveries } from "./discoveryStorage.ts";
 import { createDiscoveries } from "./discoveries.ts";
 
 test("surprise prefers unseen secrets and completion unlocks the reward only once", () => {
-	let progress = createDiscoveries(undefined);
+	let progress = createDiscoveries([], () => {});
 	assert.equal(progress.discover("unknown"), undefined);
 	progress.discover("matrix");
 	assert.equal(progress.discover("matrix")?.progress, "1/3");
@@ -22,7 +23,7 @@ test("discoveries survive a reload", () => {
 			data.set(key, value);
 		},
 	};
-	let progress = createDiscoveries(storage);
+	let progress = loadDiscoveries(storage);
 	for (let key of ["matrix", "css", "fact"]) progress.discover(key);
-	assert.ok(createDiscoveries(storage).complete());
+	assert.ok(loadDiscoveries(storage).complete());
 });

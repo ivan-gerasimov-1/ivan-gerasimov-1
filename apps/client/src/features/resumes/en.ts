@@ -1,6 +1,4 @@
-import type { TCVContent, TSectionTitle } from "./types.ts";
-import { content as profile } from "../profiles/en.ts";
-import { experiences } from "../experiences/experiences.ts";
+import type { TResumeDetails, TSectionTitle } from "./types.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
 export const meta: TPageMeta = {
@@ -18,14 +16,7 @@ export const sectionTitle: TSectionTitle = {
 	additionalActivities: "Additional activities",
 };
 
-export const content: TCVContent = {
-	name: profile.name,
-	occupation: profile.role,
-	about: profile.description,
-	location: profile.location,
-	links: profile.links,
-	contacts: profile.contacts,
-
+export const content: TResumeDetails = {
 	languages: [
 		{
 			name: "Russian",
@@ -37,8 +28,6 @@ export const content: TCVContent = {
 		},
 	],
 
-	skills: profile.skills,
-	employmentHistory: experiences("en"),
 	additionalActivities: [
 		{
 			company: "SPB Frontend",

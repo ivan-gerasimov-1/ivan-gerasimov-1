@@ -1,15 +1,18 @@
 ---
+import { labelsByLocale } from "./content.ts";
 import { ELocale } from "#app/i18n/types.ts";
 import { ui } from "#app/i18n/ui.ts";
 import type { TProfile } from "#app/features/profiles/types.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 
-type Props = Pick<TProfile, "email" | "cv" | "socialLinks">;
+import type { TCommand } from "./types.ts";
+type Props = Pick<TProfile, "email" | "cv" | "socialLinks"> & { commands: TCommand[] };
 
-let { email, cv, socialLinks } = Astro.props;
+let { email, cv, socialLinks, commands } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
 let alternate = locale === ELocale.Russian ? ELocale.English : ELocale.Russian;
-let labels = ui[locale];
+
+let labels = { ...ui[locale], ...labelsByLocale[locale] };
 let title = labels.commands;
 ---
 
@@ -33,24 +36,41 @@ let title = labels.commands;
 		</button>
 	</form>
 	<div id="actions">
-		<a href={cv.link} download>
+		<a data-command href={cv.link} download>
 			{cv.label}
 		</a>
-		<button data-copy={email.to}>{labels.copyEmail}</button>
-		<a href={socialLinks.github.link}>GitHub ↗</a>
-		<a href={socialLinks.linkedin.link}>LinkedIn ↗</a>
-		<a href={createI18nLink("/", alternate)}>{ui[alternate].language}</a>
-		<a href={createI18nLink("/changelog", locale)}>{labels.changelog}</a>
-		<a href="/api/me.json">{labels.viewJson}</a>
-		<button id="theme-command">{labels.appearance}</button>
-		<button data-egg="surprise">{labels.surprise}</button>
-		<button data-egg="fact">{labels.lucky}</button>
-		<button data-egg="css">{labels.disableCss} · Esc</button>
-		<button data-egg="production">{labels.production}</button>
-		<button data-egg="matrix" hidden>
-			Matrix
+		<button data-command data-copy={email.to}>
+			{labels.copyEmail}
 		</button>
-		<button id="inspect-command">{labels.developerMode} · ~</button>
+		<a data-command href={socialLinks.github.link}>
+			GitHub ↗
+		</a>
+		<a data-command href={socialLinks.linkedin.link}>
+			LinkedIn ↗
+		</a>
+		<a data-command href={createI18nLink("/", alternate)}>
+			{ui[alternate].language}
+		</a>
+		<a data-command href={createI18nLink("/changelog", locale)}>
+			{labels.changelog}
+		</a>
+		<a data-command href="/api/me.json">
+			{labels.viewJson}
+		</a>
+		<button data-command id="theme-command">
+			{labels.appearance}
+		</button>
+		{commands.map(({ id, label, keyword }) => (
+			<button data-command data-action={id} data-keyword={keyword} hidden={keyword !== undefined}>
+				{label}
+			</button>
+		))}
+		<button data-command id="reset-command">
+			{labels.production}
+		</button>
+		<button data-command id="inspect-command">
+			{labels.developerMode} · ~
+		</button>
 	</div>
 	<p
 		role="status"

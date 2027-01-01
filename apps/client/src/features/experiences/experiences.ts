@@ -1,7 +1,7 @@
 import type { TLocale } from "#app/i18n/types.ts";
 import { descriptions as en } from "./en.ts";
 import { descriptions as ru } from "./ru.ts";
-import { ECompany } from "./types.ts";
+import { ECompany, type TJob } from "./types.ts";
 
 const DESCRIPTIONS = { en, ru };
 const JOBS = [
@@ -19,24 +19,5 @@ const JOBS = [
 ] as const;
 
 export function experiences(locale: TLocale) {
-	let present = locale === "ru" ? "По настоящее время" : "Present";
-	let shortPresent = locale === "ru" ? "н. в." : "Present";
-	let month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
-	function date([year, monthNumber]: readonly [number, number]) {
-		let label = month.format(Date.UTC(year, monthNumber - 1));
-		return label.charAt(0).toUpperCase() + label.slice(1) + " " + year;
-	}
-	return JOBS.map((job) => {
-		let { id, name, start, end } = job;
-		let { country, ...details } = DESCRIPTIONS[locale][id];
-		return {
-			id,
-			name: "shortName" in job ? job.shortName : name,
-			startYear: start[0],
-			shortYears: start[0] + "—" + (end?.[0] ?? shortPresent),
-			company: name + ", " + country,
-			years: date(start) + " — " + (end ? date(end) : present),
-			...details,
-		};
-	});
+	return JOBS.map<TJob>((job) => ({ ...job, ...DESCRIPTIONS[locale][job.id] }));
 }

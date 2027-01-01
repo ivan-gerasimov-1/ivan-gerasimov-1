@@ -1,12 +1,7 @@
-const SECRETS = ["matrix", "css", "fact"] as const;
+import { SECRETS, type TSecret } from "./types.ts";
 
-export function createDiscoveries(storage: Pick<Storage, "getItem" | "setItem"> | undefined) {
-	let found = new Set<string>();
-	for (let key of SECRETS) {
-		try {
-			if (storage?.getItem("egg:" + key)) found.add(key);
-		} catch {}
-	}
+export function createDiscoveries(saved: TSecret[], save: (key: TSecret) => void) {
+	let found = new Set(saved);
 	return { discover, surprise, complete };
 
 	function complete() {
@@ -14,16 +9,14 @@ export function createDiscoveries(storage: Pick<Storage, "getItem" | "setItem"> 
 	}
 	function surprise() {
 		let missing = SECRETS.filter((key) => !found.has(key));
-		return pick(missing.length ? missing : SECRETS);
+		return pick(missing.length ? missing : SECRETS) ?? SECRETS[0];
 	}
 	function discover(value: string) {
 		let key = SECRETS.find((secret) => secret === value);
 		if (!key) return;
 		let isNew = !found.has(key);
 		found.add(key);
-		try {
-			storage?.setItem("egg:" + key, "1");
-		} catch {}
+		if (isNew) save(key);
 		return { key, unlocked: isNew && complete(), progress: found.size + "/" + SECRETS.length };
 	}
 }

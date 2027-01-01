@@ -1,6 +1,6 @@
 import type { TProfile } from "../profiles/types.ts";
 
-export type TExperience = {
+export type TResumeExperience = {
 	company: string;
 	position: string;
 	years: string;
@@ -18,13 +18,15 @@ export type TCVContent = Pick<TProfile, "name" | "location" | "links" | "contact
 		name: string;
 		level?: string;
 	}[];
-	employmentHistory: (TExperience & { description: string })[];
-	additionalActivities: Pick<TExperience, "company" | "position" | "years" | "summary">[];
+	employmentHistory: (TResumeExperience & { description: string })[];
+	additionalActivities: Pick<TResumeExperience, "company" | "position" | "years" | "summary">[];
 	education: {
 		institution: string;
 		years: string;
 	}[];
 };
+
+export type TResumeDetails = Pick<TCVContent, "languages" | "additionalActivities" | "education">;
 
 export type TSectionTitle = Record<
 	"about" | "languages" | "employmentHistory" | "skills" | "education" | "additionalActivities",

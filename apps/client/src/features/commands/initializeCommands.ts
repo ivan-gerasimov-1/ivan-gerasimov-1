@@ -1,19 +1,15 @@
 import { queryElement } from "#app/utils/queryElement.ts";
 
-type TActions = {
-	openThemes: () => void;
-	toggleInspector: () => void;
-	runEgg: (key: string) => void;
-	reset: () => void;
-};
+import { matchesCommand, nextCommand } from "./commands.ts";
+import type { TActions } from "./types.ts";
 
-export function initializeCommands({ openThemes, toggleInspector, runEgg, reset }: TActions) {
+export function initializeCommands({ openThemes, toggleInspector, commands, reset }: TActions) {
 	let launcher = queryElement("#launcher", HTMLButtonElement);
 	let palette = queryElement("#commands", HTMLDialogElement);
 	let form = queryElement("form", HTMLFormElement, palette);
 	let input = queryElement("input", HTMLInputElement, palette);
 	let status = queryElement("p", HTMLParagraphElement, palette);
-	let actions = [...palette.querySelectorAll<HTMLElement>("#actions > *")];
+	let actions = [...palette.querySelectorAll<HTMLElement>("[data-command]")];
 	let copy = queryElement("[data-copy]", HTMLButtonElement, palette);
 	let { empty = "", success = "", failure = "" } = status.dataset;
 
@@ -42,12 +38,11 @@ export function initializeCommands({ openThemes, toggleInspector, runEgg, reset 
 			event.preventDefault();
 			visible[0]?.click();
 		}
-		if (["ArrowUp", "ArrowDown"].includes(event.key)) {
+		if (event.key === "ArrowUp" || event.key === "ArrowDown") {
 			event.preventDefault();
-			let index = visible.findIndex((item) => item === document.activeElement);
-			if (event.key === "ArrowUp" && index < 0) index = visible.length;
-			let next = index + (event.key === "ArrowDown" ? 1 : -1);
-			(visible[next] ?? input).focus();
+			let active = document.activeElement;
+			let next = nextCommand(visible, active instanceof HTMLElement ? active : null, event.key);
+			(next ?? input).focus();
 		}
 	});
 	for (let link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
@@ -60,17 +55,16 @@ export function initializeCommands({ openThemes, toggleInspector, runEgg, reset 
 		palette.close();
 		toggleInspector();
 	};
-	for (let button of palette.querySelectorAll<HTMLButtonElement>("[data-egg]")) {
+	queryElement("#reset-command", HTMLButtonElement, palette).onclick = () => {
+		palette.close();
+		reset();
+	};
+	for (let button of actions) {
+		let command = commands.find(({ id }) => id === button.dataset.action);
+		if (!command) continue;
 		button.onclick = () => {
-			let key = button.dataset.egg;
-			if (!key) return;
-
 			palette.close();
-			if (key === "production") {
-				reset();
-				return;
-			}
-			runEgg(key);
+			command.execute();
 		};
 	}
 
@@ -87,10 +81,8 @@ export function initializeCommands({ openThemes, toggleInspector, runEgg, reset 
 	};
 
 	function filter() {
-		let query = input.value.trim().toLowerCase();
 		for (let action of actions) {
-			if (action.dataset.egg === "matrix") action.hidden = query !== "matrix";
-			else action.hidden = !action.textContent.toLowerCase().includes(query);
+			action.hidden = !matchesCommand(input.value, action.textContent, action.dataset.keyword);
 		}
 		status.textContent = actions.every((action) => action.hidden) ? empty : "";
 	}

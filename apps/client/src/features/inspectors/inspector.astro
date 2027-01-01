@@ -1,7 +1,7 @@
 ---
-import { ui } from "#app/i18n/ui.ts";
+import { labelsByLocale } from "./content.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
-let labels = ui[resolveLocale(Astro.currentLocale)];
+let labels = labelsByLocale[resolveLocale(Astro.currentLocale)];
 ---
 
 <div id="inspector" hidden aria-hidden="true">
@@ -14,11 +14,11 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 	aria-label={labels.layer}
 	class="fixed top-3 left-3 z-50 rounded bg-cyan-200 p-2 text-sm text-black"
 >
-	<option>CSS</option>
-	<option>HTML</option>
-	<option>Components</option>
-	<option>Accessibility</option>
-	<option>Performance</option>
+	<option value="css">CSS</option>
+	<option value="html">HTML</option>
+	<option value="components">Components</option>
+	<option value="accessibility">Accessibility</option>
+	<option value="performance">Performance</option>
 </select>
 <button
 	hidden

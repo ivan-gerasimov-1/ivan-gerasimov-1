@@ -1,11 +1,12 @@
 ---
+import { labelsByLocale } from "./content.ts";
 import { ui } from "#app/i18n/ui.ts";
 import Icon from "#app/components/icon/icon.astro";
 
-import type { experiences } from "./experiences.ts";
+import type { formattedExperiences } from "./formatExperience.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 
-type Props = { companies: ReturnType<typeof experiences> };
+type Props = { companies: ReturnType<typeof formattedExperiences> };
 
 const ACCENTS = {
 	fundraiseUp: "#ff853d",
@@ -18,7 +19,8 @@ const ACCENTS = {
 let { companies } = Astro.props;
 let timeline = companies.slice().reverse();
 let locale = resolveLocale(Astro.currentLocale);
-let labels = ui[locale];
+
+let labels = { ...ui[locale], ...labelsByLocale[locale] };
 ---
 
 <div class="col-start-2 row-start-3 flex flex-wrap gap-1.5 md:grid md:grid-cols-6 md:grid-rows-2">
@@ -27,6 +29,7 @@ let labels = ui[locale];
 			<>
 				<button
 					aria-haspopup="dialog"
+					data-company-card
 					data-component="CompanyCard"
 					aria-controls={company.id}
 					style={{ "--accent": ACCENTS[company.id] }}
@@ -151,7 +154,7 @@ let labels = ui[locale];
 <script>
 	import { queryElement } from "#app/utils/queryElement.ts";
 
-	for (let card of document.querySelectorAll<HTMLButtonElement>(".company")) {
+	for (let card of document.querySelectorAll<HTMLButtonElement>("[data-company-card]")) {
 		let id = card.getAttribute("aria-controls");
 		if (!id) continue;
 		let dialog = queryElement("#" + CSS.escape(id), HTMLDialogElement);

@@ -5,7 +5,7 @@ import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 import MainLayout from "#app/layouts/mainLayout.astro";
 import { content as en } from "#app/features/profiles/en.ts";
 import { content as ru } from "#app/features/profiles/ru.ts";
-import { experiences } from "#app/features/experiences/experiences.ts";
+import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
 let locale = resolveLocale(Astro.currentLocale);
 let labels = ui[locale];
 let profile = locale === ELocale.Russian ? ru : en;
@@ -16,7 +16,7 @@ let title = labels.changelog;
 	<main class="mx-auto max-w-2xl px-6 py-12 text-zinc-100">
 		<a href={createI18nLink("/", locale)}>← {profile.name}</a>
 		<h1 class="my-10 text-4xl font-bold">{title}</h1>
-		{experiences(locale).map((job) => (
+		{formattedExperiences(locale).map((job) => (
 			<article class="mb-10 border-l border-current/30 pl-5">
 				<code class="text-sm opacity-75">v{job.startYear}</code>
 				<h2 class="my-2 text-xl font-bold">{job.company}</h2>
