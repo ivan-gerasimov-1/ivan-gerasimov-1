@@ -25,12 +25,14 @@ type Props = TProfile;
 
 let { name, role, description, email, cv, socialLinks } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
+let ru = locale === "ru";
 let jobs = experiences(locale);
 let companies = timelineCompanies(jobs, locale);
 let facts = experienceFacts(jobs);
 let labels = labelsByLocale[locale];
 let commands = [
 	{ id: EMainCommand.Theme, label: ui[locale].appearance },
+	{ id: "status", label: ru ? "Статус сайта" : "Site status" },
 	...eggActions(locale),
 	{ id: EMainCommand.Reset, label: labels.production },
 	{ id: EMainCommand.Inspect, label: labels.developerMode + " · ~" },
@@ -131,12 +133,14 @@ let links = [
 	try {
 		storage = window.localStorage;
 	} catch {}
+	let statusPath = document.documentElement.lang === "ru" ? "/ru/status" : "/status";
 	let discoveries = loadDiscoveries(storage);
 	let themes = initializeThemes(storage, discoveries.complete());
 	let eggs = initializeEggs(discoveries, themes.unlockPrism);
 	let inspector = initializeInspector();
 	registerConsoleCommands(themes.selectByName, MATRIX_KEYWORD);
 	initializeCommands([
+		{ id: "status", execute: () => location.assign(statusPath) },
 		{ id: EMainCommand.Theme, execute: themes.open },
 		...EGG_ACTIONS.map((id) => ({ id, execute: () => eggs.run(id) })),
 		{ id: EMainCommand.Reset, execute: reset },

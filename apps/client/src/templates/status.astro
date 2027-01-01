@@ -1,0 +1,45 @@
+---
+import MainLayout from "#app/layouts/mainLayout.astro";
+import { resolveLocale, createI18nLink } from "#app/i18n/i18nLink.ts";
+import { build } from "#app/features/status/build.ts";
+
+let locale = resolveLocale(Astro.currentLocale);
+let ru = locale === "ru";
+let title = ru ? "Статус сайта" : "Site status";
+let names = ru ? ["Версия", "Фреймворк", "Аналитика", "Языки", "Пасхалки"] : Object.keys(build);
+---
+
+<MainLayout {title} description={title}>
+	<main class="mx-auto w-full max-w-2xl px-6 py-14 text-sm">
+		<nav class="flex justify-between">
+			<a href={createI18nLink("/", locale)}>← {ru ? "На главную" : "Home"}</a>
+			<a href={ru ? "/status" : "/ru/status"}>{ru ? "English" : "Русский"}</a>
+		</nav>
+		<h1 class="mt-12 mb-6 text-3xl font-bold">{title}</h1>
+		<dl class="space-y-3 rounded-xl border border-white/15 bg-black/20 p-5">
+			{Object.values(build).map((value, i) => (
+				<div class="flex justify-between">
+					<dt>{names[i]}</dt>
+					<dd>{value}</dd>
+				</div>
+			))}
+			<div class="flex justify-between">
+				<dt>{ru ? "Сеть браузера" : "Browser network"}</dt>
+				<dd id="network">—</dd>
+			</div>
+		</dl>
+		<a class="mt-4 block underline" href="/api/status.json">
+			/api/status.json
+		</a>
+	</main>
+</MainLayout>
+<script>
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	function network() {
+		queryElement("#network", HTMLElement).textContent = navigator.onLine ? "Online" : "Offline";
+	}
+	window.addEventListener("online", network);
+	window.addEventListener("offline", network);
+	network();
+</script>
