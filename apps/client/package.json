@@ -9,6 +9,7 @@
 	},
 	"scripts": {
 		"start": "astro dev",
+		"test": "node --test 'src/**/*.test.ts'",
 		"typecheck": "astro sync && tsc --noEmit --runExternalCode",
 		"build": "astro build",
 		"preview": "astro preview",
