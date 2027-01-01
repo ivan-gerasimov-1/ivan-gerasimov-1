@@ -34,7 +34,9 @@ import background from "#app/assets/background.jpg";
 </style>
 
 <script>
-	const image = document.querySelector<HTMLElement>(".ambient")!;
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	let image = queryElement(".ambient", HTMLElement);
 	function updateTemperature() {
 		const hour = new Date().getHours();
 		image.style.setProperty("--temperature", `${-10 * Math.cos((hour * Math.PI) / 12)}deg`);

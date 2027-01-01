@@ -241,16 +241,18 @@ const { name, role, description, email, cv, socialLinks, companies } = Astro.pro
 	}
 </style>
 <script>
+	import { queryElement } from "#app/utils/queryElement.ts";
+
 	for (const step of document.querySelectorAll<HTMLButtonElement>("[data-era]")) {
 		step.onclick = () => {
 			const next = document.getElementById(step.dataset.era!) as HTMLDialogElement;
 			if (next.open) return;
 			step.closest("dialog")!.close();
 			next.showModal();
-			next.querySelector<HTMLButtonElement>("[aria-current]")!.focus();
+			queryElement("[aria-current]", HTMLButtonElement, next).focus();
 		};
 	}
-	const copy = document.querySelector<HTMLButtonElement>("#copy-email")!;
+	let copy = queryElement("#copy-email", HTMLButtonElement);
 	const notice = copy.nextElementSibling as HTMLElement;
 	let reset: number;
 	copy.onclick = async () => {

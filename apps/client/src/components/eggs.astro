@@ -15,10 +15,12 @@ const ru = Astro.currentLocale === "ru";
 	</form>
 </dialog>
 <script>
-	const palette = document.querySelector<HTMLDialogElement>("#commands")!;
-	const restore = document.querySelector<HTMLButtonElement>("#restore-view")!;
-	const discovery = document.querySelector<HTMLDialogElement>("#discovery")!;
-	const prism = document.querySelector<HTMLButtonElement>('[data-choice="Prism"]')!;
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	let palette = queryElement("#commands", HTMLDialogElement);
+	let restore = queryElement("#restore-view", HTMLButtonElement);
+	let discovery = queryElement("#discovery", HTMLDialogElement);
+	let prism = queryElement('[data-choice="Prism"]', HTMLButtonElement);
 	const ru = document.documentElement.lang.startsWith("ru");
 	const secrets = ["matrix", "css", "fact"];
 	const found = new Set<string>();
@@ -44,7 +46,7 @@ const ru = Astro.currentLocale === "ru";
 			reset();
 			let key = button.dataset.egg!;
 			if (key === "production") {
-				document.querySelector<HTMLButtonElement>('[data-choice="Midnight"]')!.click();
+				queryElement('[data-choice="Midnight"]', HTMLButtonElement).click();
 				document.querySelector<HTMLButtonElement>("#exit-inspector:not([hidden])")?.click();
 				return;
 			}
@@ -73,7 +75,8 @@ const ru = Astro.currentLocale === "ru";
 			}
 			if (unlocked) message += ru ? " ✦ Открыта тема Prism!" : " ✦ Prism theme unlocked!";
 			if (message) {
-				discovery.querySelector("p")!.textContent = `${message} · ${found.size}/${secrets.length}`;
+				queryElement("p", HTMLParagraphElement, discovery).textContent =
+					`${message} · ${found.size}/${secrets.length}`;
 				discovery.showModal();
 			}
 		};

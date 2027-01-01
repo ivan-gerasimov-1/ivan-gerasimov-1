@@ -54,10 +54,12 @@ const ru = Astro.currentLocale === "ru";
 	}
 </style>
 <script>
-	const overlay = document.querySelector<HTMLElement>("#inspector")!;
-	const exit = document.querySelector<HTMLButtonElement>("#exit-inspector")!;
-	const box = overlay.querySelector<HTMLElement>("#bounds")!;
-	const info = overlay.querySelector("pre")!;
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	let overlay = queryElement("#inspector", HTMLElement);
+	let exit = queryElement("#exit-inspector", HTMLButtonElement);
+	let box = queryElement("#bounds", HTMLElement, overlay);
+	let info = queryElement("pre", HTMLPreElement, overlay);
 	const components: Record<string, string> = {
 		"#portrait": "HeroPhoto",
 		".company": "CompanyCard",
@@ -67,8 +69,8 @@ const ru = Astro.currentLocale === "ru";
 		footer: "Footer",
 		main: "MainTemplate",
 	};
-	let target = document.querySelector("h1")! as HTMLElement;
-	const layer = document.querySelector<HTMLSelectElement>("#layer")!;
+	let target = queryElement("h1", HTMLElement);
+	let layer = queryElement("#layer", HTMLSelectElement);
 	layer.onchange = draw;
 	function draw() {
 		if (overlay.hidden) return;
@@ -111,8 +113,8 @@ const ru = Astro.currentLocale === "ru";
 		draw();
 	}
 	exit.onclick = toggle;
-	document.querySelector<HTMLButtonElement>("#inspect-command")!.onclick = () => {
-		document.querySelector<HTMLDialogElement>("#commands")!.close();
+	queryElement("#inspect-command", HTMLButtonElement).onclick = () => {
+		queryElement("#commands", HTMLDialogElement).close();
 		toggle();
 	};
 	window.addEventListener("keydown", (event) => {

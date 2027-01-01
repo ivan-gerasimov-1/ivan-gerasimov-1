@@ -51,14 +51,17 @@ const { title, description, class: className } = Astro.props;
 				: "You're offline. This site still works. That's my thing."}
 		</aside>
 		<script>
+			import { queryElement } from "#app/utils/queryElement.ts";
+
 			if (import.meta.env.PROD && "serviceWorker" in navigator) {
 				navigator.serviceWorker
 					.register("/sw.js")
 					.then(() => navigator.serviceWorker.ready)
 					.then(() => {
-						const update = () => {
-							document.getElementById("offline")!.hidden = navigator.onLine;
-						};
+						let offline = queryElement("#offline", HTMLElement);
+						function update() {
+							offline.hidden = navigator.onLine;
+						}
 						window.addEventListener("online", update);
 						window.addEventListener("offline", update);
 						update();

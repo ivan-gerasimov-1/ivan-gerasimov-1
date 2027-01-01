@@ -77,8 +77,10 @@ const title = ru ? "Команды" : "Commands";
 	}
 </style>
 <script>
-	const launcher = document.querySelector<HTMLButtonElement>("#launcher")!;
-	const palette = document.querySelector<HTMLDialogElement>("#commands")!;
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	let launcher = queryElement("#launcher", HTMLButtonElement);
+	let palette = queryElement("#commands", HTMLDialogElement);
 	const profile = async (resource: string) => {
 		const response = await fetch(`/api/${resource}.json`);
 		if (!response.ok) throw new Error(response.statusText);
@@ -109,8 +111,8 @@ const title = ru ? "Команды" : "Commands";
 		"color:#2bbfa8;font:bold 18px monospace",
 		"font:12px monospace",
 	);
-	const input = palette.querySelector("input")!;
-	const status = palette.querySelector("p")!;
+	let input = queryElement("input", HTMLInputElement, palette);
+	let status = queryElement("p", HTMLParagraphElement, palette);
 	const actions = [...palette.querySelectorAll<HTMLElement>("#actions > *")];
 	if (!/Mac|iPhone|iPad/.test(navigator.platform)) launcher.textContent = "Ctrl K";
 	function filter() {
@@ -149,14 +151,14 @@ const title = ru ? "Команды" : "Commands";
 		}
 		if (["ArrowUp", "ArrowDown"].includes(event.key)) {
 			event.preventDefault();
-			const index = visible.indexOf(document.activeElement as HTMLElement);
+			let index = visible.findIndex((item) => item === document.activeElement);
 			const next =
 				event.key === "ArrowDown" ? index + 1 : index < 0 ? visible.length - 1 : index - 1;
 			(visible[next] ?? input).focus();
 		}
 	});
 	for (const link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
-	const copy = palette.querySelector<HTMLButtonElement>("[data-copy]")!;
+	let copy = queryElement("[data-copy]", HTMLButtonElement, palette);
 	copy.onclick = async () => {
 		try {
 			await navigator.clipboard.writeText(copy.dataset.copy!);

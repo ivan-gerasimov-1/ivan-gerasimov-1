@@ -30,10 +30,12 @@ const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", 
 	} catch {}
 </script>
 <script>
-	const themes = document.querySelector<HTMLDialogElement>("#themes")!;
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	let themes = queryElement("#themes", HTMLDialogElement);
 	const choices = themes.querySelectorAll<HTMLButtonElement>("[data-choice]");
-	document.querySelector<HTMLButtonElement>("#theme-command")!.onclick = () => {
-		document.querySelector<HTMLDialogElement>("#commands")!.close();
+	queryElement("#theme-command", HTMLButtonElement).onclick = () => {
+		queryElement("#commands", HTMLDialogElement).close();
 		for (const choice of choices)
 			choice.setAttribute(
 				"aria-pressed",

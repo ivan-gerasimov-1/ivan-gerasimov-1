@@ -97,7 +97,9 @@ type Props = { alt: string };
 	}
 </style>
 <script>
-	const photo = document.querySelector<HTMLElement>("#portrait")!;
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	let photo = queryElement("#portrait", HTMLElement);
 	const motion = matchMedia("(prefers-reduced-motion: no-preference) and (any-hover: hover)");
 	const MAX_SHIFT_PX = 3.5;
 	const REACH_RADII = 5;

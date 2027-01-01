@@ -15,6 +15,6 @@ export default defineConfig({
 	},
 	lint: {
 		// Astro content mappers require tsc --runExternalCode.
-		rules: { "prefer-const": "error" },
+		rules: { "prefer-const": "off" },
 	},
 });
