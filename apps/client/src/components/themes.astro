@@ -1,6 +1,7 @@
 ---
-const ru = Astro.currentLocale === "ru";
-const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", "Prism"];
+const THEMES = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", "Prism"];
+
+let ru = Astro.currentLocale === "ru";
 ---
 
 <dialog
@@ -14,7 +15,7 @@ const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", 
 			×
 		</button>
 	</form>
-	{themes.map((name) => (
+	{THEMES.map((name) => (
 		<button
 			hidden={name === "Prism"}
 			data-choice={name}
@@ -32,44 +33,53 @@ const themes = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", 
 <script>
 	import { queryElement } from "#app/utils/queryElement.ts";
 
-	let themes = queryElement("#themes", HTMLDialogElement);
-	const choices = themes.querySelectorAll<HTMLButtonElement>("[data-choice]");
+	let dialog = queryElement("#themes", HTMLDialogElement);
+	let choices = [...dialog.querySelectorAll<HTMLButtonElement>("[data-choice]")];
+	let previous: string | undefined;
+
 	queryElement("#theme-command", HTMLButtonElement).onclick = () => {
 		queryElement("#commands", HTMLDialogElement).close();
-		for (const choice of choices)
-			choice.setAttribute(
-				"aria-pressed",
-				String(choice.dataset.choice === (document.body.dataset.theme || "Midnight")),
-			);
-		themes.showModal();
+		let current = currentTheme();
+		for (let choice of choices) {
+			choice.setAttribute("aria-pressed", String(choice.dataset.choice === current));
+		}
+		dialog.showModal();
 	};
-	let previous: string | undefined;
+
+	for (let choice of choices) {
+		choice.onclick = () => {
+			let theme = choice.dataset.choice;
+			if (!theme || choice.hidden) return;
+
+			let current = currentTheme();
+			if (theme !== current) previous = current;
+			applyTheme(theme);
+			dialog.close();
+		};
+	}
+
 	window.addEventListener("keydown", (event) => {
-		if (
-			!previous ||
-			!(event.ctrlKey || event.metaKey) ||
-			event.code !== "KeyZ" ||
-			event.shiftKey ||
-			document.querySelector("dialog[open],input:focus,textarea:focus,[contenteditable]:focus")
-		)
+		if (!previous || event.code !== "KeyZ" || event.shiftKey) return;
+		if (!event.ctrlKey && !event.metaKey) return;
+		if (document.querySelector("dialog[open],input:focus,textarea:focus,[contenteditable]:focus"))
 			return;
+
 		event.preventDefault();
-		const option = [...choices].find((el) => el.dataset.choice === previous);
-		option?.click();
+		let available = choices.some((choice) => !choice.hidden && choice.dataset.choice === previous);
+		if (available) applyTheme(previous);
 		previous = undefined;
 	});
-	for (const choice of choices)
-		choice.onclick = () => {
-			const theme = choice.dataset.choice!;
-			if (choice.hidden) return;
-			if (theme !== document.body.dataset.theme)
-				previous = document.body.dataset.theme || "Midnight";
-			document.body.dataset.theme = theme;
-			try {
-				localStorage.setItem("appearance", theme);
-			} catch {}
-			themes.close();
-		};
+
+	function currentTheme() {
+		return document.body.dataset.theme || "Midnight";
+	}
+
+	function applyTheme(theme: string) {
+		document.body.dataset.theme = theme;
+		try {
+			localStorage.setItem("appearance", theme);
+		} catch {}
+	}
 </script>
 <style is:global>
 	@media (prefers-reduced-motion: no-preference) {
