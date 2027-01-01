@@ -43,6 +43,15 @@ let { title, description, class: className } = Astro.props;
 	<body class={cn("cursor-default antialiased", className)}>
 		<slot />
 		<aside
+			id="badge"
+			hidden
+			role="status"
+			class="fixed right-4 bottom-4 z-50 rounded-xl bg-zinc-950 p-4 text-sm text-white shadow-xl print:hidden"
+		>
+			🏆 {locale === "ru" ? "Достижение" : "Achievement"} ·{" "}
+			<a class="underline" href={(locale === "ru" ? "/ru" : "") + "/status#achievements"}></a>
+		</aside>
+		<aside
 			id="offline"
 			hidden
 			role="status"
@@ -52,6 +61,29 @@ let { title, description, class: className } = Astro.props;
 		</aside>
 		<script>
 			import { queryElement } from "#app/utils/queryElement.ts";
+
+			import { badges, unlock, type Badge } from "#app/features/status/achievements.ts";
+			import { SECRETS } from "#app/features/eggs/types.ts";
+
+			let toast = queryElement("#badge", HTMLElement);
+			let timer: number;
+			window.addEventListener("achievement", (event) => {
+				let id = (event as CustomEvent<Badge>).detail;
+				if (id === "status" || id === "terminal") return;
+				queryElement("a", HTMLAnchorElement, toast).textContent = badges[id][0];
+				toast.hidden = false;
+				clearTimeout(timer);
+				timer = window.setTimeout(() => {
+					toast.hidden = true;
+				}, 4500);
+			});
+			let path = location.pathname.replace(/\/$/, "");
+			if (path.endsWith("/cv")) unlock("cv");
+			if (path.endsWith("/changelog")) unlock("changelog");
+			if (!navigator.onLine) unlock("offline");
+			try {
+				if (SECRETS.every((secret) => localStorage.getItem("egg:" + secret))) unlock("eggs");
+			} catch {}
 
 			if (import.meta.env.PROD && "serviceWorker" in navigator) {
 				navigator.serviceWorker

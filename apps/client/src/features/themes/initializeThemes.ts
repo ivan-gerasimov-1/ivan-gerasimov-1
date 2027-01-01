@@ -1,3 +1,4 @@
+import { unlock } from "../status/achievements.ts";
 import { queryElement } from "#app/utils/queryElement.ts";
 import { createThemes, THEME_KEY } from "./themes.ts";
 
@@ -30,6 +31,7 @@ export function initializeThemes(storage: Storage | undefined, unlocked: boolean
 			let theme = themes.available().find((name) => name === choice.dataset.choice);
 			if (theme && !choice.hidden) {
 				themes.select(theme);
+				unlock("theme");
 				dialog.close();
 			}
 		};

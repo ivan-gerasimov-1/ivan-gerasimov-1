@@ -32,6 +32,7 @@ let facts = experienceFacts(jobs);
 let labels = labelsByLocale[locale];
 let commands = [
 	{ id: EMainCommand.Theme, label: ui[locale].appearance },
+	{ id: "achievements", label: ru ? "Достижения" : "Achievements" },
 	{ id: "status", label: ru ? "Статус сайта" : "Site status" },
 	...eggActions(locale),
 	{ id: EMainCommand.Reset, label: labels.production },
@@ -129,6 +130,8 @@ let links = [
 	import { loadDiscoveries } from "#app/features/eggs/discoveryStorage.ts";
 	import { EGG_ACTIONS, MATRIX_KEYWORD } from "#app/features/eggs/types.ts";
 
+	import { unlock } from "#app/features/status/achievements.ts";
+
 	let storage: Storage | undefined;
 	try {
 		storage = window.localStorage;
@@ -136,12 +139,16 @@ let links = [
 	let statusPath = document.documentElement.lang === "ru" ? "/ru/status" : "/status";
 	let discoveries = loadDiscoveries(storage);
 	let themes = initializeThemes(storage, discoveries.complete());
-	let eggs = initializeEggs(discoveries, themes.unlockPrism);
+	let eggs = initializeEggs(discoveries, () => {
+		themes.unlockPrism();
+		unlock("eggs");
+	});
 	let inspector = initializeInspector();
 	registerConsoleCommands(themes.selectByName, MATRIX_KEYWORD);
 	initializeCommands([
 		{ id: "status", execute: () => location.assign(statusPath) },
 		{ id: EMainCommand.Theme, execute: themes.open },
+		{ id: "achievements", execute: () => location.assign(statusPath + "#achievements") },
 		...EGG_ACTIONS.map((id) => ({ id, execute: () => eggs.run(id) })),
 		{ id: EMainCommand.Reset, execute: reset },
 		{ id: EMainCommand.Inspect, execute: inspector.toggle },

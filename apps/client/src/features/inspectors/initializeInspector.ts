@@ -1,3 +1,4 @@
+import { unlock } from "../status/achievements.ts";
 import { queryElement } from "#app/utils/queryElement.ts";
 
 const TARGETS = "[data-component], [data-inspectable], [data-inspect-actions] :is(a, button)";
@@ -88,6 +89,7 @@ export function initializeInspector() {
 	function toggle() {
 		layer.hidden = overlay.hidden = exit.hidden = !overlay.hidden;
 		document.body.classList.toggle("inspecting", !overlay.hidden);
+		if (!overlay.hidden) unlock("inspect");
 		draw();
 	}
 	exit.onclick = toggle;

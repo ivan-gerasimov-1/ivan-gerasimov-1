@@ -1,6 +1,7 @@
 ---
 import MainLayout from "#app/layouts/mainLayout.astro";
 import { resolveLocale, createI18nLink } from "#app/i18n/i18nLink.ts";
+import { badges, ids } from "#app/features/status/achievements.ts";
 import { build } from "#app/features/status/build.ts";
 
 let locale = resolveLocale(Astro.currentLocale);
@@ -31,15 +32,78 @@ let names = ru ? ["Версия", "Фреймворк", "Аналитика", "�
 		<a class="mt-4 block underline" href="/api/status.json">
 			/api/status.json
 		</a>
+		<section class="mt-12" id="achievements">
+			<h2 class="flex justify-between text-xl font-bold">
+				{ru ? "Достижения" : "Achievements"} <output id="score"></output>
+			</h2>
+			<p class="my-3 text-zinc-300">
+				{ru ? "Прогресс хранится только в этом браузере." : "Progress stays in this browser."}
+			</p>
+			<ul>
+				{ids.map((id) => (
+					<li class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 py-4">
+						<div>
+							<strong>{badges[id][0]}</strong>
+							<p class="text-xs text-zinc-300">{badges[id][ru ? 2 : 1]}</p>
+						</div>
+						<span id={id + "-date"} class="text-xs text-emerald-300">
+							—
+						</span>
+					</li>
+				))}
+			</ul>
+			<form id="redeem" class="mt-6 flex gap-2">
+				<input
+					required
+					aria-label={ru ? "Код" : "Code"}
+					placeholder={ru ? "Секретный код" : "Secret code"}
+					class="min-w-0 grow rounded border border-white/30 p-3"
+				/>
+				<button class="cursor-pointer underline">{ru ? "Проверить" : "Unlock"}</button>
+			</form>
+			<p role="status" id="feedback"></p>
+		</section>
 	</main>
 </MainLayout>
 <script>
+	import { ids, readProgress, unlock } from "#app/features/status/achievements.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
+	let locale = document.documentElement.lang;
+	let ru = locale === "ru";
+	let form = queryElement("#redeem", HTMLFormElement);
+	let input = queryElement("input", HTMLInputElement, form);
+	function render() {
+		let progress = readProgress();
+		queryElement("#score", HTMLElement).textContent =
+			Object.keys(progress).length + "/" + ids.length;
+		for (let id of ids) {
+			let date = progress[id];
+			queryElement("#" + id + "-date", HTMLElement).textContent = date
+				? "✓ " + new Date(date).toLocaleDateString(locale)
+				: "—";
+		}
+		form.hidden = Boolean(progress.terminal);
+	}
 	function network() {
 		queryElement("#network", HTMLElement).textContent = navigator.onLine ? "Online" : "Offline";
 	}
+	form.onsubmit = (event) => {
+		event.preventDefault();
+		let valid = input.value.trim().toUpperCase() === "EARL-GREY";
+		if (valid) unlock("terminal");
+		queryElement("#feedback", HTMLElement).textContent = valid
+			? "✓ Terminally Online"
+			: ru
+				? "Не тот код"
+				: "Try again";
+	};
+	window.addEventListener("achievement", render);
+	window.addEventListener("storage", render);
+	window.addEventListener("pageshow", render);
 	window.addEventListener("online", network);
 	window.addEventListener("offline", network);
 	network();
+	unlock("status");
+	render();
 </script>
