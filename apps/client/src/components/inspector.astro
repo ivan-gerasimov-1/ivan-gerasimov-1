@@ -1,5 +1,5 @@
 ---
-const ru = Astro.currentLocale === "ru";
+let ru = Astro.currentLocale === "ru";
 ---
 
 <div id="inspector" hidden aria-hidden="true">
@@ -43,6 +43,11 @@ const ru = Astro.currentLocale === "ru";
 	}
 	pre {
 		position: fixed;
+		max-width: min(32rem, 95vw);
+		max-height: 45vh;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		overflow: auto;
 		padding: 10px;
 		color: #cff;
 		background: #071720;
@@ -56,11 +61,7 @@ const ru = Astro.currentLocale === "ru";
 <script>
 	import { queryElement } from "#app/utils/queryElement.ts";
 
-	let overlay = queryElement("#inspector", HTMLElement);
-	let exit = queryElement("#exit-inspector", HTMLButtonElement);
-	let box = queryElement("#bounds", HTMLElement, overlay);
-	let info = queryElement("pre", HTMLPreElement, overlay);
-	const components: Record<string, string> = {
+	const COMPONENTS = {
 		"#portrait": "HeroPhoto",
 		".company": "CompanyCard",
 		"[data-navigation]": "NavigationBar",
@@ -69,44 +70,91 @@ const ru = Astro.currentLocale === "ru";
 		footer: "Footer",
 		main: "MainTemplate",
 	};
+	const TARGETS = [...Object.keys(COMPONENTS), "footer a", "main span", "footer button"].join(",");
+
+	let overlay = queryElement("#inspector", HTMLElement);
+	let exit = queryElement("#exit-inspector", HTMLButtonElement);
+	let box = queryElement("#bounds", HTMLElement, overlay);
+	let info = queryElement("pre", HTMLPreElement, overlay);
 	let target = queryElement("h1", HTMLElement);
 	let layer = queryElement("#layer", HTMLSelectElement);
 	layer.onchange = draw;
 	function draw() {
 		if (overlay.hidden) return;
-		const rect = target.getBoundingClientRect();
-		const style = getComputedStyle(target);
-		const name =
-			Object.entries(components).find(([selector]) => target.matches(selector))?.[1] ??
-			target.tagName.toLowerCase();
-		const size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
-		info.textContent = `<${name} />  ${size}\npadding: ${style.padding}\nmargin: ${style.margin}\n${style.fontFamily.split(",")[0]} ${style.fontSize}\n${style.color}`;
-		if (layer.value === "HTML") info.textContent = (target.cloneNode(false) as Element).outerHTML;
-		if (layer.value === "Components") info.textContent = `<${name} />\n${size}`;
-		if (layer.value === "Accessibility") {
-			const order = [
-				...document.querySelectorAll<HTMLElement>("a[href],button,input,select,[tabindex]"),
-			].filter(
-				(el) => el.tabIndex >= 0 && el.getClientRects().length && el !== layer && el !== exit,
-			);
-			info.textContent = `element: ${target.localName}\nrole: ${target.role || "implicit"}\nlabel: ${target.ariaLabel || target.getAttribute("alt") || target.innerText.trim().slice(0, 80)}\nTab: ${order.indexOf(target) + 1 || "—"}`;
-		}
-		if (layer.value === "Performance") {
-			const resources = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
-			const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
-			info.textContent = `DOM ready: ${Math.round(nav.domContentLoadedEventEnd)} ms\n${resources.length} resources\nTransferred: ${Math.round(resources.reduce((n, r) => n + r.transferSize, nav.transferSize) / 1024)} KiB`;
-		}
-		info.style.cssText =
-			"max-width: min(32rem,95vw); white-space: pre-wrap; overflow-wrap:anywhere;max-height:45vh;overflow:auto";
+		let rect = target.getBoundingClientRect();
+		info.textContent = describe(rect);
 		Object.assign(box.style, {
 			left: `${rect.left}px`,
 			top: `${rect.top}px`,
 			width: `${rect.width}px`,
 			height: `${rect.height}px`,
 		});
+		info.style.left = "";
 		info.style.left = `${Math.max(4, Math.min(rect.left, innerWidth - info.offsetWidth - 4))}px`;
-		info.style.top = `${rect.bottom + info.offsetHeight + 10 < innerHeight ? rect.bottom + 6 : Math.max(4, rect.top - info.offsetHeight - 6)}px`;
+		let top = rect.bottom + 6;
+		if (top + info.offsetHeight + 4 >= innerHeight)
+			top = Math.max(4, rect.top - info.offsetHeight - 6);
+		info.style.top = `${top}px`;
 	}
+
+	function describe(rect: DOMRect) {
+		if (layer.value === "Performance") return performanceInfo();
+		if (layer.value === "Accessibility") return accessibilityInfo();
+		if (layer.value === "HTML") {
+			let clone = target.cloneNode(false);
+			return clone instanceof Element ? clone.outerHTML : "";
+		}
+
+		let component = Object.entries(COMPONENTS).find(([selector]) => target.matches(selector));
+		let name = component?.[1] ?? target.localName;
+		let size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
+		if (layer.value === "Components") return `<${name} />\n${size}`;
+
+		let style = getComputedStyle(target);
+		return [
+			`<${name} />  ${size}`,
+			`padding: ${style.padding}`,
+			`margin: ${style.margin}`,
+			`${style.fontFamily.split(",")[0]} ${style.fontSize}`,
+			style.color,
+		].join("\n");
+	}
+
+	function accessibilityInfo() {
+		let elements = document.querySelectorAll<HTMLElement>("a[href],button,input,select,[tabindex]");
+		let order = [...elements].filter(
+			(el) => el.tabIndex >= 0 && el.getClientRects().length && el !== layer && el !== exit,
+		);
+		let label =
+			target.ariaLabel || target.getAttribute("alt") || target.innerText.trim().slice(0, 80);
+		return [
+			`element: ${target.localName}`,
+			`role: ${target.role || "implicit"}`,
+			`label: ${label}`,
+			`Tab: ${order.indexOf(target) + 1 || "—"}`,
+		].join("\n");
+	}
+
+	function performanceInfo() {
+		let nav = performance.getEntriesByType("navigation")[0];
+		if (
+			typeof PerformanceNavigationTiming === "undefined" ||
+			!(nav instanceof PerformanceNavigationTiming)
+		)
+			return "Performance data unavailable";
+
+		let resources = performance.getEntriesByType("resource");
+		let bytes = nav.transferSize;
+		for (let entry of resources) {
+			if (entry instanceof PerformanceResourceTiming) bytes += entry.transferSize;
+		}
+		return [
+			`DOM ready: ${Math.round(nav.domContentLoadedEventEnd)} ms`,
+			`${resources.length} resources`,
+			`Transferred: ${Math.round(bytes / 1024)} KiB`,
+		].join("\n");
+	}
+
 	function toggle() {
 		layer.hidden = overlay.hidden = exit.hidden = !overlay.hidden;
 		document.body.classList.toggle("inspecting", !overlay.hidden);
@@ -135,9 +183,7 @@ const ru = Astro.currentLocale === "ru";
 	});
 	window.addEventListener("pointermove", (event) => {
 		if (overlay.hidden || !(event.target instanceof Element)) return;
-		const node = event.target.closest<HTMLElement>(
-			Object.keys(components).join(",") + ",footer a, main span, footer button",
-		);
+		let node = event.target.closest<HTMLElement>(TARGETS);
 		if (node && node !== target) {
 			target = node;
 			draw();
