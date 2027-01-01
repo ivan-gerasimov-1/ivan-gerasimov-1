@@ -19,6 +19,16 @@ const JOBS = [
 	},
 ] as const;
 
+export function jobSummary(job: TJob) {
+	return {
+		id: job.id,
+		startYear: job.start[0],
+		position: job.position,
+		summary: job.summary,
+		skills: job.skills,
+	};
+}
+
 export function experienceFacts(jobs: TJob[]) {
 	return jobs.flatMap(jobHighlights);
 }

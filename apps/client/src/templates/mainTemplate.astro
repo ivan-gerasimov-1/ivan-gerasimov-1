@@ -14,7 +14,7 @@ import CompanyTimeline from "#app/features/experiences/companyTimeline.astro";
 import EmailLink from "#app/features/profiles/emailLink.astro";
 import type { TProfile } from "#app/features/profiles/types.ts";
 
-import { experiences, experienceFacts } from "#app/features/experiences/experiences.ts";
+import { experiences } from "#app/features/experiences/experiences.ts";
 import { timelineCompanies } from "#app/features/experiences/timeline.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
 import Eggs from "#app/features/eggs/eggs.astro";
@@ -26,9 +26,8 @@ type Props = TProfile;
 let { name, role, description, email, cv, socialLinks } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
 let isRussian = locale === "ru";
-let jobs = experiences(locale);
-let companies = timelineCompanies(jobs, locale);
-let facts = experienceFacts(jobs);
+let companies = timelineCompanies(experiences(locale), locale);
+let facts = companies.flatMap((company) => company.highlights);
 let labels = labelsByLocale[locale];
 let commands = [
 	{ id: EMainCommand.Theme, label: ui[locale].appearance },

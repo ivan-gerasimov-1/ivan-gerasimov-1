@@ -1,5 +1,5 @@
 import type { TLocale } from "#app/i18n/types.ts";
-import { experiences } from "./experiences.ts";
+import { experiences, jobSummary } from "./experiences.ts";
 
 export function formattedExperiences(locale: TLocale) {
 	let present = locale === "ru" ? "По настоящее время" : "Present";
@@ -15,16 +15,12 @@ export function formattedExperiences(locale: TLocale) {
 		let endLabel = end ? formatMonthYear(end) : present;
 
 		return {
-			id: job.id,
-			startYear: start[0],
+			...jobSummary(job),
 			company: job.name + ", " + job.country,
 			years: formatMonthYear(start) + " — " + endLabel,
-			position: job.position,
-			summary: job.summary,
 			description: job.description,
 			additional: job.additional,
 			achievements: job.achievements,
-			skills: job.skills,
 		};
 	});
 }
