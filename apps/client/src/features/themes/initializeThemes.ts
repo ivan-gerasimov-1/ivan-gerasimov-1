@@ -2,27 +2,33 @@ import { unlock } from "../status/achievements.ts";
 import { isShortcutBlocked } from "#app/utils/isShortcutBlocked.ts";
 import { queryElement } from "#app/utils/queryElement.ts";
 import { readPreference, savePreference } from "#app/utils/preferences.ts";
+import type { TTheme } from "./types.ts";
 import { createThemes, THEME_KEY } from "./themes.ts";
 
 export function initializeThemes(storage: Storage | undefined, isPrismUnlocked: boolean) {
 	let dialog = queryElement("#themes", HTMLDialogElement);
 	let savedTheme = readPreference(storage, THEME_KEY);
-	let themes = createThemes(savedTheme, isPrismUnlocked, (theme) => {
+	let themes = createThemes(savedTheme, isPrismUnlocked, applyTheme);
+	let choices = dialog.querySelectorAll<HTMLButtonElement>("[data-choice]");
+
+	function applyTheme(theme: TTheme) {
 		if (dialog.open) {
 			dialog.close();
 		}
 
 		document.body.dataset.theme = theme;
 		savePreference(storage, THEME_KEY, theme);
-	});
+	}
 
-	let choices = [...dialog.querySelectorAll<HTMLButtonElement>("[data-choice]")];
+	function themeFor(choice: HTMLButtonElement, available: TTheme[]) {
+		return available.find((name) => name === choice.dataset.choice);
+	}
 
 	function open() {
 		let current = themes.current();
 		let available = themes.available();
 		for (let choice of choices) {
-			choice.hidden = !available.some((name) => name === choice.dataset.choice);
+			choice.hidden = !themeFor(choice, available);
 			choice.setAttribute("aria-pressed", String(choice.dataset.choice === current));
 		}
 		dialog.showModal();
@@ -30,7 +36,7 @@ export function initializeThemes(storage: Storage | undefined, isPrismUnlocked: 
 
 	for (let choice of choices) {
 		choice.onclick = () => {
-			let theme = themes.available().find((name) => name === choice.dataset.choice);
+			let theme = themeFor(choice, themes.available());
 			if (!theme || choice.hidden) {
 				return;
 			}
@@ -42,13 +48,8 @@ export function initializeThemes(storage: Storage | undefined, isPrismUnlocked: 
 	}
 
 	window.addEventListener("keydown", (event) => {
-		if (!themes.canUndo() || event.code !== "KeyZ" || event.shiftKey) {
-			return;
-		}
-		if (!event.ctrlKey && !event.metaKey) {
-			return;
-		}
-		if (isShortcutBlocked()) {
+		let isUndo = event.code === "KeyZ" && !event.shiftKey && (event.ctrlKey || event.metaKey);
+		if (!isUndo || !themes.canUndo() || isShortcutBlocked()) {
 			return;
 		}
 
