@@ -1,19 +1,16 @@
 ---
 import Icon from "#app/components/icon/icon.astro";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
-import { content } from "#app/i18n/navigationBar/content.ts";
-import { navigationBarI18nDictionary } from "#app/i18n/navigationBar/dictionary.ts";
-import { createBoundTranslate } from "#app/i18n/translate.ts";
+import { links } from "#app/i18n/navigationBar/content.ts";
 
 type Props = {
-	active?: (typeof content.links)[number]["id"];
+	active?: (typeof links)[number]["id"];
 };
 
-const locale = resolveLocale(Astro.currentLocale);
-const alternate = locale === "ru" ? "en" : "ru";
-const { active } = Astro.props;
-const current = content.links.find((link) => link.id === active);
-const t = createBoundTranslate(locale, navigationBarI18nDictionary);
+let locale = resolveLocale(Astro.currentLocale);
+let alternate: typeof locale = locale === "ru" ? "en" : "ru";
+let { active } = Astro.props;
+let current = links.find((link) => link.id === active);
 ---
 
 <nav
@@ -24,7 +21,7 @@ const t = createBoundTranslate(locale, navigationBarI18nDictionary);
 		data-selector
 		class="pointer-events-none absolute inset-y-1.5 left-0 scale-90 rounded-lg bg-zinc-100/7.5 opacity-0 transition-[width,translate,scale,opacity] duration-250 ease-[cubic-bezier(0.4,1.3,0.9,1)] data-visible:scale-100 data-visible:opacity-100 motion-reduce:transition-none"
 	></div>
-	{content.links.map((link) => (
+	{links.map((link) => (
 		<a
 			class:list={[
 				"relative flex items-center justify-center rounded-lg px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 md:px-5.5",
@@ -33,12 +30,12 @@ const t = createBoundTranslate(locale, navigationBarI18nDictionary);
 			]}
 			href={createI18nLink(link.url, locale)}
 			aria-current={active === link.id ? "page" : undefined}
-			aria-label={link.type === "icon" ? t(link.label) : undefined}
+			aria-label={link.id === "home" ? link.label[locale] : undefined}
 		>
-			{link.type === "icon" ? (
-				<Icon name={link.icon} width="20px" height="20px" />
+			{link.id === "home" ? (
+				<Icon name="home" width="20px" height="20px" />
 			) : (
-				<span>{t(link.label)}</span>
+				<span>{link.label[locale]}</span>
 			)}
 		</a>
 	))}
@@ -56,12 +53,12 @@ const t = createBoundTranslate(locale, navigationBarI18nDictionary);
 </nav>
 
 <script>
-	for (const nav of document.querySelectorAll<HTMLElement>("[data-navigation]")) {
-		const selector = nav.querySelector<HTMLElement>("[data-selector]");
-		if (!selector) continue;
+	for (let nav of document.querySelectorAll<HTMLElement>("[data-navigation]")) {
+		let selector = nav.querySelector<HTMLElement>("[data-selector]");
 
-		const update = () => {
-			const target =
+		function update() {
+			if (!selector) return;
+			let target =
 				nav.querySelector<HTMLElement>("a:focus-visible") ??
 				nav.querySelector<HTMLElement>("a:hover");
 			if (target) {
@@ -69,9 +66,9 @@ const t = createBoundTranslate(locale, navigationBarI18nDictionary);
 				selector.style.width = `${target.offsetWidth}px`;
 			}
 			selector.toggleAttribute("data-visible", !!target);
-		};
+		}
 
-		for (const link of nav.querySelectorAll("a")) {
+		for (let link of nav.querySelectorAll("a")) {
 			link.addEventListener("mouseenter", update);
 			link.addEventListener("mouseleave", update);
 			link.addEventListener("focus", update);

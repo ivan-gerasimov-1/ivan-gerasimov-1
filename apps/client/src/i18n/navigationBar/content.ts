@@ -1,19 +1,4 @@
-import type { TLink } from "#app/components/navigationBar/types.ts";
-
-export const content = {
-	links: [
-		{
-			id: "home",
-			type: "icon",
-			url: "/",
-			icon: "home",
-			label: "Home",
-		},
-		{
-			id: "cv",
-			type: "text",
-			url: "/cv",
-			label: "CV",
-		},
-	] as const satisfies readonly TLink[],
-};
+export const links = [
+	{ id: "home", url: "/", label: { en: "Home", ru: "Главная" } },
+	{ id: "cv", url: "/cv", label: { en: "CV", ru: "Резюме" } },
+] as const;
