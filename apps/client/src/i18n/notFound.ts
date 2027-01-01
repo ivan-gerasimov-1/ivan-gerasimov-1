@@ -32,6 +32,19 @@ const contentEn: TContent = {
 };
 
 export const notFound = {
+	de: {
+		meta: {
+			description: "Die gesuchte Seite wurde nicht gefunden.",
+			title: "Ivan Gerasimov | Seite nicht gefunden",
+		},
+		content: {
+			title: "Seite nicht gefunden",
+			description:
+				"Ich bin eine Komponente und habe mich verlaufen. Ich finde meine Elternkomponente nicht mehr. Bringst du mich nach Hause?",
+			action: "Zurück zur Startseite",
+			copyright: contentEn.copyright,
+		},
+	},
 	sr: {
 		meta: {
 			description: "Страница коју тражиш није пронађена",

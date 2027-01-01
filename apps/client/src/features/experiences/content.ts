@@ -8,6 +8,12 @@ export const labelsByLocale = {
 		timeMachine: "Time machine",
 		fullCv: "Full CV",
 	},
+	de: {
+		present: "heute",
+		shortPresent: "heute",
+		timeMachine: "Zeitmaschine",
+		fullCv: "Vollständiger Lebenslauf",
+	},
 	sr: {
 		present: "До данас",
 		shortPresent: "данас",
@@ -31,6 +37,16 @@ export const plain = {
 		efResearch:
 			"I worked on custom software. Other companies told us what they needed and we built it.",
 		postcardAndTag: "I worked on services for travellers and hotels.",
+	},
+	de: {
+		fundraiseUp:
+			"Ich habe Hilfsorganisationen geholfen, Spenden in mehreren Sprachen entgegenzunehmen, und ein fünfköpfiges Team geleitet.",
+		connio:
+			"Ich habe Benutzeroberflächen entwickelt, auf denen man sieht, was die eigenen Maschinen gerade machen.",
+		arm: "Ich habe daran mitgearbeitet, dass man viele Geräte verwalten kann, ohne die SIM-Karten von Hand wechseln zu müssen.",
+		efResearch:
+			"Ich habe maßgeschneiderte Software entwickelt. Andere Firmen haben uns gesagt, was sie brauchen, und wir haben es für sie gebaut.",
+		postcardAndTag: "Ich habe an Onlineangeboten für Reisende und Hotels gearbeitet.",
 	},
 	sr: {
 		fundraiseUp:
