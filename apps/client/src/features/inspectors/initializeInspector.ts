@@ -75,24 +75,29 @@ export function initializeInspector() {
 		].join("\n");
 	}
 
-	function accessibilityInfo() {
+	function pageTabOrder() {
 		let elements = document.querySelectorAll<HTMLElement>("a[href],button,input,select,[tabindex]");
-		let order = [...elements].filter(
+		return [...elements].filter(
 			(element) =>
 				element.tabIndex >= 0 &&
 				element.getClientRects().length &&
 				element !== layer &&
 				element !== exit,
 		);
+	}
+
+	function accessibilityInfo() {
+		let tabOrder = pageTabOrder();
 		let label =
 			target.ariaLabel ||
 			target.getAttribute("alt") ||
 			target.innerText.trim().slice(0, MAX_LABEL_LENGTH);
+
 		return [
 			`element: ${target.localName}`,
 			`role: ${target.role || "implicit"}`,
 			`label: ${label}`,
-			`Tab: ${order.indexOf(target) + 1 || "—"}`,
+			`Tab: ${tabOrder.indexOf(target) + 1 || "—"}`,
 		].join("\n");
 	}
 
@@ -121,10 +126,10 @@ export function initializeInspector() {
 
 	// Visibility and input
 	function toggle() {
-		let isHidden = !overlay.hidden;
-		exit.hidden = isHidden;
-		overlay.hidden = isHidden;
-		layer.hidden = isHidden;
+		let shouldHide = !overlay.hidden;
+		exit.hidden = shouldHide;
+		overlay.hidden = shouldHide;
+		layer.hidden = shouldHide;
 
 		document.body.classList.toggle("inspecting", !overlay.hidden);
 		if (!overlay.hidden) {
@@ -168,16 +173,17 @@ export function initializeInspector() {
 	});
 
 	document.addEventListener("focusin", (event) => {
-		if (
-			!overlay.hidden &&
-			event.target instanceof HTMLElement &&
-			event.target.closest("[data-inspect-region]") &&
-			event.target !== layer &&
-			event.target !== exit
-		) {
-			target = event.target;
-			draw();
+		if (overlay.hidden || !(event.target instanceof HTMLElement)) {
+			return;
 		}
+
+		let focused = event.target;
+		if (!focused.closest("[data-inspect-region]") || focused === layer || focused === exit) {
+			return;
+		}
+
+		target = focused;
+		draw();
 	});
 
 	window.addEventListener("resize", draw);

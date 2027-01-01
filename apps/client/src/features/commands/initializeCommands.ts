@@ -37,7 +37,10 @@ export function initializeCommands(commands: TCommandHandler[]) {
 	function togglePalette() {
 		if (palette.open) {
 			palette.close();
-		} else if (!document.querySelector("dialog[open]")) {
+			return;
+		}
+
+		if (!document.querySelector("dialog[open]")) {
 			launcher.click();
 		}
 	}
@@ -52,17 +55,18 @@ export function initializeCommands(commands: TCommandHandler[]) {
 			return;
 		}
 
-		let visible = actions.filter((item) => !item.hidden);
+		let visibleCommands = actions.filter((action) => !action.hidden);
+
 		if (event.key === "Enter" && event.target === input) {
 			event.preventDefault();
-			visible[0]?.click();
+			visibleCommands[0]?.click();
 		}
 		if (event.key === "ArrowUp" || event.key === "ArrowDown") {
 			event.preventDefault();
 			let active = document.activeElement;
 			let activeCommand = active instanceof HTMLElement ? active : null;
-			let next = nextCommand(visible, activeCommand, event.key);
-			(next ?? input).focus();
+			let nextFocus = nextCommand(visibleCommands, activeCommand, event.key) ?? input;
+			nextFocus.focus();
 		}
 	}
 
@@ -101,6 +105,8 @@ export function initializeCommands(commands: TCommandHandler[]) {
 		for (let action of actions) {
 			action.hidden = !matchesCommand(input.value, action.textContent, action.dataset.keyword);
 		}
-		status.textContent = actions.every((action) => action.hidden) ? empty : "";
+
+		let hasNoMatches = actions.every((action) => action.hidden);
+		status.textContent = hasNoMatches ? empty : "";
 	}
 }

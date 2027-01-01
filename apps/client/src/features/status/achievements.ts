@@ -1,3 +1,4 @@
+// Badge catalog
 export const badges = {
 	status: ["Health Check", "Open status", "Открыть статус"],
 	cv: ["Paperwork", "Visit the CV", "Открыть резюме"],
@@ -13,6 +14,7 @@ export const badges = {
 export type Badge = keyof typeof badges;
 export const ids = Object.keys(badges) as Badge[];
 
+// Local progress
 const PROGRESS_KEY = "ivan:achievements";
 
 function isUnlockTimestamp(value: unknown): value is number {
@@ -24,9 +26,9 @@ function isUnlockTimestamp(value: unknown): value is number {
 export function readProgress(): Partial<Record<Badge, number>> {
 	try {
 		let data = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
-		return Object.fromEntries(
-			ids.filter((id) => isUnlockTimestamp(data[id])).map((id) => [id, data[id]]),
-		);
+		let unlockedIds = ids.filter((id) => isUnlockTimestamp(data[id]));
+
+		return Object.fromEntries(unlockedIds.map((id) => [id, data[id]]));
 	} catch {
 		return {};
 	}

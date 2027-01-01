@@ -108,6 +108,7 @@ type Props = { alt: string };
 	// Spring simulation
 	const STIFFNESS = 400;
 	const DAMPING = 15;
+	const MS_PER_SECOND = 1000;
 	const MAX_FRAME_SECONDS = 0.032;
 	const STEPS_PER_SECOND = 240;
 	const REST_DISTANCE = 0.01;
@@ -143,8 +144,10 @@ type Props = { alt: string };
 	}
 
 	function animate(time: number) {
-		let elapsed = Math.min(MAX_FRAME_SECONDS, Math.max(0, time - lastTime) / 1000);
+		let frameSeconds = Math.max(0, time - lastTime) / MS_PER_SECOND;
+		let elapsed = Math.min(MAX_FRAME_SECONDS, frameSeconds);
 		lastTime = time;
+
 		let steps = Math.max(1, Math.ceil(elapsed * STEPS_PER_SECOND));
 		let step = elapsed / steps;
 		let isMoving = false;
@@ -215,6 +218,10 @@ type Props = { alt: string };
 		let shift = (MAX_SHIFT_PX * (1 - fade)) / scale;
 		moveTo(offsetX * shift, offsetY * shift);
 
+		updateLight(offsetX, offsetY, scale, fade);
+	}
+
+	function updateLight(offsetX: number, offsetY: number, scale: number, fade: number) {
 		let lightX = (offsetX / scale) * (1 - fade) + REST_LIGHT.x * fade;
 		let lightY = (offsetY / scale) * (1 - fade) + REST_LIGHT.y * fade;
 		photo.style.setProperty("--light-x", String(lightX));

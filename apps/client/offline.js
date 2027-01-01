@@ -5,8 +5,7 @@ import { createHash } from "node:crypto";
 
 const CACHEABLE_URL = /^\/(assets\/|.*\.(html|pdf|svg|json)$)/;
 
-export function buildOfflineCache({ dir }) {
-	let hash = createHash("sha256");
+function collectCachePaths(dir, hash) {
 	let paths = [];
 
 	for (let file of readdirSync(dir, { recursive: true, withFileTypes: true })) {
@@ -24,8 +23,15 @@ export function buildOfflineCache({ dir }) {
 		paths.push(url.replace(/\/index\.html$/, "") || "/");
 	}
 
+	return paths;
+}
+
+export function buildOfflineCache({ dir }) {
+	let hash = createHash("sha256");
+	let paths = collectCachePaths(dir, hash);
 	let worker = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
 	let version = hash.update(worker).digest("hex");
+
 	writeFileSync(
 		new URL("sw.js", dir),
 		`const version='ivan-${version}', paths=${JSON.stringify(paths)};\n${worker}`,

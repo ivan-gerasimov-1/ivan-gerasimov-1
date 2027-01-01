@@ -7,12 +7,19 @@ import { build } from "#app/features/status/build.ts";
 const HOME_SKILL_LIMIT = 6;
 const STATUS_LABEL_WIDTH = 14;
 
+// Text formatting
 function formatBuildStatus() {
 	return Object.entries(build)
 		.map(([key, value]) => key.padEnd(STATUS_LABEL_WIDTH) + value)
 		.join("\n");
 }
 
+function formatCoffeeMessage(base: string, isRussian: boolean) {
+	let prompt = isRussian ? "Код для коллекции на " : "Unlock code for ";
+	return `418 I'm a teapot\n\n${prompt}${base}/status#achievements: EARL-GREY`;
+}
+
+// Terminal pages
 function terminalPages(lang: "en" | "ru") {
 	let isRussian = lang === "ru";
 	let profile = isRussian ? ru : en;
@@ -28,14 +35,11 @@ function terminalPages(lang: "en" | "ru") {
 		cv: [header, ...jobs, "https://gerasimov.dev" + profile.cv.link].join("\n\n"),
 		status: formatBuildStatus(),
 		help,
-		coffee:
-			"418 I'm a teapot\n\n" +
-			(isRussian ? "Код для коллекции на " : "Unlock code for ") +
-			base +
-			"/status#achievements: EARL-GREY",
+		coffee: formatCoffeeMessage(base, isRussian),
 	};
 }
 
+// Astro routes
 export function getStaticPaths() {
 	return (["en", "ru"] as const).flatMap((lang) => {
 		let pages = terminalPages(lang);
