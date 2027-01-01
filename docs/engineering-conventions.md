@@ -27,7 +27,7 @@ This document describes the development conventions, code style guardrails, and 
 
 ## TypeScript
 
-- Use only erasable syntax. Node 24 runs the sources by stripping types, and we do not use its experimental flag that transforms them (Node 26 no longer has it), so enums, parameter properties, runtime namespaces and `import x = require()` fail at startup.
+- Use only erasable TypeScript syntax. Avoid enums, parameter properties, runtime namespaces, and `import x = require()`.
 - Import types with `import type`, and write the `.ts` extension in relative imports.
 - Do not use `any`.
 - Do not use type assertions such as `value as T`.
@@ -77,5 +77,10 @@ This document describes the development conventions, code style guardrails, and 
 
 - Prefix interface names with `I`.
 - Prefix type names with `T`.
-- Prefix constant object names with `E` and use PascalCase for them.
+- Use the `E` prefix and PascalCase only for enum-like constant objects (e.g. `EIcon`).
 - Use objects with `as const` + `typeof` for union types instead of enums.
+
+## Astro Exceptions
+
+- Routes may use `index.astro` for file-based routing.
+- Component props may use the type name `Props` without the `T` prefix.
