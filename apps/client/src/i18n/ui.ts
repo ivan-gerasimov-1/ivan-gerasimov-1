@@ -23,6 +23,17 @@ export const ui = {
 		offline: "Du bist offline. Die Seite funktioniert trotzdem. Genau das ist mein Ding.",
 		dependencies: "Abhängigkeiten",
 	},
+	fr: {
+		close: "Fermer",
+		copyEmail: "Copier l’adresse e-mail",
+		changelog: "Historique des modifications",
+		appearance: "Apparence",
+		copied: "Adresse copiée ✓",
+		copyManually: "Copie l’adresse manuellement",
+		achievement: "Succès",
+		offline: "Tu es hors ligne. Le site fonctionne quand même. C’est ma spécialité.",
+		dependencies: "Dépendances",
+	},
 	sr: {
 		close: "Затвори",
 		copyEmail: "Копирај имејл адресу",

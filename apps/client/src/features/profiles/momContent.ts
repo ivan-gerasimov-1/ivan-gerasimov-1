@@ -15,6 +15,13 @@ export const momContent = {
 			"Ich schreibe Programme, die im Internet laufen. Manchmal laufen sie sogar ohne Internet. Nach zehn Jahren weiß ich auch, wie ich anderen Programmierern helfen kann. Such dir eine Firma aus, dann erzähle ich dir davon.",
 		cv: "Lebenslauf für Tante Lena",
 	},
+	fr: {
+		command: "Activer ou désactiver le mode Maman",
+		role: "Programmeur. Oui, toujours devant l’ordinateur.",
+		description:
+			"Je crée des programmes qui fonctionnent sur Internet. Parfois, ils fonctionnent même sans Internet. En dix ans, j’ai aussi appris à aider les autres programmeurs. Choisis une entreprise et je te raconterai ce que j’y faisais.",
+		cv: "CV pour tante Léna (en anglais)",
+	},
 	sr: {
 		command: "Укључи или искључи режим за маму",
 		role: "Програмер. Да, још увек сам за рачунаром.",

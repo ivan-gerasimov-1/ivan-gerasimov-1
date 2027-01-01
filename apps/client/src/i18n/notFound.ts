@@ -45,6 +45,19 @@ export const notFound = {
 			copyright: contentEn.copyright,
 		},
 	},
+	fr: {
+		meta: {
+			description: "La page que tu cherches est introuvable.",
+			title: "Ivan Gerasimov | Page introuvable",
+		},
+		content: {
+			title: "Page introuvable",
+			description:
+				"Je suis un composant perdu. Je ne retrouve plus mon parent. Tu me ramènes à l’accueil ?",
+			action: "Retour à l’accueil",
+			copyright: contentEn.copyright,
+		},
+	},
 	sr: {
 		meta: {
 			description: "Страница коју тражиш није пронађена",

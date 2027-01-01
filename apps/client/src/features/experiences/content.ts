@@ -14,6 +14,12 @@ export const labelsByLocale = {
 		timeMachine: "Zeitmaschine",
 		fullCv: "Vollständiger Lebenslauf",
 	},
+	fr: {
+		present: "aujourd’hui",
+		shortPresent: "à ce jour",
+		timeMachine: "Machine à remonter le temps",
+		fullCv: "CV complet",
+	},
 	sr: {
 		present: "До данас",
 		shortPresent: "данас",
@@ -47,6 +53,15 @@ export const plain = {
 		efResearch:
 			"Ich habe maßgeschneiderte Software entwickelt. Andere Firmen haben uns gesagt, was sie brauchen, und wir haben es für sie gebaut.",
 		postcardAndTag: "Ich habe an Onlineangeboten für Reisende und Hotels gearbeitet.",
+	},
+	fr: {
+		fundraiseUp:
+			"J’ai aidé des associations à recueillir des dons en plusieurs langues et j’ai dirigé une équipe de cinq personnes.",
+		connio: "J’ai créé des écrans où l’on peut voir ce que font les machines.",
+		arm: "J’ai travaillé sur un moyen de gérer beaucoup d’appareils sans avoir à changer les cartes SIM à la main.",
+		efResearch:
+			"Je faisais des logiciels sur mesure. Les entreprises nous disaient ce dont elles avaient besoin et on le leur fabriquait.",
+		postcardAndTag: "J’ai travaillé sur des services pour les voyageurs et les hôtels.",
 	},
 	sr: {
 		fundraiseUp:

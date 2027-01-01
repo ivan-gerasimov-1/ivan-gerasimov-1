@@ -7,6 +7,9 @@ export const labelsByLocale = {
 	de: {
 		achievements: "Wichtigste Erfolge:",
 	},
+	fr: {
+		achievements: "Principales réalisations :",
+	},
 	sr: {
 		achievements: "Кључна достигнућа:",
 	},

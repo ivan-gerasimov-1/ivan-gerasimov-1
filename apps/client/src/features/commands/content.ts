@@ -19,6 +19,15 @@ export const labelsByLocale = {
 		noMatches: "Keine Treffer",
 		copyFailed: "Kopieren fehlgeschlagen",
 	},
+	fr: {
+		commands: "Commandes",
+		search: "Rechercher une commande…",
+		viewJson: "Afficher au format JSON",
+		production: "Activer le mode production",
+		developerMode: "Mode développeur",
+		noMatches: "Aucun résultat",
+		copyFailed: "Échec de la copie",
+	},
 	sr: {
 		commands: "Команде",
 		search: "Пронађи команду…",

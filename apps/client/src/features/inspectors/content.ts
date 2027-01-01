@@ -9,6 +9,10 @@ export const labelsByLocale = {
 		layer: "Ebene",
 		exit: "Beenden",
 	},
+	fr: {
+		layer: "Couche",
+		exit: "Quitter",
+	},
 	sr: {
 		layer: "Слој",
 		exit: "Изађи",
