@@ -32,6 +32,19 @@ const contentEn: TContent = {
 };
 
 export const notFound = {
+	ja: {
+		meta: {
+			description: "お探しのページが見つかりませんでした。",
+			title: "Ivan Gerasimov | ページが見つかりません",
+		},
+		content: {
+			title: "ページが見つかりません",
+			description:
+				"ぼくは迷子のコンポーネント。親コンポーネントが見つからないんだ。ホームまで連れていってくれる？",
+			action: "ホームに戻る",
+			copyright: contentEn.copyright,
+		},
+	},
 	es: {
 		meta: {
 			description: "No se ha encontrado la página que buscas.",

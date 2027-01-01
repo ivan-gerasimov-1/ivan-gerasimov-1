@@ -5,6 +5,7 @@ export const languageLabels = {
 	en: { title: "Choose language", search: "Find a language…" },
 	es: { title: "Elegir idioma", search: "Buscar un idioma…" },
 	fr: { title: "Choisir une langue", search: "Rechercher une langue…" },
+	ja: { title: "言語を選択", search: "言語を検索…" },
 	ru: { title: "Выбрать язык", search: "Найти язык…" },
 	sr: { title: "Изабери језик", search: "Пронађи језик…" },
 } satisfies Record<TLocale, { title: string; search: string }>;
@@ -18,6 +19,7 @@ export const links = [
 			de: "Startseite",
 			es: "Inicio",
 			fr: "Accueil",
+			ja: "ホーム",
 			ru: "Главная",
 			sr: "Почетна",
 		},
@@ -25,6 +27,14 @@ export const links = [
 	{
 		id: "cv",
 		url: "/cv",
-		label: { en: "CV", de: "Lebenslauf", es: "CV", fr: "CV", ru: "Резюме", sr: "Биографија" },
+		label: {
+			en: "CV",
+			de: "Lebenslauf",
+			es: "CV",
+			fr: "CV",
+			ja: "職務経歴書",
+			ru: "Резюме",
+			sr: "Биографија",
+		},
 	},
 ] as const satisfies readonly { id: string; url: string; label: Record<TLocale, string> }[];

@@ -10,6 +10,15 @@ export const labelsByLocale = {
 		noMatches: "No matches",
 		copyFailed: "Copy failed",
 	},
+	ja: {
+		commands: "コマンド",
+		search: "コマンドを検索…",
+		viewJson: "JSONで表示",
+		production: "本番モードに切り替える",
+		developerMode: "開発者モード",
+		noMatches: "該当するコマンドがありません",
+		copyFailed: "コピーできませんでした",
+	},
 	es: {
 		commands: "Comandos",
 		search: "Buscar un comando…",
