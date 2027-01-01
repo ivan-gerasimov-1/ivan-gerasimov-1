@@ -1,0 +1,25 @@
+{
+	"version": 1,
+	"include": [
+		"/",
+		"/ru",
+		"/ru/",
+		"/cv",
+		"/cv/",
+		"/ru/cv",
+		"/ru/cv/",
+		"/coffee",
+		"/coffee/",
+		"/ru/coffee",
+		"/ru/coffee/",
+		"/status",
+		"/status/",
+		"/ru/status",
+		"/ru/status/",
+		"/help",
+		"/help/",
+		"/ru/help",
+		"/ru/help/"
+	],
+	"exclude": []
+}

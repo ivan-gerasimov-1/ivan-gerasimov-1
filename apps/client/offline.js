@@ -7,7 +7,7 @@ export function buildOfflineCache({ dir }) {
 	let hash = createHash("sha256");
 	let paths = [];
 	for (let file of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-		if (!file.isFile()) continue;
+		if (!file.isFile() || file.name === "_routes.json") continue;
 		let path = join(file.parentPath, file.name);
 		let url = "/" + relative(fileURLToPath(dir), path);
 		if (!/^\/(assets\/|.*\.(html|pdf|svg|json)$)/.test(url)) continue;
