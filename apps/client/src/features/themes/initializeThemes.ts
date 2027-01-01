@@ -1,28 +1,19 @@
 import { unlock } from "../status/achievements.ts";
 import { isShortcutBlocked } from "#app/utils/isShortcutBlocked.ts";
 import { queryElement } from "#app/utils/queryElement.ts";
+import { readPreference, savePreference } from "#app/utils/preferences.ts";
 import { createThemes, THEME_KEY } from "./themes.ts";
-
-function readSavedTheme(storage: Storage | undefined) {
-	try {
-		return storage?.getItem(THEME_KEY) ?? null;
-	} catch {
-		return null;
-	}
-}
 
 export function initializeThemes(storage: Storage | undefined, isPrismUnlocked: boolean) {
 	let dialog = queryElement("#themes", HTMLDialogElement);
-	let savedTheme = readSavedTheme(storage);
+	let savedTheme = readPreference(storage, THEME_KEY);
 	let themes = createThemes(savedTheme, isPrismUnlocked, (theme) => {
 		if (dialog.open) {
 			dialog.close();
 		}
 
 		document.body.dataset.theme = theme;
-		try {
-			storage?.setItem(THEME_KEY, theme);
-		} catch {}
+		savePreference(storage, THEME_KEY, theme);
 	});
 
 	let choices = [...dialog.querySelectorAll<HTMLButtonElement>("[data-choice]")];

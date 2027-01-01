@@ -1,6 +1,5 @@
 import type { APIContext } from "astro";
-import { content as en } from "#app/features/profiles/en.ts";
-import { content as ru } from "#app/features/profiles/ru.ts";
+import { profiles } from "#app/features/profiles/profiles.ts";
 import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
 import { build } from "#app/features/status/build.ts";
 
@@ -22,7 +21,7 @@ function formatCoffeeMessage(base: string, isRussian: boolean) {
 // Terminal pages
 function terminalPages(lang: "en" | "ru") {
 	let isRussian = lang === "ru";
-	let profile = isRussian ? ru : en;
+	let profile = profiles[lang].content;
 	let base = "gerasimov.dev" + (isRussian ? "/ru" : "");
 	let header = [profile.name, profile.role, profile.location, profile.email.to].join("\n");
 	let jobs = formattedExperiences(lang).map((job) =>

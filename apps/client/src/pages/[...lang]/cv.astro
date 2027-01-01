@@ -1,0 +1,23 @@
+---
+export { getStaticPaths } from "#app/i18n/pagePaths.ts";
+
+import ResumeLayout from "#app/layouts/resumeLayout.astro";
+
+import ResumeTemplate from "#app/features/resumes/resumeTemplate.astro";
+
+import * as en from "#app/features/resumes/en.ts";
+import * as ru from "#app/features/resumes/ru.ts";
+import { profiles } from "#app/features/profiles/profiles.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
+import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
+import { createResume } from "#app/features/resumes/resume.ts";
+
+let locale = resolveLocale(Astro.currentLocale);
+let profile = profiles[locale].content;
+let { content: details, meta, sectionTitle } = { en, ru }[locale];
+let content = createResume(profile, formattedExperiences(locale), details);
+---
+
+<ResumeLayout {...meta}>
+	<ResumeTemplate {content} {sectionTitle} />
+</ResumeLayout>

@@ -1,0 +1,14 @@
+---
+export { getStaticPaths } from "#app/i18n/pagePaths.ts";
+
+import MainLayout from "#app/layouts/mainLayout.astro";
+import MainTemplate from "#app/templates/mainTemplate.astro";
+import { profiles } from "#app/features/profiles/profiles.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
+
+let { content, meta } = profiles[resolveLocale(Astro.currentLocale)];
+---
+
+<MainLayout {...meta}>
+	<MainTemplate {...content} />
+</MainLayout>

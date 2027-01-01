@@ -144,16 +144,9 @@ let links = [
 	import { loadDiscoveries } from "#app/features/eggs/discoveryStorage.ts";
 	import { EGG_ACTIONS, MATRIX_KEYWORD } from "#app/features/eggs/types.ts";
 	import { unlock } from "#app/features/status/achievements.ts";
+	import { getStorage, readPreference, savePreference } from "#app/utils/preferences.ts";
 
 	// Saved preferences
-	function getStorage() {
-		try {
-			return window.localStorage;
-		} catch {
-			return undefined;
-		}
-	}
-
 	let storage = getStorage();
 	let statusPath = document.documentElement.lang === "ru" ? "/ru/status" : "/status";
 
@@ -162,13 +155,11 @@ let links = [
 		if (isEnabled) {
 			unlock("mom");
 		}
-		try {
-			storage?.setItem("mom", String(isEnabled));
-		} catch {}
+		savePreference(storage, "mom", String(isEnabled));
 	}
 
 	try {
-		if (storage?.getItem("mom") === "true") {
+		if (readPreference(storage, "mom") === "true") {
 			setMomMode(true);
 		}
 	} catch {}

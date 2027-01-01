@@ -29,3 +29,16 @@ test("discoveries survive a reload", () => {
 	}
 	assert.ok(loadDiscoveries(storage).complete());
 });
+
+test("discoveries still work in memory when storage is unavailable", () => {
+	function denied(): never {
+		throw new Error("Storage access denied");
+	}
+
+	for (let storage of [undefined, { getItem: denied, setItem: denied }]) {
+		let progress = loadDiscoveries(storage);
+		assert.equal(progress.discover("matrix")?.progress, "1/3");
+		assert.equal(progress.discover("css")?.progress, "2/3");
+		assert.equal(progress.discover("fact")?.unlocked, true);
+	}
+});

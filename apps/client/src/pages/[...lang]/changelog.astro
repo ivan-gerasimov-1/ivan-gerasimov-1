@@ -1,14 +1,15 @@
 ---
-import { ELocale } from "#app/i18n/types.ts";
+export { getStaticPaths } from "#app/i18n/pagePaths.ts";
+
 import { ui } from "#app/i18n/ui.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 import MainLayout from "#app/layouts/mainLayout.astro";
-import { content as en } from "#app/features/profiles/en.ts";
-import { content as ru } from "#app/features/profiles/ru.ts";
+import { profiles } from "#app/features/profiles/profiles.ts";
 import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
+
 let locale = resolveLocale(Astro.currentLocale);
 let labels = ui[locale];
-let profile = locale === ELocale.Russian ? ru : en;
+let profile = profiles[locale].content;
 let title = labels.changelog;
 ---
 
