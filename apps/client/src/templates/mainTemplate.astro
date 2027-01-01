@@ -34,6 +34,7 @@ let commands = [
 	{ id: EMainCommand.Theme, label: ui[locale].appearance },
 	{ id: "achievements", label: ru ? "Достижения" : "Achievements" },
 	{ id: "status", label: ru ? "Статус сайта" : "Site status" },
+	{ id: "mom", label: ru ? "Режим для мамы · Mom Mode" : "Toggle Mom Mode" },
 	...eggActions(locale),
 	{ id: EMainCommand.Reset, label: labels.production },
 	{ id: EMainCommand.Inspect, label: labels.developerMode + " · ~" },
@@ -66,15 +67,23 @@ let links = [
 			</h1>
 
 			<span data-inspectable class="mt-1 text-[clamp(1rem,2vw,1.5rem)] tracking-[-0.5px]">
-				{role}
+				<span data-technical>{role}</span>
+				<span data-mom>
+					{ru
+						? "Программист. Да, всё ещё за компьютером."
+						: "Programmer. Yes, still on the computer."}
+				</span>
 			</span>
 		</div>
 
-		<div
-			data-component="Description"
-			class="col-start-2 row-start-2 max-w-[40rem]"
-			set:html={description}
-		/>
+		<div data-component="Description" class="col-start-2 row-start-2 max-w-[40rem]">
+			<div data-technical set:html={description} />
+			<p data-mom>
+				{ru
+					? "Я делаю программы, которые работают в интернете. Иногда они работают даже без интернета. За десять лет научился ещё и помогать другим программистам. Нажми на название компании — расскажу, чем там занимался."
+					: "I make programs that work on the internet. Sometimes they even work without it. After ten years I’ve also learned how to help other programmers. Pick a company and I’ll tell you about it."}
+			</p>
+		</div>
 
 		<CompanyTimeline {companies} />
 	</div>
@@ -94,7 +103,8 @@ let links = [
 			<SocialLink name="github" url={socialLinks.github.link} label={socialLinks.github.label} />
 
 			<Link to={cv.link} target="_blank" download>
-				{cv.label}
+				<span data-technical>{cv.label}</span>
+				<span data-mom>{ru ? "Резюме для тёти Лены" : "Résumé for Aunt Lena"}</span>
 			</Link>
 		</div>
 
@@ -107,6 +117,10 @@ let links = [
 <Inspector />
 <Themes />
 <style is:global>
+	body:not(.mom) [data-mom],
+	body.mom [data-technical] {
+		display: none;
+	}
 	body:has(#postcardAndTag[open], #efResearch[open]) #portrait {
 		filter: sepia(0.8);
 	}
@@ -137,6 +151,16 @@ let links = [
 		storage = window.localStorage;
 	} catch {}
 	let statusPath = document.documentElement.lang === "ru" ? "/ru/status" : "/status";
+	function setMom(enabled: boolean) {
+		document.body.classList.toggle("mom", enabled);
+		if (enabled) unlock("mom");
+		try {
+			storage?.setItem("mom", String(enabled));
+		} catch {}
+	}
+	try {
+		if (storage?.getItem("mom") === "true") setMom(true);
+	} catch {}
 	let discoveries = loadDiscoveries(storage);
 	let themes = initializeThemes(storage, discoveries.complete());
 	let eggs = initializeEggs(discoveries, () => {
@@ -147,14 +171,16 @@ let links = [
 	registerConsoleCommands(themes.selectByName, MATRIX_KEYWORD);
 	initializeCommands([
 		{ id: "status", execute: () => location.assign(statusPath) },
-		{ id: EMainCommand.Theme, execute: themes.open },
 		{ id: "achievements", execute: () => location.assign(statusPath + "#achievements") },
+		{ id: "mom", execute: () => setMom(!document.body.classList.contains("mom")) },
+		{ id: EMainCommand.Theme, execute: themes.open },
 		...EGG_ACTIONS.map((id) => ({ id, execute: () => eggs.run(id) })),
 		{ id: EMainCommand.Reset, execute: reset },
 		{ id: EMainCommand.Inspect, execute: inspector.toggle },
 	]);
 
 	function reset() {
+		setMom(false);
 		themes.reset();
 		eggs.reset();
 		inspector.close();

@@ -17,6 +17,28 @@ const ACCENTS = {
 };
 
 let { companies } = Astro.props;
+let plain = {
+	fundraiseUp: [
+		"I helped charities accept donations in different languages and led a team of five.",
+		"Помогал благотворительным организациям принимать пожертвования на разных языках. Руководил командой из пяти человек.",
+	],
+	connio: [
+		"I built screens that let people see what their machines are doing.",
+		"Делал экраны, на которых видно, что происходит с подключёнными приборами.",
+	],
+	arm: [
+		"I worked on a way to manage lots of devices without swapping SIM cards by hand.",
+		"Работал над программой, чтобы не приходилось вручную менять симки в каждом устройстве.",
+	],
+	efResearch: [
+		"I worked on custom software. Other companies told us what they needed and we built it.",
+		"Делал программы на заказ. Другие компании рассказывали, что им нужно, а мы это собирали.",
+	],
+	postcardAndTag: [
+		"I worked on services for travellers and hotels.",
+		"Делал сервисы для путешественников и гостиниц.",
+	],
+};
 let timeline = companies.slice().reverse();
 let locale = resolveLocale(Astro.currentLocale);
 
@@ -69,13 +91,18 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 					<p>
 						{company.position} · {company.shortYears}
 					</p>
-					<p class="my-4">{company.summary}</p>
-					<ul class="list-disc space-y-2 pl-5">
-						{company.highlights.map((item) => (
-							<li>{item}</li>
-						))}
-					</ul>
-					<p class="my-4 text-xs opacity-75">{company.skills}</p>
+					<p class="my-4" data-mom>
+						{plain[company.id][locale === "ru" ? 1 : 0]}
+					</p>
+					<div data-technical>
+						<p class="my-4">{company.summary}</p>
+						<ul class="list-disc space-y-2 pl-5">
+							{company.highlights.map((item) => (
+								<li>{item}</li>
+							))}
+						</ul>
+						<p class="my-4 text-xs opacity-75">{company.skills}</p>
+					</div>
 					<a class="underline" href={createI18nLink("/cv", locale)}>
 						{labels.fullCv} →
 					</a>
