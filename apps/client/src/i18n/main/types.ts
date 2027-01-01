@@ -21,8 +21,16 @@ export type TMainContent = {
 		};
 	};
 	companies: {
-		id: "fundraiseUp" | "connio" | "arm" | "efResearch" | "postcardAndTag";
+		id: (typeof ECompany)[keyof typeof ECompany];
 		name: string;
 		years: string;
 	}[];
 };
+
+export const ECompany = {
+	fundraiseUp: "fundraiseUp",
+	connio: "connio",
+	arm: "arm",
+	efResearch: "efResearch",
+	postcardAndTag: "postcardAndTag",
+} as const;

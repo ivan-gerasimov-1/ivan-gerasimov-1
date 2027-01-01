@@ -9,8 +9,13 @@ type Props = {
 		| TCVContent["languages"]
 		| TCVContent["education"]
 		| NonNullable<TExperience["achievements"]>;
-	spacing?: "small" | "medium";
+	spacing?: keyof typeof ESpacing;
 };
+
+const ESpacing = {
+	small: "mt-0.5",
+	medium: "mt-1",
+} as const;
 
 let { class: className, spacing = "medium", title, items = [] } = Astro.props;
 ---
@@ -22,7 +27,7 @@ let { class: className, spacing = "medium", title, items = [] } = Astro.props;
 		<li
 			class:list={[
 				"relative leading-[1.33] before:absolute before:top-[0.035rem] before:-left-2.5 before:content-['•']",
-				spacing === "small" ? "mt-0.5" : "mt-1",
+				ESpacing[spacing],
 			]}
 			set:html={await Astro.slots.render("default", [item])}
 		/>

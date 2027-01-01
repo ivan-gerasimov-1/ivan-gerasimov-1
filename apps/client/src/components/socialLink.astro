@@ -1,8 +1,10 @@
 ---
 import Icon from "#app/components/icon/icon.astro";
 
+import type { ESocialIcon } from "./icon/icons.ts";
+
 type Props = {
-	name: "github" | "linkedIn";
+	name: keyof typeof ESocialIcon;
 	url: string;
 	label: string;
 };

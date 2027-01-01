@@ -1,4 +1,5 @@
 ---
+import { ELocale } from "#app/i18n/types.ts";
 import { ui } from "#app/i18n/ui.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 import MainLayout from "#app/layouts/mainLayout.astro";
@@ -7,7 +8,7 @@ import { content as ru } from "#app/i18n/cv/ru/cv.ts";
 import { content } from "#app/i18n/main/en/main.ts";
 let locale = resolveLocale(Astro.currentLocale);
 let labels = ui[locale];
-let cv = locale === "ru" ? ru : en;
+let cv = locale === ELocale.Russian ? ru : en;
 let title = labels.changelog;
 ---
 

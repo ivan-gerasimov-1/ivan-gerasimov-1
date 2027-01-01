@@ -4,17 +4,17 @@ import portrait from "#app/assets/ivan-gerasimov_headshot-photo.jpeg";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 import { content as en } from "#app/i18n/main/en/main.ts";
 import { content as ru } from "#app/i18n/main/ru/main.ts";
-import type { TPageMeta } from "#app/i18n/types.ts";
+import { ELocale, type TPageMeta } from "#app/i18n/types.ts";
 
 type Props = TPageMeta;
 let { title, description } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
 let path = Astro.url.pathname.replace(/^\/ru(?=\/|$)/, "").replace(/\/$/, "") || "/";
 let urls = {
-	en: new URL(createI18nLink(path, "en"), Astro.site).href,
-	ru: new URL(createI18nLink(path, "ru"), Astro.site).href,
+	en: new URL(createI18nLink(path, ELocale.English), Astro.site).href,
+	ru: new URL(createI18nLink(path, ELocale.Russian), Astro.site).href,
 };
-let profile = locale === "ru" ? ru : en;
+let profile = locale === ELocale.Russian ? ru : en;
 let image = await getImage({ src: portrait, width: 600, height: 600, format: "jpg" });
 let imageUrl = new URL(image.src, Astro.site).href;
 let person = {
@@ -36,7 +36,7 @@ let person = {
 <meta property="og:url" content={urls[locale]} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:locale" content={locale === "ru" ? "ru_RU" : "en_US"} />
+<meta property="og:locale" content={locale === ELocale.Russian ? "ru_RU" : "en_US"} />
 <meta property="og:image" content={imageUrl} />
 <meta property="og:image:alt" content={profile.name} />
 <meta name="twitter:card" content="summary" />

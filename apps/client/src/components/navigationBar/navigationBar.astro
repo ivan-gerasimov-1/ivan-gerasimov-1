@@ -1,4 +1,5 @@
 ---
+import { ELocale } from "#app/i18n/types.ts";
 import { ui } from "#app/i18n/ui.ts";
 import Icon from "#app/components/icon/icon.astro";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
@@ -9,7 +10,7 @@ type Props = {
 };
 
 let locale = resolveLocale(Astro.currentLocale);
-let alternate: typeof locale = locale === "ru" ? "en" : "ru";
+let alternate = locale === ELocale.Russian ? ELocale.English : ELocale.Russian;
 let { active } = Astro.props;
 let current = links.find((link) => link.id === active);
 ---

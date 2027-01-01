@@ -1,4 +1,4 @@
-import type { TMainContent } from "#app/i18n/main/types.ts";
+import { ECompany, type TMainContent } from "#app/i18n/main/types.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
 export const meta: TPageMeta = {
@@ -38,27 +38,27 @@ export const content: TMainContent = {
 	},
 	companies: [
 		{
-			id: "fundraiseUp",
+			id: ECompany.fundraiseUp,
 			name: "Fundraise Up",
 			years: "2021—н. в.",
 		},
 		{
-			id: "connio",
+			id: ECompany.connio,
 			name: "Connio",
 			years: "2018—2021",
 		},
 		{
-			id: "arm",
+			id: ECompany.arm,
 			name: "ARM",
 			years: "2017—2018",
 		},
 		{
-			id: "efResearch",
+			id: ECompany.efResearch,
 			name: "E&F Research",
 			years: "2016—2017",
 		},
 		{
-			id: "postcardAndTag",
+			id: ECompany.postcardAndTag,
 			name: "Postcard&Tag",
 			years: "2015—2016",
 		},

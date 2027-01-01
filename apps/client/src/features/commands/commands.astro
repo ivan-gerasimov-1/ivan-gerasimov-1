@@ -1,4 +1,5 @@
 ---
+import { ELocale } from "#app/i18n/types.ts";
 import { ui } from "#app/i18n/ui.ts";
 import Eggs from "#app/features/eggs/eggs.astro";
 import Themes from "#app/features/themes/themes.astro";
@@ -10,7 +11,7 @@ type Props = Pick<TMainContent, "email" | "cv" | "socialLinks">;
 
 let { email, cv, socialLinks } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
-let alternate: typeof locale = locale === "ru" ? "en" : "ru";
+let alternate = locale === ELocale.Russian ? ELocale.English : ELocale.Russian;
 let labels = ui[locale];
 let title = labels.commands;
 ---

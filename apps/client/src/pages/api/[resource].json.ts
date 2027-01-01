@@ -2,7 +2,7 @@ import type { APIContext } from "astro";
 import { content } from "#app/i18n/cv/en/cv.ts";
 
 let { name, occupation, location, skills, employmentHistory, contacts, links } = content;
-const resources = {
+let resources = {
 	me: { name, role: occupation, location, skills, experience: employmentHistory, contacts, links },
 	experience: employmentHistory,
 	skills,

@@ -1,11 +1,11 @@
-import type { TLocale } from "#app/i18n/types.ts";
+import { ELocale, type TLocale } from "#app/i18n/types.ts";
 
-export function resolveLocale(locale?: string): TLocale {
-	return locale === "ru" ? "ru" : "en";
+export function resolveLocale(locale?: string) {
+	return locale === ELocale.Russian ? ELocale.Russian : ELocale.English;
 }
 
 export function createI18nLink(baseLink: string, locale: TLocale) {
-	if (locale === "en") {
+	if (locale === ELocale.English) {
 		return baseLink;
 	}
 
