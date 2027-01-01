@@ -1,4 +1,5 @@
 import type { TLocale } from "#app/i18n/types.ts";
+import { jobHighlights } from "./experiences.ts";
 import type { TJob } from "./types.ts";
 
 export function timelineCompanies(jobs: TJob[], locale: TLocale) {
@@ -11,6 +12,6 @@ export function timelineCompanies(jobs: TJob[], locale: TLocale) {
 		skills: job.skills,
 		startYear: job.start[0],
 		shortYears: job.start[0] + "—" + (job.end?.[0] ?? present),
-		highlights: job.achievements?.slice(0, 3) ?? [],
+		highlights: jobHighlights(job),
 	}));
 }

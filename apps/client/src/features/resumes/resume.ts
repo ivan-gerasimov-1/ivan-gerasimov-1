@@ -1,8 +1,7 @@
-import type { TProfile } from "../profiles/types.ts";
-import type { TCVContent, TResumeDetails } from "./types.ts";
+import type { TCVContent, TResumeDetails, TResumeProfile } from "./types.ts";
 
 export function createResume(
-	profile: TProfile,
+	profile: TResumeProfile,
 	employmentHistory: TCVContent["employmentHistory"],
 	details: TResumeDetails,
 ): TCVContent {

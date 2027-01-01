@@ -35,9 +35,11 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 					style={{ "--accent": ACCENTS[company.id] }}
 					class="company flex grow basis-[35%] cursor-pointer gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-left text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+3]:col-span-3"
 				>
-					<span class="flex grow flex-col">
+					<span data-inspectable class="flex grow flex-col">
 						{company.name}
-						<span class="mt-1 text-[0.625rem] opacity-62.5">{company.shortYears}</span>
+						<span data-inspectable class="mt-1 text-[0.625rem] opacity-62.5">
+							{company.shortYears}
+						</span>
 					</span>
 					<Icon name={company.id} width="24px" height="24px" />
 				</button>

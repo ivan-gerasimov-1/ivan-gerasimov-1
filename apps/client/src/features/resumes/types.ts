@@ -1,4 +1,12 @@
-import type { TProfile } from "../profiles/types.ts";
+export type TResumeProfile = {
+	name: string;
+	role: string;
+	description: string;
+	location: string;
+	links: { url: string; title: string }[];
+	contacts: { label: string; contact: string; url: string }[];
+	skills: string[];
+};
 
 export type TResumeExperience = {
 	company: string;
@@ -11,7 +19,7 @@ export type TResumeExperience = {
 	skills?: string;
 };
 
-export type TCVContent = Pick<TProfile, "name" | "location" | "links" | "contacts" | "skills"> & {
+export type TCVContent = Omit<TResumeProfile, "role" | "description"> & {
 	occupation: string;
 	about: string;
 	languages: {

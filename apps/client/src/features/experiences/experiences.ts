@@ -19,7 +19,11 @@ const JOBS = [
 ] as const;
 
 export function experienceFacts(jobs: TJob[]) {
-	return jobs.flatMap(({ achievements }) => achievements?.slice(0, 3) ?? []);
+	return jobs.flatMap(jobHighlights);
+}
+
+export function jobHighlights(job: TJob) {
+	return job.achievements?.slice(0, 3) ?? [];
 }
 
 export function experiences(locale: TLocale) {

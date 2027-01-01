@@ -1,11 +1,13 @@
 import { queryElement } from "#app/utils/queryElement.ts";
-const TARGETS = "[data-component], footer a, main span, footer button";
+
+const TARGETS = "[data-component], [data-inspectable], [data-inspect-actions] :is(a, button)";
+
 export function initializeInspector() {
 	let overlay = queryElement("#inspector", HTMLElement);
 	let exit = queryElement("#exit-inspector", HTMLButtonElement);
 	let box = queryElement("#bounds", HTMLElement, overlay);
 	let info = queryElement("pre", HTMLPreElement, overlay);
-	let target = queryElement("h1", HTMLElement);
+	let target = queryElement("[data-inspect-start]", HTMLElement);
 	let layer = queryElement("#layer", HTMLSelectElement);
 	layer.onchange = draw;
 	function draw() {
@@ -120,7 +122,7 @@ export function initializeInspector() {
 		if (
 			!overlay.hidden &&
 			event.target instanceof HTMLElement &&
-			event.target.closest("main,footer") &&
+			event.target.closest("[data-inspect-region]") &&
 			event.target !== layer &&
 			event.target !== exit
 		) {
