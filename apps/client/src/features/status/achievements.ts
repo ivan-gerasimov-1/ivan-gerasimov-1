@@ -1,14 +1,14 @@
 // Badge catalog
 export const badges = {
-	status: ["Health Check", "Open status", "Открыть статус"],
-	cv: ["Paperwork", "Visit the CV", "Открыть резюме"],
-	changelog: ["Release Notes", "Read the changelog", "Заглянуть в историю изменений"],
-	mom: ["Now I Understand", "Try Mom Mode", "Включить режим для мамы"],
-	inspect: ["Under the Hood", "Enable developer mode", "Включить режим разработчика"],
-	theme: ["Make It Yours", "Pick a theme", "Выбрать тему"],
-	offline: ["No Internet, No Problem", "Visit offline", "Открыть сайт без сети"],
-	eggs: ["Easter Bunny", "Find every surprise", "Найти все пасхалки"],
-	terminal: ["Terminally Online", "Try curl gerasimov.dev", "Попробовать curl gerasimov.dev"],
+	status: "Health Check",
+	cv: "Paperwork",
+	changelog: "Release Notes",
+	mom: "Now I Understand",
+	inspect: "Under the Hood",
+	theme: "Make It Yours",
+	offline: "No Internet, No Problem",
+	eggs: "Easter Bunny",
+	terminal: "Terminally Online",
 } as const;
 
 export type Badge = keyof typeof badges;

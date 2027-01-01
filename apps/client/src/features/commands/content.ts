@@ -19,4 +19,16 @@ export const labelsByLocale = {
 		noMatches: "Ничего не найдено",
 		copyFailed: "Не удалось скопировать",
 	},
-} satisfies Record<TLocale, Record<string, string>>;
+} satisfies Record<
+	TLocale,
+	Record<
+		| "commands"
+		| "search"
+		| "viewJson"
+		| "production"
+		| "developerMode"
+		| "noMatches"
+		| "copyFailed",
+		string
+	>
+>;

@@ -6,7 +6,12 @@ import Icon from "#app/components/icon/icon.astro";
 import Link from "#app/components/link.astro";
 import NavigationBar from "#app/components/navigationBar/navigationBar.astro";
 
-import { metaEn as meta, contentEn as content } from "#app/i18n/notFound.ts";
+export { getStaticPaths } from "#app/i18n/pagePaths.ts";
+import { notFound } from "#app/i18n/notFound.ts";
+import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
+
+let locale = resolveLocale(Astro.currentLocale);
+let { meta, content } = notFound[locale];
 ---
 
 <MainLayout {...meta}>
@@ -27,9 +32,9 @@ import { metaEn as meta, contentEn as content } from "#app/i18n/notFound.ts";
 			<p class="mb-8 text-zinc-300">{content.description}</p>
 
 			<div class="flex gap-4">
-				<Link to={content.action.link} class="flex items-center gap-2">
+				<Link to={createI18nLink("/", locale)} class="flex items-center gap-2">
 					<Icon name="home" width="20px" height="20px" />
-					<span>{content.action.text}</span>
+					<span>{content.action}</span>
 				</Link>
 			</div>
 		</section>

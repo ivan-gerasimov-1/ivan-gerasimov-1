@@ -1,5 +1,7 @@
-import { ELocale } from "./types.ts";
+import { defaultLocale, languages } from "./locales.ts";
 
 export function getStaticPaths() {
-	return [{ params: { lang: undefined } }, { params: { lang: ELocale.Russian } }];
+	return languages.map((locale) => ({
+		params: { lang: locale === defaultLocale ? undefined : locale },
+	}));
 }

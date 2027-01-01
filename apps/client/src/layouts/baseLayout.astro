@@ -1,7 +1,7 @@
 ---
 import { ui } from "#app/i18n/ui.ts";
 import PageMetadata from "#app/features/profiles/pageMetadata.astro";
-import { resolveLocale } from "#app/i18n/i18nLink.ts";
+import { createI18nLink, resolveLocale, pagePath } from "#app/i18n/i18nLink.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 import { cn } from "#app/utils/cn.ts";
 
@@ -24,7 +24,7 @@ let { title, description, class: className } = Astro.props;
 
 		<link rel="icon" href="/favicon.svg" />
 
-		{Astro.url.pathname.startsWith("/404") ? (
+		{pagePath(Astro.url.pathname) === "/404" ? (
 			<meta name="robots" content="noindex" />
 		) : (
 			<PageMetadata title={title} description={description} />
@@ -48,8 +48,8 @@ let { title, description, class: className } = Astro.props;
 			role="status"
 			class="fixed right-4 bottom-4 z-50 rounded-xl bg-zinc-950 p-4 text-sm text-white shadow-xl print:hidden"
 		>
-			🏆 {locale === "ru" ? "Достижение" : "Achievement"} ·{" "}
-			<a class="underline" href={(locale === "ru" ? "/ru" : "") + "/status#achievements"}></a>
+			🏆 {labels.achievement} ·{" "}
+			<a class="underline" href={createI18nLink("/status#achievements", locale)}></a>
 		</aside>
 		<aside
 			id="offline"
@@ -80,7 +80,7 @@ let { title, description, class: className } = Astro.props;
 				if (id === "status" || id === "terminal") {
 					return;
 				}
-				queryElement("a", HTMLAnchorElement, toast).textContent = badges[id][0];
+				queryElement("a", HTMLAnchorElement, toast).textContent = badges[id];
 				toast.hidden = false;
 				clearTimeout(hideToastTimer);
 				hideToastTimer = window.setTimeout(() => {

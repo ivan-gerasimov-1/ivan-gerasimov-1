@@ -1,6 +1,8 @@
+import { terminalRoutes } from "../src/i18n/terminalRoutes.ts";
+
 export async function onRequest({ request, env, next }) {
 	let url = new URL(request.url);
-	let route = /^\/(?:(ru)(?:\/|$))?(cv|help|coffee|status)?\/?$/.exec(url.pathname);
+	let route = terminalRoutes.get(url.pathname);
 	if (
 		!route ||
 		request.method !== "GET" ||
@@ -9,7 +11,7 @@ export async function onRequest({ request, env, next }) {
 		return next();
 	}
 
-	let [, lang = "en", page = "home"] = route;
+	let { lang, page } = route;
 	url.pathname = "/terminal/" + lang + "/" + page + ".txt";
 	let asset = await env.ASSETS.fetch(url.href);
 	if (!asset.ok) {

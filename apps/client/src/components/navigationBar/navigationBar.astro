@@ -1,6 +1,6 @@
 ---
-import { ELocale } from "#app/i18n/types.ts";
-import { ui } from "#app/i18n/ui.ts";
+import { alternatives, locales } from "#app/i18n/locales.ts";
+
 import Icon from "#app/components/icon/icon.astro";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 import { links } from "#app/i18n/navigationBar/content.ts";
@@ -10,7 +10,7 @@ type Props = {
 };
 
 let locale = resolveLocale(Astro.currentLocale);
-let alternate = locale === ELocale.Russian ? ELocale.English : ELocale.Russian;
+
 let { active } = Astro.props;
 let current = links.find((link) => link.id === active);
 ---
@@ -18,7 +18,7 @@ let current = links.find((link) => link.id === active);
 <nav
 	data-component="NavigationBar"
 	data-navigation
-	class="relative flex overflow-hidden rounded-b-[0.875rem] border border-t-0 border-zinc-100/5 bg-zinc-100/2.5 p-1.5 font-mono text-xs backdrop-blur-[100px]"
+	class="relative flex flex-wrap overflow-hidden rounded-b-[0.875rem] border border-t-0 border-zinc-100/5 bg-zinc-100/2.5 p-1.5 font-mono text-xs backdrop-blur-[100px]"
 >
 	<div
 		data-selector
@@ -42,17 +42,18 @@ let current = links.find((link) => link.id === active);
 			)}
 		</a>
 	))}
-	{current && (
-		<a
-			class="flex items-center rounded-lg px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 md:px-5.5"
-			href={createI18nLink(current.url, alternate)}
-			hreflang={alternate}
-			lang={alternate}
-			aria-label={ui[alternate].language}
-		>
-			{alternate.toUpperCase()}
-		</a>
-	)}
+	{current &&
+		alternatives(locale).map((alternate) => (
+			<a
+				class="flex items-center rounded-lg px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 md:px-5.5"
+				href={createI18nLink(current.url, alternate)}
+				hreflang={alternate}
+				lang={alternate}
+				aria-label={locales[alternate].name}
+			>
+				{alternate.toUpperCase()}
+			</a>
+		))}
 </nav>
 
 <script>

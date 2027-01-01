@@ -1,6 +1,6 @@
 ---
 import { labelsByLocale } from "./content.ts";
-import { ELocale } from "#app/i18n/types.ts";
+import { alternatives, locales } from "#app/i18n/locales.ts";
 import { ui } from "#app/i18n/ui.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 
@@ -14,7 +14,6 @@ type Props = {
 
 let { download, email, links, commands } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
-let alternate = locale === ELocale.Russian ? ELocale.English : ELocale.Russian;
 
 let labels = { ...ui[locale], ...labelsByLocale[locale] };
 let title = labels.commands;
@@ -51,9 +50,11 @@ let title = labels.commands;
 				{label} ↗
 			</a>
 		))}
-		<a data-command href={createI18nLink("/", alternate)}>
-			{ui[alternate].language}
-		</a>
+		{alternatives(locale).map((alternate) => (
+			<a data-command lang={alternate} hreflang={alternate} href={createI18nLink("/", alternate)}>
+				{locales[alternate].name}
+			</a>
+		))}
 		<a data-command href={createI18nLink("/changelog", locale)}>
 			{labels.changelog}
 		</a>

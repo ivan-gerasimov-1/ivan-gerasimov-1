@@ -1,10 +1,9 @@
 import type { TLocale } from "#app/i18n/types.ts";
-import { descriptions as en } from "./en.ts";
-import { descriptions as ru } from "./ru.ts";
+import { descriptions } from "./descriptions.ts";
 import { ECompany, type TJob } from "./types.ts";
 
 const HIGHLIGHTS_PER_JOB = 3;
-const DESCRIPTIONS = { en, ru };
+
 const JOBS = [
 	{ id: ECompany.fundraiseUp, name: "Fundraise Up", start: [2021, 1], end: null },
 	{ id: ECompany.connio, name: "Connio", start: [2018, 6], end: [2021, 1] },
@@ -38,5 +37,5 @@ export function jobHighlights(job: TJob) {
 }
 
 export function experiences(locale: TLocale) {
-	return JOBS.map<TJob>((job) => ({ ...job, ...DESCRIPTIONS[locale][job.id] }));
+	return JOBS.map<TJob>((job) => ({ ...job, ...descriptions[locale][job.id] }));
 }

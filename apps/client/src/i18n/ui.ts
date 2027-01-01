@@ -8,7 +8,7 @@ export const ui = {
 		appearance: "Appearance",
 		copied: "Copied ✓",
 		copyManually: "Please copy manually",
-		language: "English",
+		achievement: "Achievement",
 		offline: "You're offline. This site still works. That's my thing.",
 		dependencies: "Dependencies",
 	},
@@ -19,8 +19,22 @@ export const ui = {
 		appearance: "Оформление",
 		copied: "Скопировано ✓",
 		copyManually: "Скопируй адрес вручную",
-		language: "Русский",
+		achievement: "Достижение",
 		offline: "Нет сети. Сайт доступен офлайн. Это моя специальность.",
 		dependencies: "Зависимости",
 	},
-} satisfies Record<TLocale, Record<string, string>>;
+} satisfies Record<
+	TLocale,
+	Record<
+		| "close"
+		| "copyEmail"
+		| "changelog"
+		| "appearance"
+		| "copied"
+		| "copyManually"
+		| "achievement"
+		| "offline"
+		| "dependencies",
+		string
+	>
+>;

@@ -7,4 +7,4 @@ export const labelsByLocale = {
 	ru: {
 		achievements: "Основные достижения:",
 	},
-} satisfies Record<TLocale, Record<string, string>>;
+} satisfies Record<TLocale, Record<"achievements", string>>;

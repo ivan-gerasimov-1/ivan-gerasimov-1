@@ -1,3 +1,7 @@
+import { languages, type TLocale } from "#app/i18n/locales.ts";
+import type { TerminalPage } from "#app/i18n/terminalRoutes.ts";
+import { createI18nLink } from "#app/i18n/i18nLink.ts";
+import { statusContent } from "#app/features/status/content.ts";
 import type { APIContext } from "astro";
 import { profiles } from "#app/features/profiles/profiles.ts";
 import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
@@ -13,16 +17,15 @@ function formatBuildStatus() {
 		.join("\n");
 }
 
-function formatCoffeeMessage(base: string, isRussian: boolean) {
-	let prompt = isRussian ? "Код для коллекции на " : "Unlock code for ";
+function formatCoffeeMessage(base: string, lang: TLocale) {
+	let prompt = statusContent[lang].coffee;
 	return `418 I'm a teapot\n\n${prompt}${base}/status#achievements: EARL-GREY`;
 }
 
 // Terminal pages
-function terminalPages(lang: "en" | "ru") {
-	let isRussian = lang === "ru";
+function terminalPages(lang: TLocale): Record<TerminalPage, string> {
 	let profile = profiles[lang].content;
-	let base = "gerasimov.dev" + (isRussian ? "/ru" : "");
+	let base = "gerasimov.dev" + createI18nLink("/", lang).replace(/\/$/, "");
 	let header = [profile.name, profile.role, profile.location, profile.email.to].join("\n");
 	let jobs = formattedExperiences(lang).map((job) =>
 		[job.company, job.years, job.position, job.description].join("\n"),
@@ -34,13 +37,13 @@ function terminalPages(lang: "en" | "ru") {
 		cv: [header, ...jobs, "https://gerasimov.dev" + profile.cv.link].join("\n\n"),
 		status: formatBuildStatus(),
 		help,
-		coffee: formatCoffeeMessage(base, isRussian),
+		coffee: formatCoffeeMessage(base, lang),
 	};
 }
 
 // Astro routes
 export function getStaticPaths() {
-	return (["en", "ru"] as const).flatMap((lang) => {
+	return languages.flatMap((lang) => {
 		let pages = terminalPages(lang);
 		return Object.entries(pages).map(([page, body]) => ({
 			params: { lang, page },

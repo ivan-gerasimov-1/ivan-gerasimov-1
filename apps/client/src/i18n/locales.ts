@@ -1,0 +1,12 @@
+export const locales = {
+	en: { name: "English", ogLocale: "en_US" },
+	ru: { name: "Русский", ogLocale: "ru_RU" },
+} as const;
+
+export type TLocale = keyof typeof locales;
+export const defaultLocale = "en" satisfies TLocale;
+export const languages = Object.keys(locales) as TLocale[];
+
+export function alternatives(locale: TLocale) {
+	return languages.filter((language) => language !== locale);
+}

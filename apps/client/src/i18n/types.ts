@@ -1,11 +1,6 @@
-export type TLocale = (typeof ELocale)[keyof typeof ELocale];
+export type { TLocale } from "./locales.ts";
 
 export type TPageMeta = {
 	description: string;
 	title: string;
 };
-
-export const ELocale = {
-	English: "en",
-	Russian: "ru",
-} as const;

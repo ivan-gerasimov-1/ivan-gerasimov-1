@@ -1,4 +1,7 @@
 // @ts-check
+import { renameSync, writeFileSync } from "node:fs";
+import { alternatives, defaultLocale, languages } from "./src/i18n/locales.ts";
+import { terminalRoutes } from "./src/i18n/terminalRoutes.ts";
 import { defineConfig } from "astro/config";
 
 import { buildOfflineCache } from "./offline.js";
@@ -16,7 +19,23 @@ export default defineConfig({
 		plugins: [tailwindcss()],
 	},
 	integrations: [
-		sitemap(),
+		sitemap({ filter: (url) => !new URL(url).pathname.endsWith("/404") }),
+		{
+			name: "cloudflare-pages",
+			hooks: {
+				"astro:build:done": ({ dir }) => {
+					// Pages looks for the nearest 404.html, not 404/index.html.
+					for (let locale of alternatives(defaultLocale)) {
+						renameSync(
+							new URL(locale + "/404/index.html", dir),
+							new URL(locale + "/404.html", dir),
+						);
+					}
+					let routes = { version: 1, include: [...terminalRoutes.keys()], exclude: [] };
+					writeFileSync(new URL("_routes.json", dir), JSON.stringify(routes));
+				},
+			},
+		},
 		robotsTxt(),
 		{ name: "offline", hooks: { "astro:build:done": buildOfflineCache } },
 	],
@@ -26,8 +45,8 @@ export default defineConfig({
 	},
 
 	i18n: {
-		locales: ["en", "ru"],
-		defaultLocale: "en",
+		locales: languages,
+		defaultLocale,
 	},
 
 	server: {

@@ -9,4 +9,4 @@ export const labelsByLocale = {
 		layer: "Слой",
 		exit: "Выйти",
 	},
-} satisfies Record<TLocale, Record<string, string>>;
+} satisfies Record<TLocale, Record<"layer" | "exit", string>>;

@@ -1,8 +1,9 @@
+import { labelsByLocale } from "./content.ts";
 import type { TLocale } from "#app/i18n/types.ts";
 import { experiences, jobSummary } from "./experiences.ts";
 
 export function formattedExperiences(locale: TLocale) {
-	let present = locale === "ru" ? "По настоящее время" : "Present";
+	let present = labelsByLocale[locale].present;
 	let monthFormatter = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
 
 	function formatMonthYear([year, monthNumber]: readonly [number, number]) {

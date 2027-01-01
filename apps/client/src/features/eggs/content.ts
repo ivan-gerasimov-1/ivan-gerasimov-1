@@ -15,4 +15,7 @@ export const labelsByLocale = {
 		restore: "Вернуться",
 		prismUnlocked: " ✦ Открыта тема Prism!",
 	},
-} satisfies Record<TLocale, Record<string, string>>;
+} satisfies Record<
+	TLocale,
+	Record<"surprise" | "lucky" | "disableCss" | "restore" | "prismUnlocked", string>
+>;

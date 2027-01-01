@@ -25,15 +25,18 @@ type Props = TProfile;
 
 let { name, role, description, email, cv, socialLinks } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
-let isRussian = locale === "ru";
+import { statusContent } from "#app/features/status/content.ts";
+import { momContent } from "#app/features/profiles/momContent.ts";
+let status = statusContent[locale];
+let mom = momContent[locale];
 let companies = timelineCompanies(experiences(locale), locale);
 let facts = companies.flatMap((company) => company.highlights);
 let labels = labelsByLocale[locale];
 let commands = [
 	{ id: EMainCommand.Theme, label: ui[locale].appearance },
-	{ id: "achievements", label: isRussian ? "Достижения" : "Achievements" },
-	{ id: "status", label: isRussian ? "Статус сайта" : "Site status" },
-	{ id: "mom", label: isRussian ? "Режим для мамы · Mom Mode" : "Toggle Mom Mode" },
+	{ id: "achievements", label: status.achievements },
+	{ id: "status", label: status.title },
+	{ id: "mom", label: mom.command },
 	...eggActions(locale),
 	{ id: EMainCommand.Reset, label: labels.production },
 	{ id: EMainCommand.Inspect, label: labels.developerMode + " · ~" },
@@ -67,21 +70,13 @@ let links = [
 
 			<span data-inspectable class="mt-1 text-[clamp(1rem,2vw,1.5rem)] tracking-[-0.5px]">
 				<span data-technical>{role}</span>
-				<span data-mom>
-					{isRussian
-						? "Программист. Да, всё ещё за компьютером."
-						: "Programmer. Yes, still on the computer."}
-				</span>
+				<span data-mom>{mom.role}</span>
 			</span>
 		</div>
 
 		<div data-component="Description" class="col-start-2 row-start-2 max-w-[40rem]">
 			<div data-technical set:html={description} />
-			<p data-mom>
-				{isRussian
-					? "Я делаю программы, которые работают в интернете. Иногда они работают даже без интернета. За десять лет научился ещё и помогать другим программистам. Нажми на название компании — расскажу, чем там занимался."
-					: "I make programs that work on the internet. Sometimes they even work without it. After ten years I’ve also learned how to help other programmers. Pick a company and I’ll tell you about it."}
-			</p>
+			<p data-mom>{mom.description}</p>
 		</div>
 
 		<CompanyTimeline {companies} />
@@ -103,7 +98,7 @@ let links = [
 
 			<Link to={cv.link} target="_blank" download>
 				<span data-technical>{cv.label}</span>
-				<span data-mom>{isRussian ? "Резюме для тёти Лены" : "Résumé for Aunt Lena"}</span>
+				<span data-mom>{mom.cv}</span>
 			</Link>
 		</div>
 
@@ -158,7 +153,8 @@ let links = [
 	let inspector = initializeInspector();
 
 	// Commands
-	let statusPath = document.documentElement.lang === "ru" ? "/ru/status" : "/status";
+	import { resolveLocale, createI18nLink } from "#app/i18n/i18nLink.ts";
+	let statusPath = createI18nLink("/status", resolveLocale(document.documentElement.lang));
 	registerConsoleCommands(themes.selectByName, MATRIX_KEYWORD);
 	initializeCommands([
 		{ id: "status", execute: () => location.assign(statusPath) },
