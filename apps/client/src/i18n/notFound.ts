@@ -32,6 +32,19 @@ const contentEn: TContent = {
 };
 
 export const notFound = {
+	sr: {
+		meta: {
+			description: "Страница коју тражиш није пронађена",
+			title: "Иван Герасимов | Страница није пронађена",
+		},
+		content: {
+			title: "Страница није пронађена",
+			description:
+				"Ја сам изгубљена компонента. Не могу да нађем родитеља. Можеш ли да ме вратиш на почетну страницу?",
+			action: "Назад на почетну",
+			copyright: contentRu.copyright,
+		},
+	},
 	en: { meta: metaEn, content: contentEn },
 	ru: { meta: metaRu, content: contentRu },
 } satisfies Record<TLocale, { meta: TPageMeta; content: TContent }>;

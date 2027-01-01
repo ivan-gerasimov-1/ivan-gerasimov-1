@@ -8,6 +8,12 @@ export const labelsByLocale = {
 		timeMachine: "Time machine",
 		fullCv: "Full CV",
 	},
+	sr: {
+		present: "До данас",
+		shortPresent: "данас",
+		timeMachine: "Времеплов",
+		fullCv: "Цела биографија",
+	},
 	ru: {
 		present: "По настоящее время",
 		shortPresent: "н. в.",
@@ -25,6 +31,15 @@ export const plain = {
 		efResearch:
 			"I worked on custom software. Other companies told us what they needed and we built it.",
 		postcardAndTag: "I worked on services for travellers and hotels.",
+	},
+	sr: {
+		fundraiseUp:
+			"Помагао сам добротворним организацијама да примају донације на више језика. Водио сам тим од пет људи.",
+		connio: "Правио сам екране на којима се види шта се дешава са повезаним уређајима.",
+		arm: "Радио сам на програму за управљање великим бројем уређаја без ручне замене SIM картица.",
+		efResearch:
+			"Правио сам програме по наруџбини. Друге фирме би нам рекле шта им треба, а ми бисмо то направили.",
+		postcardAndTag: "Правио сам сервисе за путнике и хотеле.",
 	},
 	ru: {
 		fundraiseUp:

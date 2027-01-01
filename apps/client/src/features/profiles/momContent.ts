@@ -8,6 +8,13 @@ export const momContent = {
 			"I make programs that work on the internet. Sometimes they even work without it. After ten years I’ve also learned how to help other programmers. Pick a company and I’ll tell you about it.",
 		cv: "Résumé for Aunt Lena",
 	},
+	sr: {
+		command: "Укључи или искључи режим за маму",
+		role: "Програмер. Да, још увек сам за рачунаром.",
+		description:
+			"Правим програме који раде на интернету. Понекад раде и без њега. За десет година научио сам и како да помогнем другим програмерима. Изабери фирму па ћу ти причати о њој.",
+		cv: "Биографија за тетка Лену",
+	},
 	ru: {
 		command: "Режим для мамы · Mom Mode",
 		role: "Программист. Да, всё ещё за компьютером.",

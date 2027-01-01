@@ -5,6 +5,10 @@ export const labelsByLocale = {
 		layer: "Layer",
 		exit: "Exit",
 	},
+	sr: {
+		layer: "Слој",
+		exit: "Изађи",
+	},
 	ru: {
 		layer: "Слой",
 		exit: "Выйти",

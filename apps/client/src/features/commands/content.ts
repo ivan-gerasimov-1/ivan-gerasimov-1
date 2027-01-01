@@ -10,6 +10,15 @@ export const labelsByLocale = {
 		noMatches: "No matches",
 		copyFailed: "Copy failed",
 	},
+	sr: {
+		commands: "Команде",
+		search: "Пронађи команду…",
+		viewJson: "Прикажи као JSON",
+		production: "Укључи продукциони режим",
+		developerMode: "Режим за програмере",
+		noMatches: "Нема резултата",
+		copyFailed: "Копирање није успело",
+	},
 	ru: {
 		commands: "Команды",
 		search: "Найти команду…",
