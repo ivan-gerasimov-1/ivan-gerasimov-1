@@ -1,0 +1,183 @@
+---
+import Icon from "#app/components/icon/icon.astro";
+
+import type { TMainContent } from "#app/i18n/main/types.ts";
+
+import { content as en } from "#app/i18n/cv/en/cv.ts";
+import { content as ru } from "#app/i18n/cv/ru/cv.ts";
+import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
+
+type Props = Pick<TMainContent, "companies">;
+
+const ACCENTS = {
+	fundraiseUp: "#ff853d",
+	connio: "#42c6ff",
+	arm: "#40d4cb",
+	efResearch: "#c89aff",
+	postcardAndTag: "#ff839b",
+};
+
+let { companies } = Astro.props;
+let timeline = companies.slice().reverse();
+let locale = resolveLocale(Astro.currentLocale);
+let history = (locale === "ru" ? ru : en).employmentHistory;
+---
+
+<div class="col-start-2 row-start-3 flex flex-wrap gap-1.5 md:grid md:grid-cols-6 md:grid-rows-2">
+	{companies.map((company) => {
+		let job = history.find(
+			(item) =>
+				item.company.split(",")[0]?.replaceAll(" ", "") === company.name.replaceAll(" ", ""),
+		);
+		if (!job) throw new Error(`Missing CV entry: ${company.name}`);
+		return (
+			<>
+				<button
+					aria-haspopup="dialog"
+					aria-controls={company.id}
+					style={{ "--accent": ACCENTS[company.id] }}
+					class="company flex grow basis-[35%] cursor-pointer gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-left text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+3]:col-span-3"
+				>
+					<span class="flex grow flex-col">
+						{company.name}
+						<span class="mt-1 text-[0.625rem] opacity-62.5">{company.years}</span>
+					</span>
+					<Icon name={company.id} width="24px" height="24px" />
+				</button>
+				<dialog
+					id={company.id}
+					aria-labelledby={`${company.id}-title`}
+					class="m-auto max-h-[85dvh] w-[min(36rem,90vw)] rounded-2xl border border-white/15 bg-zinc-900 p-6 text-sm leading-relaxed text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+				>
+					<form method="dialog" class="float-right">
+						<button
+							class="size-8 cursor-pointer text-xl"
+							aria-label={locale === "ru" ? "Закрыть" : "Close"}
+						>
+							×
+						</button>
+					</form>
+					<nav class="timeline" aria-label={locale === "ru" ? "Машина времени" : "Time machine"}>
+						{timeline.map((entry) => (
+							<button
+								data-era={entry.id}
+								aria-current={entry.id === company.id ? "step" : undefined}
+							>
+								{entry.years.slice(0, 4)}
+							</button>
+						))}
+					</nav>
+					<h2 id={`${company.id}-title`} class="text-xl font-bold">
+						{company.name}
+					</h2>
+					<p>
+						{job.position} · {company.years}
+					</p>
+					<p class="my-4">{job.summary}</p>
+					<ul class="list-disc space-y-2 pl-5">
+						{job.achievements?.slice(0, 3).map((item) => (
+							<li>{item}</li>
+						))}
+					</ul>
+					<p class="my-4 text-xs opacity-75">{job.skills}</p>
+					<a class="underline" href={createI18nLink("/cv", locale)}>
+						{locale === "ru" ? "Полное резюме" : "Full CV"} →
+					</a>
+				</dialog>
+			</>
+		);
+	})}
+</div>
+
+<style>
+	.company:is(:hover, :focus-visible) {
+		border-color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog[open] {
+			animation: expand 0.22s ease-out;
+		}
+		@keyframes expand {
+			from {
+				opacity: 0;
+				transform: scale(0.92);
+			}
+		}
+	}
+
+	.timeline {
+		display: flex;
+		gap: 0.3rem;
+		flex-wrap: wrap;
+		margin-bottom: 1rem;
+		font: 12px monospace;
+	}
+	.timeline button {
+		cursor: pointer;
+		padding: 0.45rem;
+		border-bottom: 2px solid transparent;
+	}
+	.timeline :is([aria-current], button:hover) {
+		border-color: currentColor;
+	}
+	#postcardAndTag {
+		background: #00695c;
+		color: white;
+		border-radius: 2px;
+		box-shadow: 0 8px 24px #0006;
+	}
+	#efResearch {
+		background: #3949ab;
+		color: white;
+		border-radius: 4px;
+	}
+	#arm {
+		font-family: monospace;
+		background: #14263b;
+		color: #94ecff;
+		border-radius: 0;
+	}
+	#connio {
+		background: linear-gradient(135deg, #462493, #92255f);
+		color: white;
+	}
+	#connio h2 {
+		font-size: 2rem;
+	}
+	#fundraiseUp {
+		background: #182036db;
+		backdrop-filter: blur(18px);
+		color: white;
+	}
+	:global(body:has(#postcardAndTag[open], #efResearch[open]) #portrait) {
+		filter: sepia(0.8);
+	}
+	:global(body:has(#arm[open]) #portrait) {
+		filter: grayscale(1);
+	}
+</style>
+<script>
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	for (let card of document.querySelectorAll<HTMLButtonElement>(".company")) {
+		let id = card.getAttribute("aria-controls");
+		if (!id) continue;
+		let dialog = queryElement("#" + CSS.escape(id), HTMLDialogElement);
+		card.onclick = () => dialog.showModal();
+		dialog.addEventListener("click", (event) => {
+			if (event.target === dialog && !dialog.matches(":hover")) dialog.close();
+		});
+
+		for (let step of dialog.querySelectorAll<HTMLButtonElement>("[data-era]")) {
+			step.onclick = () => {
+				let era = step.dataset.era;
+				if (!era || era === id) return;
+				let next = queryElement("#" + CSS.escape(era), HTMLDialogElement);
+				dialog.close();
+				next.showModal();
+				queryElement("[aria-current]", HTMLButtonElement, next).focus();
+			};
+		}
+	}
+</script>

@@ -1,0 +1,61 @@
+---
+import Link from "./link.astro";
+import type { TMainContent } from "#app/i18n/main/types.ts";
+
+type Props = Pick<TMainContent, "email">;
+
+let { email } = Astro.props;
+let ru = Astro.currentLocale === "ru";
+---
+
+<div class="group relative flex items-center gap-2">
+	<Link to=`mailto:${email.to}`>{email.label}</Link>
+	<button
+		id="copy-email"
+		data-email={email.to}
+		aria-label={ru ? "Скопировать почту" : "Copy email"}
+		class="size-8 cursor-pointer transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-fine:opacity-40"
+	>
+		<svg
+			class="mx-auto"
+			width="18"
+			height="18"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.7"
+			aria-hidden="true"
+		>
+			<rect x="8" y="8" width="13" height="13" rx="2" />
+			<path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" />
+		</svg>
+	</button>
+	<span
+		id="email-status"
+		role="status"
+		class="absolute right-0 bottom-full text-xs whitespace-nowrap transition-opacity empty:opacity-0"
+		data-ok={ru ? "Скопировано ✓" : "Copied ✓"}
+		data-error={ru ? "Скопируй адрес вручную" : "Please copy manually"}
+	></span>
+</div>
+
+<script>
+	import { queryElement } from "#app/utils/queryElement.ts";
+
+	let copy = queryElement("#copy-email", HTMLButtonElement);
+	let notice = queryElement("#email-status", HTMLElement);
+	let reset: number;
+
+	copy.onclick = async () => {
+		let email = copy.dataset.email;
+		if (!email) return;
+		try {
+			await navigator.clipboard.writeText(email);
+			notice.textContent = notice.dataset.ok ?? "";
+		} catch {
+			notice.textContent = notice.dataset.error ?? "";
+		}
+		clearTimeout(reset);
+		reset = window.setTimeout(() => (notice.textContent = ""), 2200);
+	};
+</script>
