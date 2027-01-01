@@ -4,10 +4,12 @@ import Themes from "./themes.astro";
 import Inspector from "./inspector.astro";
 import type { TMainContent } from "#app/i18n/main/types.ts";
 import { createI18nLink } from "#app/i18n/i18nLink.ts";
+
 type Props = Pick<TMainContent, "email" | "cv" | "socialLinks">;
-const { email, cv, socialLinks } = Astro.props;
-const ru = Astro.currentLocale === "ru";
-const title = ru ? "Команды" : "Commands";
+
+let { email, cv, socialLinks } = Astro.props;
+let ru = Astro.currentLocale === "ru";
+let title = ru ? "Команды" : "Commands";
 ---
 
 <button
@@ -56,6 +58,7 @@ const title = ru ? "Команды" : "Commands";
 	</div>
 	<p
 		role="status"
+		data-empty={ru ? "Ничего не найдено" : "No matches"}
 		data-failure={ru ? "Не удалось скопировать" : "Copy failed"}
 		data-success={ru ? "Скопировано ✓" : "Copied ✓"}
 	></p>
@@ -77,55 +80,22 @@ const title = ru ? "Команды" : "Commands";
 	}
 </style>
 <script>
+	import { registerConsoleCommands } from "#app/modules/consoleCommands.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
+
+	registerConsoleCommands();
 
 	let launcher = queryElement("#launcher", HTMLButtonElement);
 	let palette = queryElement("#commands", HTMLDialogElement);
-	const profile = async (resource: string) => {
-		const response = await fetch(`/api/${resource}.json`);
-		if (!response.ok) throw new Error(response.statusText);
-		return response.json();
-	};
-	Object.assign(window, {
-		ivan: {
-			about: () => profile("me"),
-			experience: () => profile("experience"),
-			contact: () => profile("contacts"),
-			theme(name: string) {
-				const options = [
-					...document.querySelectorAll<HTMLButtonElement>("[data-choice]:not([hidden])"),
-				];
-				const option = options.find(
-					(el) => el.dataset.choice?.toLowerCase() === name?.toLowerCase(),
-				);
-				if (!option) return options.map((el) => el.dataset.choice);
-				option.click();
-				return option.dataset.choice;
-			},
-			secrets: () =>
-				"⌘/Ctrl K · ~ Inspector · type matrix in the palette · /changelog · /api/me.json",
-		},
-	});
-	console.info(
-		"%c< i / >  gerasimov.dev\n%civan.about() · ivan.experience() · ivan.contact() · ivan.theme() · ivan.secrets()",
-		"color:#2bbfa8;font:bold 18px monospace",
-		"font:12px monospace",
-	);
+	let form = queryElement("form", HTMLFormElement, palette);
 	let input = queryElement("input", HTMLInputElement, palette);
 	let status = queryElement("p", HTMLParagraphElement, palette);
-	const actions = [...palette.querySelectorAll<HTMLElement>("#actions > *")];
+	let actions = [...palette.querySelectorAll<HTMLElement>("#actions > *")];
+	let copy = queryElement("[data-copy]", HTMLButtonElement, palette);
+	let { empty = "", success = "", failure = "" } = status.dataset;
+
 	if (!/Mac|iPhone|iPad/.test(navigator.platform)) launcher.textContent = "Ctrl K";
-	function filter() {
-		for (const action of actions)
-			action.hidden =
-				(action.dataset.egg === "matrix" && input.value.trim().toLowerCase() !== "matrix") ||
-				!action.textContent?.toLowerCase().includes(input.value.trim().toLowerCase());
-		status.textContent = actions.every((item) => item.hidden)
-			? document.documentElement.lang.startsWith("ru")
-				? "Ничего не найдено"
-				: "No matches"
-			: "";
-	}
+
 	launcher.onclick = () => {
 		input.value = "";
 		filter();
@@ -133,7 +103,7 @@ const title = ru ? "Команды" : "Commands";
 		input.focus();
 	};
 	input.oninput = filter;
-	input.form!.onsubmit = (event) => {
+	form.onsubmit = (event) => {
 		if (event.submitter === null) event.preventDefault();
 	};
 	window.addEventListener("keydown", (event) => {
@@ -144,7 +114,7 @@ const title = ru ? "Команды" : "Commands";
 			return;
 		}
 		if (!palette.open) return;
-		const visible = actions.filter((item) => !item.hidden);
+		let visible = actions.filter((item) => !item.hidden);
 		if (event.key === "Enter" && event.target === input) {
 			event.preventDefault();
 			visible[0]?.click();
@@ -152,19 +122,31 @@ const title = ru ? "Команды" : "Commands";
 		if (["ArrowUp", "ArrowDown"].includes(event.key)) {
 			event.preventDefault();
 			let index = visible.findIndex((item) => item === document.activeElement);
-			const next =
-				event.key === "ArrowDown" ? index + 1 : index < 0 ? visible.length - 1 : index - 1;
+			if (event.key === "ArrowUp" && index < 0) index = visible.length;
+			let next = index + (event.key === "ArrowDown" ? 1 : -1);
 			(visible[next] ?? input).focus();
 		}
 	});
 	for (const link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
-	let copy = queryElement("[data-copy]", HTMLButtonElement, palette);
+
 	copy.onclick = async () => {
+		let email = copy.dataset.copy;
+		if (!email) return;
+
 		try {
-			await navigator.clipboard.writeText(copy.dataset.copy!);
-			status.textContent = status.dataset.success!;
+			await navigator.clipboard.writeText(email);
+			status.textContent = success;
 		} catch {
-			status.textContent = `${status.dataset.failure}: ${copy.dataset.copy}`;
+			status.textContent = `${failure}: ${email}`;
 		}
 	};
+
+	function filter() {
+		let query = input.value.trim().toLowerCase();
+		for (let action of actions) {
+			if (action.dataset.egg === "matrix") action.hidden = query !== "matrix";
+			else action.hidden = !action.textContent.toLowerCase().includes(query);
+		}
+		status.textContent = actions.every((action) => action.hidden) ? empty : "";
+	}
 </script>
