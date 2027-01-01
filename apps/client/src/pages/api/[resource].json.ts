@@ -1,9 +1,24 @@
 import type { APIContext } from "astro";
-import { content } from "#app/i18n/cv/en/cv.ts";
+import { content } from "#app/features/profiles/en.ts";
+import { experiences } from "#app/features/experiences/experiences.ts";
 
-let { name, occupation, location, skills, employmentHistory, contacts, links } = content;
+let { name, role, location, skills } = content;
+let contacts = content.contacts.map(({ label, contact, url }) => ({ label, contact, url }));
+let links = content.links.map(({ url, title }) => ({ url, title }));
+let employmentHistory = experiences("en").map(
+	({ company, position, years, additional, description, summary, achievements, skills }) => ({
+		company,
+		position,
+		years,
+		additional,
+		description,
+		summary,
+		achievements,
+		skills,
+	}),
+);
 let resources = {
-	me: { name, role: occupation, location, skills, experience: employmentHistory, contacts, links },
+	me: { name, role, location, skills, experience: employmentHistory, contacts, links },
 	experience: employmentHistory,
 	skills,
 	contacts: { contacts, links },

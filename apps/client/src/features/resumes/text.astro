@@ -20,7 +20,14 @@ const EHeight = {
 	secondary: "leading-[1.33]",
 } as const;
 
-let { html, class: className, bold = false, type = "primary", color = type, height = type } = Astro.props;
+let {
+	html,
+	class: className,
+	bold = false,
+	type = "primary",
+	color = type,
+	height = type,
+} = Astro.props;
 
 let classList = [
 	className,

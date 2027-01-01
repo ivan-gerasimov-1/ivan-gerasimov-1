@@ -1,7 +1,8 @@
 ---
 import { ui } from "#app/i18n/ui.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
-import { THEMES } from "./themes.ts";
+import { THEMES, THEME_KEY } from "./themes.ts";
+import { ETheme } from "./types.ts";
 
 let labels = ui[resolveLocale(Astro.currentLocale)];
 ---
@@ -19,7 +20,7 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 	</form>
 	{THEMES.map((name) => (
 		<button
-			hidden={name === "Prism"}
+			hidden={name === ETheme.Prism}
 			data-choice={name}
 			class="block w-full cursor-pointer rounded-lg p-3 text-left hover:bg-current/10 aria-pressed:after:float-right aria-pressed:after:content-['✓']"
 		>
@@ -27,44 +28,14 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 		</button>
 	))}
 </dialog>
-<script is:inline>
+<!-- Paint public themes early; the controller validates unlocks before applying Prism. -->
+<script
+	define:vars={{ key: THEME_KEY, publicThemes: THEMES.filter((name) => name !== ETheme.Prism) }}
+>
 	try {
-		document.body.dataset.theme = localStorage.getItem("appearance") || "Midnight";
+		let saved = localStorage.getItem(key);
+		if (publicThemes.includes(saved)) document.body.dataset.theme = saved;
 	} catch {}
-</script>
-<script>
-	import { availableThemes, canUndoTheme, currentTheme, selectTheme, undoTheme } from "./themes.ts";
-	import { queryElement } from "#app/utils/queryElement.ts";
-
-	let dialog = queryElement("#themes", HTMLDialogElement);
-	let choices = [...dialog.querySelectorAll<HTMLButtonElement>("[data-choice]")];
-	window.addEventListener("open-themes", () => {
-		let current = currentTheme();
-		let available = availableThemes();
-		for (let choice of choices) {
-			choice.hidden = !available.includes(choice.dataset.choice ?? "");
-			choice.setAttribute("aria-pressed", String(choice.dataset.choice === current));
-		}
-		dialog.showModal();
-	});
-	window.addEventListener("theme-selected", () => dialog.close());
-
-	for (let choice of choices) {
-		choice.onclick = () => {
-			let theme = choice.dataset.choice;
-			if (theme && !choice.hidden) selectTheme(theme);
-		};
-	}
-
-	window.addEventListener("keydown", (event) => {
-		if (!canUndoTheme() || event.code !== "KeyZ" || event.shiftKey) return;
-		if (!event.ctrlKey && !event.metaKey) return;
-		if (document.querySelector("dialog[open],input:focus,textarea:focus,[contenteditable]:focus"))
-			return;
-
-		event.preventDefault();
-		undoTheme();
-	});
 </script>
 <style is:global>
 	@media (prefers-reduced-motion: no-preference) {

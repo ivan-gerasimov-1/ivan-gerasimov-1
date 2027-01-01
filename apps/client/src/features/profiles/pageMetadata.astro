@@ -2,8 +2,8 @@
 import { getImage } from "astro:assets";
 import portrait from "#app/assets/ivan-gerasimov_headshot-photo.jpeg";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
-import { content as en } from "#app/i18n/main/en/main.ts";
-import { content as ru } from "#app/i18n/main/ru/main.ts";
+import { content as en } from "#app/features/profiles/en.ts";
+import { content as ru } from "#app/features/profiles/ru.ts";
 import { ELocale, type TPageMeta } from "#app/i18n/types.ts";
 
 type Props = TPageMeta;

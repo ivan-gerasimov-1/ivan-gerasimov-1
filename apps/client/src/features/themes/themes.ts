@@ -1,40 +1,49 @@
-export const THEMES = ["Midnight", "Graphite", "Aurora", "Ember", "Paper", "Terminal", "Prism"];
+import { ETheme, type TTheme } from "./types.ts";
 
-let prismUnlocked = false;
-let previous: string | undefined;
+export const THEMES = Object.values(ETheme);
+export const THEME_KEY = "appearance";
 
-export function availableThemes() {
-	return THEMES.filter((name) => name !== "Prism" || prismUnlocked);
-}
+export function createThemes(
+	saved: string | null,
+	unlocked: boolean,
+	apply: (theme: TTheme) => void,
+) {
+	let current = available().find((name) => name === saved) ?? ETheme.Midnight;
+	let previous: TTheme | undefined;
+	apply(current);
+	return {
+		available,
+		current: () => current,
+		select,
+		undo,
+		canUndo: () => previous !== undefined,
+		unlockPrism,
+		reset,
+	};
 
-export function unlockPrism() {
-	prismUnlocked = true;
-}
+	function available() {
+		return THEMES.filter((name) => name !== ETheme.Prism || unlocked);
+	}
 
-export function currentTheme() {
-	return document.body.dataset.theme || "Midnight";
-}
+	function unlockPrism() {
+		unlocked = true;
+	}
 
-export function selectTheme(name: string) {
-	if (!availableThemes().includes(name)) return;
-	let current = currentTheme();
-	if (name !== current) previous = current;
-	applyTheme(name);
-	window.dispatchEvent(new Event("theme-selected"));
-}
+	function select(name: TTheme) {
+		if (!available().includes(name) || name === current) return;
+		previous = current;
+		current = name;
+		apply(name);
+	}
 
-export function undoTheme() {
-	if (previous && availableThemes().includes(previous)) applyTheme(previous);
-	previous = undefined;
-}
+	function undo() {
+		if (!previous) return;
+		current = previous;
+		previous = undefined;
+		apply(current);
+	}
 
-export function canUndoTheme() {
-	return previous !== undefined;
-}
-
-function applyTheme(name: string) {
-	document.body.dataset.theme = name;
-	try {
-		localStorage.setItem("appearance", name);
-	} catch {}
+	function reset() {
+		select(ETheme.Midnight);
+	}
 }

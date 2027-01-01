@@ -1,6 +1,8 @@
-import { availableThemes, selectTheme } from "#app/features/themes/themes.ts";
+import type { createThemes } from "../themes/themes.ts";
 
-export function registerConsoleCommands() {
+type TThemes = Pick<ReturnType<typeof createThemes>, "available" | "select">;
+
+export function registerConsoleCommands(themes: TThemes) {
 	Object.assign(window, {
 		ivan: {
 			about() {
@@ -12,7 +14,9 @@ export function registerConsoleCommands() {
 			contact() {
 				return profile("contacts");
 			},
-			theme,
+			theme(name?: string) {
+				return theme(themes, name);
+			},
 			secrets() {
 				return "⌘/Ctrl K · ~ Inspector · type matrix in the palette · /changelog · /api/me.json";
 			},
@@ -26,18 +30,18 @@ export function registerConsoleCommands() {
 	);
 }
 
-async function profile(resource: string) {
+async function profile(resource: "me" | "experience" | "contacts") {
 	let response = await fetch(`/api/${resource}.json`);
 	if (!response.ok) throw new Error(response.statusText);
 	return response.json();
 }
 
-function theme(name?: string) {
-	let options = availableThemes();
+function theme(themes: TThemes, name?: string) {
+	let options = themes.available();
 	let requested = name?.toLowerCase();
 	let option = options.find((item) => item.toLowerCase() === requested);
 	if (!option) return options;
 
-	selectTheme(option);
+	themes.select(option);
 	return option;
 }

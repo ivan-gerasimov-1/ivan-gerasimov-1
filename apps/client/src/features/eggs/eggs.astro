@@ -1,6 +1,8 @@
 ---
 import { ui } from "#app/i18n/ui.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
+type Props = { facts: string[] };
+let { facts } = Astro.props;
 let labels = ui[resolveLocale(Astro.currentLocale)];
 ---
 
@@ -12,91 +14,14 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 	data-unlocked={labels.prismUnlocked}
 	class="m-auto max-w-sm rounded-xl bg-zinc-900 p-6 text-zinc-100 backdrop:bg-black/60"
 >
+	{facts.map((fact) => (
+		<template>{fact}</template>
+	))}
 	<p></p>
 	<form method="dialog">
 		<button class="mt-4 underline">OK</button>
 	</form>
 </dialog>
-<script>
-	import { unlockPrism } from "#app/features/themes/themes.ts";
-	import { queryElement } from "#app/utils/queryElement.ts";
-
-	const SECRETS = ["matrix", "css", "fact"];
-
-	let restore = queryElement("#restore-view", HTMLButtonElement);
-	let discovery = queryElement("#discovery", HTMLDialogElement);
-	let message = queryElement("p", HTMLParagraphElement, discovery);
-	let found = new Set<string>();
-	let disabled: StyleSheet[] = [];
-
-	try {
-		for (let key of SECRETS) {
-			if (localStorage.getItem(`egg:${key}`)) found.add(key);
-		}
-	} catch {}
-	if (found.size === SECRETS.length) unlockPrism();
-
-	restore.onclick = reset;
-	window.addEventListener("keydown", (event) => {
-		if (event.key === "Escape" && !document.querySelector("dialog[open]")) reset();
-	});
-
-	window.addEventListener("production-mode", reset);
-	window.addEventListener("run-egg", (event) => {
-		if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
-		let key: string = event.detail;
-		reset();
-		if (key === "surprise") {
-			let missing = SECRETS.filter((secret) => !found.has(secret));
-			key = pick(missing.length ? missing : SECRETS) ?? "";
-		}
-		if (SECRETS.includes(key)) discover(key);
-	});
-
-	function discover(key: string) {
-		let isNew = !found.has(key);
-		found.add(key);
-		try {
-			localStorage.setItem(`egg:${key}`, "1");
-		} catch {}
-
-		let text = "";
-		if (key === "fact") {
-			let fact = pick([...document.querySelectorAll("main dialog li")]);
-			text = fact?.textContent?.trim() || "";
-		} else {
-			restore.hidden = false;
-			if (key === "matrix") document.body.classList.add("matrix");
-			if (key === "css") disableStyles();
-		}
-
-		if (isNew && found.size === SECRETS.length) {
-			unlockPrism();
-			text += discovery.dataset.unlocked ?? "";
-		}
-		if (!text) return;
-
-		message.textContent = `${text} · ${found.size}/${SECRETS.length}`;
-		discovery.showModal();
-	}
-
-	function disableStyles() {
-		disabled = [...document.styleSheets].filter((sheet) => !sheet.disabled);
-		for (let sheet of disabled) sheet.disabled = true;
-		restore.focus();
-	}
-
-	function reset() {
-		for (let sheet of disabled) sheet.disabled = false;
-		disabled = [];
-		document.body.classList.remove("matrix");
-		restore.hidden = true;
-	}
-
-	function pick<T>(items: T[]) {
-		return items[Math.floor(Math.random() * items.length)];
-	}
-</script>
 <style is:global>
 	body.matrix {
 		background: #001207;

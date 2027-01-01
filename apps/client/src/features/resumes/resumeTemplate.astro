@@ -1,15 +1,15 @@
 ---
-import ExperienceList from "#app/components/cv/experienceList.astro";
-import Link from "#app/components/cv/link.astro";
-import List from "#app/components/cv/list.astro";
-import Pills from "#app/components/cv/pills.astro";
-import Section from "#app/components/cv/section.astro";
-import Text from "#app/components/cv/text.astro";
+import ExperienceList from "#app/features/resumes/experienceList.astro";
+import Link from "#app/features/resumes/link.astro";
+import List from "#app/features/resumes/list.astro";
+import Pills from "#app/features/resumes/pills.astro";
+import Section from "#app/features/resumes/section.astro";
+import Text from "#app/features/resumes/text.astro";
 import NavigationBar from "#app/components/navigationBar/navigationBar.astro";
 
 import photo from "#app/assets/ivan-gerasimov_photo.webp";
 
-import type { TCVContent, TSectionTitle } from "#app/i18n/cv/types.ts";
+import type { TCVContent, TSectionTitle } from "#app/features/resumes/types.ts";
 
 type Props = {
 	content: TCVContent;

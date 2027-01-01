@@ -1,4 +1,5 @@
-import { ECompany, type TMainContent } from "#app/i18n/main/types.ts";
+import { profileContacts } from "./contacts.ts";
+import type { TProfile } from "./types.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
 export const meta: TPageMeta = {
@@ -7,7 +8,7 @@ export const meta: TPageMeta = {
 	title: "Ivan Gerasimov | Product Engineer",
 };
 
-export const content: TMainContent = {
+export const content: TProfile = {
 	name: "Ivan Gerasimov",
 	role: "Product Engineer",
 	description: `
@@ -18,49 +19,56 @@ export const content: TMainContent = {
 		<strong>Node.js</strong>. Equally comfortable leading a team technically
 		or shipping alone.
 	`,
-	email: {
-		to: "ivan@gerasimov.dev",
-		label: "ivan@gerasimov.dev",
-	},
+	...profileContacts({
+		linkedin: "LinkedIn profile",
+		github: "GitHub profile",
+		telegram: "Telegram",
+	}),
 	cv: {
 		link: "/ivan-gerasimov_product-engineer_cv.pdf",
 		label: "Download CV",
 	},
-	socialLinks: {
-		linkedin: {
-			link: "https://linkedin.com/in/ivan-gerasimov",
-			label: "LinkedIn profile",
-		},
-		github: {
-			link: "https://github.com/ivan-gerasimov-1",
-			label: "GitHub profile",
-		},
-	},
-	companies: [
-		{
-			id: ECompany.fundraiseUp,
-			name: "Fundraise Up",
-			years: "2021—Present",
-		},
-		{
-			id: ECompany.connio,
-			name: "Connio",
-			years: "2018—2021",
-		},
-		{
-			id: ECompany.arm,
-			name: "ARM",
-			years: "2017—2018",
-		},
-		{
-			id: ECompany.efResearch,
-			name: "E&F Research",
-			years: "2016—2017",
-		},
-		{
-			id: ECompany.postcardAndTag,
-			name: "Postcard&Tag",
-			years: "2015—2016",
-		},
+	location: "Belgrade, Serbia",
+	skills: [
+		"JavaScript",
+		"TypeScript",
+		"React",
+		"TanStack Query",
+		"TanStack Router",
+		"Zustand",
+		"Redux",
+		"Vue",
+		"Vuex",
+		"Node.js",
+		"Express",
+		"Fastify",
+		"Hono",
+		"Vite",
+		"Webpack",
+		"Vitest",
+		"Jest",
+		"Mocha",
+		"Chai",
+		"Sinon",
+		"Docker",
+		"git",
+		"GitHub",
+		"GitHub Actions",
+		"GitLab",
+		"GitLab CI",
+		"Cloudflare",
+		"Linux",
+		"Hetzner",
+		"MongoDB",
+		"Clean Architecture",
+		"Domain Driven Design",
+		"Local-First",
+		"Frontend",
+		"Fullstack",
+		"CI/CD",
+		"AI Agents",
+		"Claude",
+		"Claude Code",
+		"Codex",
 	],
 };

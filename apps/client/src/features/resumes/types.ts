@@ -1,3 +1,5 @@
+import type { TProfile } from "../profiles/types.ts";
+
 export type TExperience = {
 	company: string;
 	position: string;
@@ -9,25 +11,13 @@ export type TExperience = {
 	skills?: string;
 };
 
-export type TCVContent = {
-	name: string;
+export type TCVContent = Pick<TProfile, "name" | "location" | "links" | "contacts" | "skills"> & {
 	occupation: string;
 	about: string;
-	location: string;
-	links: {
-		url: string;
-		title: string;
-	}[];
-	contacts: {
-		label: string;
-		contact: string;
-		url: string;
-	}[];
 	languages: {
 		name: string;
 		level?: string;
 	}[];
-	skills: string[];
 	employmentHistory: (TExperience & { description: string })[];
 	additionalActivities: Pick<TExperience, "company" | "position" | "years" | "summary">[];
 	education: {

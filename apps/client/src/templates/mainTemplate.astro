@@ -1,0 +1,111 @@
+---
+import Commands from "#app/features/commands/commands.astro";
+import Divider from "#app/components/divider.astro";
+import Photo from "#app/features/profiles/heroPhoto.astro";
+import Link from "#app/components/link.astro";
+import NavigationBar from "#app/components/navigationBar/navigationBar.astro";
+import SocialLink from "#app/features/profiles/socialLink.astro";
+
+import CompanyTimeline from "#app/features/experiences/companyTimeline.astro";
+import EmailLink from "#app/features/profiles/emailLink.astro";
+import type { TProfile } from "#app/features/profiles/types.ts";
+
+import { experiences } from "#app/features/experiences/experiences.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
+import Eggs from "#app/features/eggs/eggs.astro";
+import Inspector from "#app/features/inspectors/inspector.astro";
+import Themes from "#app/features/themes/themes.astro";
+
+type Props = TProfile;
+
+let { name, role, description, email, cv, socialLinks } = Astro.props;
+let companies = experiences(resolveLocale(Astro.currentLocale));
+let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ?? []);
+---
+
+<header class="sticky top-0 mx-auto">
+	<NavigationBar active="home" />
+</header>
+
+<main
+	data-component="MainTemplate"
+	class="mx-8 mt-20 flex items-center justify-center leading-[1.4] text-zinc-300"
+>
+	<div class="flex flex-col gap-8 md:grid md:grid-cols-[1fr_auto]">
+		<Photo alt={name} />
+
+		<div class="mt-4 flex flex-col justify-end md:mt-0">
+			<h1
+				data-component="Heading"
+				class="font-display text-[clamp(1rem,7vw,7rem)] leading-none font-black tracking-[-0.75px] whitespace-nowrap text-zinc-100 md:tracking-[-2.75px]"
+			>
+				{name}
+			</h1>
+
+			<span class="mt-1 text-[clamp(1rem,2vw,1.5rem)] tracking-[-0.5px]">{role}</span>
+		</div>
+
+		<div
+			data-component="Description"
+			class="col-start-2 row-start-2 max-w-[40rem]"
+			set:html={description}
+		/>
+
+		<CompanyTimeline {companies} />
+	</div>
+</main>
+
+<footer data-component="Footer" class="mx-8 mt-16 mb-8">
+	<Divider />
+
+	<div class="mx-2 mt-3 mb-2 flex flex-wrap items-end justify-between gap-4 tracking-[-0.5px] text-zinc-300">
+		<div class="grid grid-cols-[1.5rem_1.5rem_auto] gap-4">
+			<SocialLink
+				name="linkedIn"
+				url={socialLinks.linkedin.link}
+				label={socialLinks.linkedin.label}
+			/>
+
+			<SocialLink name="github" url={socialLinks.github.link} label={socialLinks.github.label} />
+
+			<Link to={cv.link} target="_blank" download>
+				{cv.label}
+			</Link>
+		</div>
+
+		<Commands {cv} {email} {socialLinks} />
+		<EmailLink {email} />
+	</div>
+</footer>
+
+<Eggs {facts} />
+<Inspector />
+<Themes />
+<script>
+	import { initializeThemes } from "#app/features/themes/initializeThemes.ts";
+	import { initializeCommands } from "#app/features/commands/initializeCommands.ts";
+	import { registerConsoleCommands } from "#app/features/commands/consoleCommands.ts";
+	import { initializeInspector } from "#app/features/inspectors/initializeInspector.ts";
+	import { initializeEggs } from "#app/features/eggs/initializeEggs.ts";
+	import { createDiscoveries } from "#app/features/eggs/discoveries.ts";
+
+	let storage: Storage | undefined;
+	try {
+		storage = window.localStorage;
+	} catch {}
+	let discoveries = createDiscoveries(storage);
+	let themes = initializeThemes(storage, discoveries.complete());
+	let eggs = initializeEggs(discoveries, themes.unlockPrism);
+	let inspector = initializeInspector();
+	registerConsoleCommands(themes);
+	initializeCommands({
+		openThemes: themes.open,
+		toggleInspector: inspector.toggle,
+		runEgg: eggs.run,
+		reset() {
+			themes.reset();
+			eggs.reset();
+			inspector.close();
+		},
+	});
+</script>

@@ -1,15 +1,11 @@
 ---
-import { ELocale } from "#app/i18n/types.ts";
 import { ui } from "#app/i18n/ui.ts";
 import Icon from "#app/components/icon/icon.astro";
 
-import type { TMainContent } from "#app/i18n/main/types.ts";
-
-import { content as en } from "#app/i18n/cv/en/cv.ts";
-import { content as ru } from "#app/i18n/cv/ru/cv.ts";
+import type { experiences } from "./experiences.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 
-type Props = Pick<TMainContent, "companies">;
+type Props = { companies: ReturnType<typeof experiences> };
 
 const ACCENTS = {
 	fundraiseUp: "#ff853d",
@@ -23,27 +19,22 @@ let { companies } = Astro.props;
 let timeline = companies.slice().reverse();
 let locale = resolveLocale(Astro.currentLocale);
 let labels = ui[locale];
-let history = (locale === ELocale.Russian ? ru : en).employmentHistory;
 ---
 
 <div class="col-start-2 row-start-3 flex flex-wrap gap-1.5 md:grid md:grid-cols-6 md:grid-rows-2">
 	{companies.map((company) => {
-		let job = history.find(
-			(item) =>
-				item.company.split(",")[0]?.replaceAll(" ", "") === company.name.replaceAll(" ", ""),
-		);
-		if (!job) throw new Error(`Missing CV entry: ${company.name}`);
 		return (
 			<>
 				<button
 					aria-haspopup="dialog"
+					data-component="CompanyCard"
 					aria-controls={company.id}
 					style={{ "--accent": ACCENTS[company.id] }}
 					class="company flex grow basis-[35%] cursor-pointer gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-left text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+3]:col-span-3"
 				>
 					<span class="flex grow flex-col">
 						{company.name}
-						<span class="mt-1 text-[0.625rem] opacity-62.5">{company.years}</span>
+						<span class="mt-1 text-[0.625rem] opacity-62.5">{company.shortYears}</span>
 					</span>
 					<Icon name={company.id} width="24px" height="24px" />
 				</button>
@@ -63,7 +54,7 @@ let history = (locale === ELocale.Russian ? ru : en).employmentHistory;
 								data-era={entry.id}
 								aria-current={entry.id === company.id ? "step" : undefined}
 							>
-								{entry.years.slice(0, 4)}
+								{entry.startYear}
 							</button>
 						))}
 					</nav>
@@ -71,15 +62,15 @@ let history = (locale === ELocale.Russian ? ru : en).employmentHistory;
 						{company.name}
 					</h2>
 					<p>
-						{job.position} · {company.years}
+						{company.position} · {company.shortYears}
 					</p>
-					<p class="my-4">{job.summary}</p>
+					<p class="my-4">{company.summary}</p>
 					<ul class="list-disc space-y-2 pl-5">
-						{job.achievements?.slice(0, 3).map((item) => (
+						{company.achievements?.slice(0, 3).map((item) => (
 							<li>{item}</li>
 						))}
 					</ul>
-					<p class="my-4 text-xs opacity-75">{job.skills}</p>
+					<p class="my-4 text-xs opacity-75">{company.skills}</p>
 					<a class="underline" href={createI18nLink("/cv", locale)}>
 						{labels.fullCv} →
 					</a>

@@ -12,6 +12,12 @@ This document describes the development conventions, code style guardrails, and 
 - Keep module boundaries aligned with bounded contexts. If logic grows into a distinct domain, move it into its own feature module instead of keeping it under an unrelated one.
 - Name feature module directories as plural domain nouns by default; deviate only when singular naming is intentionally justified by the domain language.
 - Use functional filenames for project-owned modules and assets instead of `index` files. Do not add barrel-style `index` modules.
+- Features own their domain types, rules, state, and feature-specific UI. Keep reusable components independent of features.
+- Compose independent features in pages or templates. Prefer explicit function calls and typed callbacks over global events for commands.
+- Share domain facts through stable identifiers, not array positions, translated labels, or rendered markup. Keep localized domain content with its feature and shared locale utilities in `i18n`.
+- Use explicit semantic attributes when a feature needs to inspect rendered elements. Do not infer component identity from styling classes.
+- Keep important behavior testable without a browser. Adapt it to the DOM and storage at the feature boundary.
+- Map domain data to public API fields explicitly so changes to a view do not silently change the response.
 
 ## Style Preferences
 
