@@ -8,6 +8,13 @@ export const labelsByLocale = {
 		restore: "Restore",
 		prismUnlocked: " ✦ Prism theme unlocked!",
 	},
+	es: {
+		surprise: "Sorpréndeme",
+		lucky: "Voy a tener suerte",
+		disableCss: "Desactivar CSS",
+		restore: "Restaurar",
+		prismUnlocked: " ✦ ¡Tema Prisma desbloqueado!",
+	},
 	de: {
 		surprise: "Überrasch mich",
 		lucky: "Auf gut Glück",

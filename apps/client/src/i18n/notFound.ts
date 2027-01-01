@@ -32,6 +32,18 @@ const contentEn: TContent = {
 };
 
 export const notFound = {
+	es: {
+		meta: {
+			description: "No se ha encontrado la página que buscas.",
+			title: "Ivan Gerasimov | Página no encontrada",
+		},
+		content: {
+			title: "Página no encontrada",
+			description: "Soy un componente y me he perdido. No encuentro a mi padre. ¿Me llevas a casa?",
+			action: "Volver al inicio",
+			copyright: `© Ivan Gerasimov, ${new Date().getFullYear()}`,
+		},
+	},
 	de: {
 		meta: {
 			description: "Die gesuchte Seite wurde nicht gefunden.",

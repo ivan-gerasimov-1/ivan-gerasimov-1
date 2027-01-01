@@ -12,6 +12,17 @@ export const ui = {
 		offline: "You're offline. This site still works. That's my thing.",
 		dependencies: "Dependencies",
 	},
+	es: {
+		close: "Cerrar",
+		copyEmail: "Copiar correo electrónico",
+		changelog: "Historial de cambios",
+		appearance: "Apariencia",
+		copied: "Copiado ✓",
+		copyManually: "Cópialo a mano",
+		achievement: "Logro",
+		offline: "No tienes conexión. Esta web sigue funcionando. Es mi especialidad.",
+		dependencies: "Dependencias",
+	},
 	de: {
 		close: "Schließen",
 		copyEmail: "E-Mail-Adresse kopieren",

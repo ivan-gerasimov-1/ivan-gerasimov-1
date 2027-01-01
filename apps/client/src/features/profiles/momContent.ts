@@ -8,6 +8,13 @@ export const momContent = {
 			"I make programs that work on the internet. Sometimes they even work without it. After ten years I’ve also learned how to help other programmers. Pick a company and I’ll tell you about it.",
 		cv: "Résumé for Aunt Lena",
 	},
+	es: {
+		command: "Activar o desactivar el modo mamá",
+		role: "Programador. Sí, sigo con el ordenador.",
+		description:
+			"Hago programas que funcionan por internet. A veces hasta funcionan sin conexión. En diez años también he aprendido a echar una mano a otros programadores. Elige una empresa y te cuento qué hacía allí.",
+		cv: "Currículum para la tía Lena (en inglés)",
+	},
 	de: {
 		command: "Mama-Modus ein- oder ausschalten",
 		role: "Programmierer. Ja, ich sitze immer noch am Computer.",

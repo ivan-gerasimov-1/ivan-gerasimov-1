@@ -3,6 +3,7 @@ import type { TLocale } from "../types.ts";
 export const languageLabels = {
 	de: { title: "Sprache auswählen", search: "Sprache suchen…" },
 	en: { title: "Choose language", search: "Find a language…" },
+	es: { title: "Elegir idioma", search: "Buscar un idioma…" },
 	fr: { title: "Choisir une langue", search: "Rechercher une langue…" },
 	ru: { title: "Выбрать язык", search: "Найти язык…" },
 	sr: { title: "Изабери језик", search: "Пронађи језик…" },
@@ -12,11 +13,18 @@ export const links = [
 	{
 		id: "home",
 		url: "/",
-		label: { en: "Home", de: "Startseite", fr: "Accueil", ru: "Главная", sr: "Почетна" },
+		label: {
+			en: "Home",
+			de: "Startseite",
+			es: "Inicio",
+			fr: "Accueil",
+			ru: "Главная",
+			sr: "Почетна",
+		},
 	},
 	{
 		id: "cv",
 		url: "/cv",
-		label: { en: "CV", de: "Lebenslauf", fr: "CV", ru: "Резюме", sr: "Биографија" },
+		label: { en: "CV", de: "Lebenslauf", es: "CV", fr: "CV", ru: "Резюме", sr: "Биографија" },
 	},
 ] as const satisfies readonly { id: string; url: string; label: Record<TLocale, string> }[];

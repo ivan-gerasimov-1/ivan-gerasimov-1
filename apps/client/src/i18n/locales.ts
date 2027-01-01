@@ -1,6 +1,7 @@
 export const locales = {
 	en: { name: "English", ogLocale: "en_US" },
 	de: { name: "Deutsch", ogLocale: "de_DE" },
+	es: { name: "Español", ogLocale: "es_ES" },
 	fr: { name: "Français", ogLocale: "fr_FR" },
 	sr: { name: "Српски", ogLocale: "sr_RS" },
 	ru: { name: "Русский", ogLocale: "ru_RU" },

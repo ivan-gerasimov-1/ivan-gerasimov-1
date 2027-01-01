@@ -4,6 +4,9 @@ export const labelsByLocale = {
 	en: {
 		achievements: "Key Achievements:",
 	},
+	es: {
+		achievements: "Principales logros:",
+	},
 	de: {
 		achievements: "Wichtigste Erfolge:",
 	},
