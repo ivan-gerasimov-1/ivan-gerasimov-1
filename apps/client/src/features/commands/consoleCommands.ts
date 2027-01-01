@@ -1,4 +1,4 @@
-import { availableThemes, selectTheme } from "./themes.ts";
+import { availableThemes, selectTheme } from "#app/features/themes/themes.ts";
 
 export function registerConsoleCommands() {
 	Object.assign(window, {

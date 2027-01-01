@@ -28,7 +28,8 @@ This document describes the development conventions, code style guardrails, and 
 ## TypeScript
 
 - Use only erasable TypeScript syntax. Avoid enums, parameter properties, runtime namespaces, and `import x = require()`.
-- Import types with `import type`, and write the `.ts` extension in relative imports.
+- Mark type imports explicitly. Use `import type` for type-only imports. When importing both values and types from the same module, inline `type` specifiers are also allowed (e.g. `import { clsx, type ClassValue } from "clsx";`).
+- Write the `.ts` extension in relative TypeScript imports.
 - Do not use `any`.
 - Do not use type assertions such as `value as T`.
 - `as const` is allowed for literal narrowing and enum-like constant objects.

@@ -1,4 +1,5 @@
 ---
+import { ui } from "#app/i18n/ui.ts";
 import List from "#app/components/cv/list.astro";
 import Text from "#app/components/cv/text.astro";
 import type { TExperience } from "#app/i18n/cv/types.ts";
@@ -10,7 +11,8 @@ type Props = {
 
 let { items } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
-let achievementsTitle = locale === "ru" ? "Основные достижения:" : "Key Achievements:";
+let labels = ui[locale];
+let achievementsTitle = labels.achievements;
 ---
 
 <div class="mt-4 flex flex-col gap-6">

@@ -1,15 +1,18 @@
 ---
-import Eggs from "./eggs.astro";
-import Themes from "./themes.astro";
-import Inspector from "./inspector.astro";
+import { ui } from "#app/i18n/ui.ts";
+import Eggs from "#app/features/eggs/eggs.astro";
+import Themes from "#app/features/themes/themes.astro";
+import Inspector from "#app/features/inspectors/inspector.astro";
 import type { TMainContent } from "#app/i18n/main/types.ts";
-import { createI18nLink } from "#app/i18n/i18nLink.ts";
+import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 
 type Props = Pick<TMainContent, "email" | "cv" | "socialLinks">;
 
 let { email, cv, socialLinks } = Astro.props;
-let ru = Astro.currentLocale === "ru";
-let title = ru ? "Команды" : "Commands";
+let locale = resolveLocale(Astro.currentLocale);
+let alternate: typeof locale = locale === "ru" ? "en" : "ru";
+let labels = ui[locale];
+let title = labels.commands;
 ---
 
 <button
@@ -26,13 +29,8 @@ let title = ru ? "Команды" : "Commands";
 	class="m-auto w-[min(28rem,92vw)] rounded-2xl border border-white/15 bg-zinc-900 p-3 text-sm text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
 >
 	<form method="dialog" class="flex border-b border-current/20 pb-2">
-		<input
-			autofocus
-			class="min-w-0 grow px-3"
-			aria-label={title}
-			placeholder={ru ? "Найти команду…" : "Find a command…"}
-		/>
-		<button class="size-8 cursor-pointer" aria-label={ru ? "Закрыть" : "Close"}>
+		<input autofocus class="min-w-0 grow px-3" aria-label={title} placeholder={labels.search} />
+		<button class="size-8 cursor-pointer" aria-label={labels.close}>
 			×
 		</button>
 	</form>
@@ -40,27 +38,27 @@ let title = ru ? "Команды" : "Commands";
 		<a href={cv.link} download>
 			{cv.label}
 		</a>
-		<button data-copy={email.to}>{ru ? "Скопировать почту" : "Copy email"}</button>
+		<button data-copy={email.to}>{labels.copyEmail}</button>
 		<a href={socialLinks.github.link}>GitHub ↗</a>
 		<a href={socialLinks.linkedin.link}>LinkedIn ↗</a>
-		<a href={createI18nLink("/", ru ? "en" : "ru")}>{ru ? "English" : "Русский"}</a>
-		<a href={ru ? "/ru/changelog" : "/changelog"}>{ru ? "История изменений" : "Changelog"}</a>
-		<a href="/api/me.json">{ru ? "Посмотреть JSON" : "View as JSON"}</a>
-		<button id="theme-command">{ru ? "Оформление" : "Appearance"}</button>
-		<button data-egg="surprise">{ru ? "Удиви меня" : "Surprise me"}</button>
-		<button data-egg="fact">{ru ? "Мне повезёт" : "I'm feeling lucky"}</button>
-		<button data-egg="css">{ru ? "Отключить CSS" : "Disable CSS"} · Esc</button>
-		<button data-egg="production">{ru ? "Обычный режим" : "Enable production mode"}</button>
+		<a href={createI18nLink("/", alternate)}>{ui[alternate].language}</a>
+		<a href={createI18nLink("/changelog", locale)}>{labels.changelog}</a>
+		<a href="/api/me.json">{labels.viewJson}</a>
+		<button id="theme-command">{labels.appearance}</button>
+		<button data-egg="surprise">{labels.surprise}</button>
+		<button data-egg="fact">{labels.lucky}</button>
+		<button data-egg="css">{labels.disableCss} · Esc</button>
+		<button data-egg="production">{labels.production}</button>
 		<button data-egg="matrix" hidden>
 			Matrix
 		</button>
-		<button id="inspect-command">{ru ? "Режим разработчика" : "Developer mode"} · ~</button>
+		<button id="inspect-command">{labels.developerMode} · ~</button>
 	</div>
 	<p
 		role="status"
-		data-empty={ru ? "Ничего не найдено" : "No matches"}
-		data-failure={ru ? "Не удалось скопировать" : "Copy failed"}
-		data-success={ru ? "Скопировано ✓" : "Copied ✓"}
+		data-empty={labels.noMatches}
+		data-failure={labels.copyFailed}
+		data-success={labels.copied}
 	></p>
 </dialog>
 <Eggs />
@@ -80,8 +78,8 @@ let title = ru ? "Команды" : "Commands";
 	}
 </style>
 <script>
-	import { selectTheme } from "#app/modules/themes.ts";
-	import { registerConsoleCommands } from "#app/modules/consoleCommands.ts";
+	import { selectTheme } from "#app/features/themes/themes.ts";
+	import { registerConsoleCommands } from "./consoleCommands.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
 	registerConsoleCommands();

@@ -1,12 +1,15 @@
 ---
-let ru = Astro.currentLocale === "ru";
+import { ui } from "#app/i18n/ui.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
+let labels = ui[resolveLocale(Astro.currentLocale)];
 ---
 
 <button hidden id="restore-view" class="fixed top-3 right-3 z-50 rounded bg-black p-3 text-white">
-	{ru ? "Вернуться" : "Restore"} · Esc
+	{labels.restore} · Esc
 </button>
 <dialog
 	id="discovery"
+	data-unlocked={labels.prismUnlocked}
 	class="m-auto max-w-sm rounded-xl bg-zinc-900 p-6 text-zinc-100 backdrop:bg-black/60"
 >
 	<p></p>
@@ -15,7 +18,7 @@ let ru = Astro.currentLocale === "ru";
 	</form>
 </dialog>
 <script>
-	import { unlockPrism } from "#app/modules/themes.ts";
+	import { unlockPrism } from "#app/features/themes/themes.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
 	const SECRETS = ["matrix", "css", "fact"];
@@ -23,7 +26,6 @@ let ru = Astro.currentLocale === "ru";
 	let restore = queryElement("#restore-view", HTMLButtonElement);
 	let discovery = queryElement("#discovery", HTMLDialogElement);
 	let message = queryElement("p", HTMLParagraphElement, discovery);
-	let ru = document.documentElement.lang.startsWith("ru");
 	let found = new Set<string>();
 	let disabled: StyleSheet[] = [];
 
@@ -70,7 +72,7 @@ let ru = Astro.currentLocale === "ru";
 
 		if (isNew && found.size === SECRETS.length) {
 			unlockPrism();
-			text += ru ? " ✦ Открыта тема Prism!" : " ✦ Prism theme unlocked!";
+			text += discovery.dataset.unlocked ?? "";
 		}
 		if (!text) return;
 

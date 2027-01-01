@@ -1,7 +1,9 @@
 ---
-import { THEMES } from "#app/modules/themes.ts";
+import { ui } from "#app/i18n/ui.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
+import { THEMES } from "./themes.ts";
 
-let ru = Astro.currentLocale === "ru";
+let labels = ui[resolveLocale(Astro.currentLocale)];
 ---
 
 <dialog
@@ -10,8 +12,8 @@ let ru = Astro.currentLocale === "ru";
 	class="m-auto w-[min(23rem,92vw)] rounded-2xl border border-current/20 bg-zinc-900 p-4 text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
 >
 	<form method="dialog" class="flex items-center justify-between px-2 pb-3">
-		<h2 id="theme-title">{ru ? "Оформление" : "Appearance"}</h2>
-		<button class="size-8 cursor-pointer" aria-label={ru ? "Закрыть" : "Close"}>
+		<h2 id="theme-title">{labels.appearance}</h2>
+		<button class="size-8 cursor-pointer" aria-label={labels.close}>
 			×
 		</button>
 	</form>
@@ -31,13 +33,7 @@ let ru = Astro.currentLocale === "ru";
 	} catch {}
 </script>
 <script>
-	import {
-		availableThemes,
-		canUndoTheme,
-		currentTheme,
-		selectTheme,
-		undoTheme,
-	} from "#app/modules/themes.ts";
+	import { availableThemes, canUndoTheme, currentTheme, selectTheme, undoTheme } from "./themes.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
 	let dialog = queryElement("#themes", HTMLDialogElement);

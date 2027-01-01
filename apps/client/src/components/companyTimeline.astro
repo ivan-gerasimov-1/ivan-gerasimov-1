@@ -1,4 +1,5 @@
 ---
+import { ui } from "#app/i18n/ui.ts";
 import Icon from "#app/components/icon/icon.astro";
 
 import type { TMainContent } from "#app/i18n/main/types.ts";
@@ -20,6 +21,7 @@ const ACCENTS = {
 let { companies } = Astro.props;
 let timeline = companies.slice().reverse();
 let locale = resolveLocale(Astro.currentLocale);
+let labels = ui[locale];
 let history = (locale === "ru" ? ru : en).employmentHistory;
 ---
 
@@ -50,14 +52,11 @@ let history = (locale === "ru" ? ru : en).employmentHistory;
 					class="m-auto max-h-[85dvh] w-[min(36rem,90vw)] rounded-2xl border border-white/15 bg-zinc-900 p-6 text-sm leading-relaxed text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
 				>
 					<form method="dialog" class="float-right">
-						<button
-							class="size-8 cursor-pointer text-xl"
-							aria-label={locale === "ru" ? "Закрыть" : "Close"}
-						>
+						<button class="size-8 cursor-pointer text-xl" aria-label={labels.close}>
 							×
 						</button>
 					</form>
-					<nav class="timeline" aria-label={locale === "ru" ? "Машина времени" : "Time machine"}>
+					<nav class="timeline" aria-label={labels.timeMachine}>
 						{timeline.map((entry) => (
 							<button
 								data-era={entry.id}
@@ -81,7 +80,7 @@ let history = (locale === "ru" ? ru : en).employmentHistory;
 					</ul>
 					<p class="my-4 text-xs opacity-75">{job.skills}</p>
 					<a class="underline" href={createI18nLink("/cv", locale)}>
-						{locale === "ru" ? "Полное резюме" : "Full CV"} →
+						{labels.fullCv} →
 					</a>
 				</dialog>
 			</>

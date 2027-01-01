@@ -1,5 +1,7 @@
 ---
-let ru = Astro.currentLocale === "ru";
+import { ui } from "#app/i18n/ui.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
+let labels = ui[resolveLocale(Astro.currentLocale)];
 ---
 
 <div id="inspector" hidden aria-hidden="true">
@@ -9,7 +11,7 @@ let ru = Astro.currentLocale === "ru";
 <select
 	hidden
 	id="layer"
-	aria-label={ru ? "Слой" : "Layer"}
+	aria-label={labels.layer}
 	class="fixed top-3 left-3 z-50 rounded bg-cyan-200 p-2 text-sm text-black"
 >
 	<option>CSS</option>
@@ -23,7 +25,7 @@ let ru = Astro.currentLocale === "ru";
 	id="exit-inspector"
 	class="fixed top-3 right-3 z-50 cursor-pointer rounded bg-cyan-200 px-3 py-2 text-xs text-black"
 >
-	{ru ? "Выйти" : "Exit"} · Esc
+	{labels.exit} · Esc
 </button>
 <style>
 	#inspector {

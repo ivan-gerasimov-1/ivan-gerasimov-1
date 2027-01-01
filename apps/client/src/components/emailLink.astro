@@ -1,11 +1,13 @@
 ---
+import { ui } from "#app/i18n/ui.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
 import Link from "./link.astro";
 import type { TMainContent } from "#app/i18n/main/types.ts";
 
 type Props = Pick<TMainContent, "email">;
 
 let { email } = Astro.props;
-let ru = Astro.currentLocale === "ru";
+let labels = ui[resolveLocale(Astro.currentLocale)];
 ---
 
 <div class="group relative flex items-center gap-2">
@@ -13,7 +15,7 @@ let ru = Astro.currentLocale === "ru";
 	<button
 		id="copy-email"
 		data-email={email.to}
-		aria-label={ru ? "Скопировать почту" : "Copy email"}
+		aria-label={labels.copyEmail}
 		class="size-8 cursor-pointer transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-fine:opacity-40"
 	>
 		<svg
@@ -34,8 +36,8 @@ let ru = Astro.currentLocale === "ru";
 		id="email-status"
 		role="status"
 		class="absolute right-0 bottom-full text-xs whitespace-nowrap transition-opacity empty:opacity-0"
-		data-ok={ru ? "Скопировано ✓" : "Copied ✓"}
-		data-error={ru ? "Скопируй адрес вручную" : "Please copy manually"}
+		data-ok={labels.copied}
+		data-error={labels.copyManually}
 	></span>
 </div>
 

@@ -1,4 +1,5 @@
 ---
+import { ui } from "#app/i18n/ui.ts";
 import PageMetadata from "#app/components/pageMetadata.astro";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
@@ -11,6 +12,7 @@ type Props = TPageMeta & {
 };
 
 let locale = resolveLocale(Astro.currentLocale);
+let labels = ui[locale];
 let { title, description, class: className } = Astro.props;
 ---
 
@@ -46,9 +48,7 @@ let { title, description, class: className } = Astro.props;
 			role="status"
 			class="fixed bottom-3 left-3 rounded-lg bg-black p-3 text-sm text-white print:hidden"
 		>
-			{locale === "ru"
-				? "Нет сети. Сайт доступен офлайн. Это моя специальность."
-				: "You're offline. This site still works. That's my thing."}
+			{labels.offline}
 		</aside>
 		<script>
 			import { queryElement } from "#app/utils/queryElement.ts";
