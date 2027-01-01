@@ -1,4 +1,5 @@
 ---
+import Palette from "./palette.astro";
 import { labelsByLocale } from "./content.ts";
 import { alternatives, locales } from "#app/i18n/locales.ts";
 import { ui } from "#app/i18n/ui.ts";
@@ -27,63 +28,32 @@ let title = labels.commands;
 >
 	⌘ K
 </button>
-<dialog
-	id="commands"
-	aria-label={title}
-	class="m-auto w-[min(28rem,92vw)] rounded-2xl border border-white/15 bg-zinc-900 p-3 text-sm text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
->
-	<form method="dialog" class="flex border-b border-current/20 pb-2">
-		<input autofocus class="min-w-0 grow px-3" aria-label={title} placeholder={labels.search} />
-		<button class="size-8 cursor-pointer" aria-label={labels.close}>
-			×
+<Palette id="commands" {title} search={labels.search}>
+	<a data-command href={download.link} download>
+		{download.label}
+	</a>
+	<button data-command data-copy={email}>
+		{labels.copyEmail}
+	</button>
+	{links.map(({ link, label }) => (
+		<a data-command href={link}>
+			{label} ↗
+		</a>
+	))}
+	{alternatives(locale).map((alternate) => (
+		<a data-command lang={alternate} hreflang={alternate} href={createI18nLink("/", alternate)}>
+			{locales[alternate].name}
+		</a>
+	))}
+	<a data-command href={createI18nLink("/changelog", locale)}>
+		{labels.changelog}
+	</a>
+	<a data-command href="/api/me.json">
+		{labels.viewJson}
+	</a>
+	{commands.map(({ id, label, keyword }) => (
+		<button data-command data-action={id} data-keyword={keyword} hidden={keyword !== undefined}>
+			{label}
 		</button>
-	</form>
-	<div id="actions">
-		<a data-command href={download.link} download>
-			{download.label}
-		</a>
-		<button data-command data-copy={email}>
-			{labels.copyEmail}
-		</button>
-		{links.map(({ link, label }) => (
-			<a data-command href={link}>
-				{label} ↗
-			</a>
-		))}
-		{alternatives(locale).map((alternate) => (
-			<a data-command lang={alternate} hreflang={alternate} href={createI18nLink("/", alternate)}>
-				{locales[alternate].name}
-			</a>
-		))}
-		<a data-command href={createI18nLink("/changelog", locale)}>
-			{labels.changelog}
-		</a>
-		<a data-command href="/api/me.json">
-			{labels.viewJson}
-		</a>
-		{commands.map(({ id, label, keyword }) => (
-			<button data-command data-action={id} data-keyword={keyword} hidden={keyword !== undefined}>
-				{label}
-			</button>
-		))}
-	</div>
-	<p
-		role="status"
-		data-empty={labels.noMatches}
-		data-failure={labels.copyFailed}
-		data-success={labels.copied}
-	></p>
-</dialog>
-<style>
-	#actions > :not([hidden]) {
-		display: block;
-		width: 100%;
-		text-align: left;
-		padding: 0.75rem;
-		cursor: pointer;
-		border-radius: 0.5rem;
-	}
-	#actions > :is(:hover, :focus-visible) {
-		background: #8883;
-	}
-</style>
+	))}
+</Palette>

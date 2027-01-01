@@ -1,0 +1,45 @@
+---
+import { ui } from "#app/i18n/ui.ts";
+import { resolveLocale } from "#app/i18n/i18nLink.ts";
+import { labelsByLocale } from "./content.ts";
+
+type Props = { id: string; title: string; search: string };
+let { id, title, search } = Astro.props;
+let locale = resolveLocale(Astro.currentLocale);
+let labels = { ...ui[locale], ...labelsByLocale[locale] };
+---
+
+<dialog
+	id={id}
+	aria-label={title}
+	class="m-auto w-[min(28rem,92vw)] rounded-2xl border border-white/15 bg-zinc-900 p-3 text-sm text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+>
+	<form method="dialog" class="flex border-b border-current/20 pb-2">
+		<input autofocus class="min-w-0 grow px-3" aria-label={title} placeholder={search} />
+		<button class="size-8 cursor-pointer" aria-label={labels.close}>
+			×
+		</button>
+	</form>
+	<div class="actions">
+		<slot />
+	</div>
+	<p
+		role="status"
+		data-empty={labels.noMatches}
+		data-failure={labels.copyFailed}
+		data-success={labels.copied}
+	></p>
+</dialog>
+<style>
+	.actions > :global([data-command]:not([hidden])) {
+		display: block;
+		width: 100%;
+		text-align: left;
+		padding: 0.75rem;
+		cursor: pointer;
+		border-radius: 0.5rem;
+	}
+	.actions > :global([data-command]:is(:hover, :focus-visible)) {
+		background: #8883;
+	}
+</style>

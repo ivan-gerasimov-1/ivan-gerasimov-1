@@ -1,3 +1,4 @@
+import Globe from "./icons/globe.svg";
 import Home from "./icons/home.svg";
 
 import GitHub from "./icons/github.svg";
@@ -16,6 +17,7 @@ export const ESocialIcon = {
 
 export const EIcon = {
 	home: Home,
+	globe: Globe,
 	...ESocialIcon,
 
 	arm: Arm,

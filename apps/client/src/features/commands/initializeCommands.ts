@@ -1,6 +1,6 @@
 import { queryElement } from "#app/utils/queryElement.ts";
 
-import { matchesCommand, nextCommand } from "./commands.ts";
+import { initializePalette } from "./initializePalette.ts";
 import type { TCommandHandler } from "./types.ts";
 
 function bindCommands(
@@ -8,10 +8,6 @@ function bindCommands(
 	actions: HTMLElement[],
 	commands: TCommandHandler[],
 ) {
-	for (let link of palette.querySelectorAll("a")) {
-		link.onclick = () => palette.close();
-	}
-
 	for (let button of actions) {
 		let command = commands.find(({ id }) => id === button.dataset.action);
 		if (!command) {
@@ -28,32 +24,20 @@ function bindCommands(
 export function initializeCommands(commands: TCommandHandler[]) {
 	let launcher = queryElement("#launcher", HTMLButtonElement);
 	let palette = queryElement("#commands", HTMLDialogElement);
-	let form = queryElement("form", HTMLFormElement, palette);
-	let input = queryElement("input", HTMLInputElement, palette);
-	let status = queryElement("p", HTMLParagraphElement, palette);
-	let actions = [...palette.querySelectorAll<HTMLElement>("[data-command]")];
+	let { actions, status } = initializePalette(launcher, palette);
 	let copy = queryElement("[data-copy]", HTMLButtonElement, palette);
-	let { empty = "", success = "", failure = "" } = status.dataset;
+	let { success = "", failure = "" } = status.dataset;
 
 	if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
 		launcher.textContent = "Ctrl K";
 	}
 
-	// Palette controls
-	launcher.onclick = () => {
-		input.value = "";
-		filterCommands();
-		palette.showModal();
-		input.focus();
-	};
-	input.oninput = filterCommands;
-	form.onsubmit = (event) => {
-		if (event.submitter === null) {
+	window.addEventListener("keydown", (event) => {
+		if ((event.metaKey || event.ctrlKey) && event.code === "KeyK") {
 			event.preventDefault();
+			togglePalette();
 		}
-	};
-
-	window.addEventListener("keydown", handleKeydown);
+	});
 
 	// Keyboard navigation
 	function togglePalette() {
@@ -65,33 +49,6 @@ export function initializeCommands(commands: TCommandHandler[]) {
 		if (!document.querySelector("dialog[open]")) {
 			launcher.click();
 		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if ((event.metaKey || event.ctrlKey) && event.code === "KeyK") {
-			event.preventDefault();
-			togglePalette();
-			return;
-		}
-		if (!palette.open) {
-			return;
-		}
-
-		if (event.key === "Enter" && event.target === input) {
-			event.preventDefault();
-			actions.find(isVisible)?.click();
-			return;
-		}
-
-		if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
-			return;
-		}
-
-		event.preventDefault();
-		let active = document.activeElement;
-		let current = active instanceof HTMLElement ? active : null;
-		let next = nextCommand(actions.filter(isVisible), current, event.key);
-		(next ?? input).focus();
 	}
 
 	// Command actions
@@ -110,16 +67,4 @@ export function initializeCommands(commands: TCommandHandler[]) {
 			status.textContent = `${failure}: ${email}`;
 		}
 	};
-
-	function isVisible(action: HTMLElement) {
-		return !action.hidden;
-	}
-
-	function filterCommands() {
-		for (let action of actions) {
-			action.hidden = !matchesCommand(input.value, action.textContent, action.dataset.keyword);
-		}
-
-		status.textContent = actions.some(isVisible) ? "" : empty;
-	}
 }

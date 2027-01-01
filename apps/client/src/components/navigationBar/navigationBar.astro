@@ -1,9 +1,10 @@
 ---
-import { alternatives, locales } from "#app/i18n/locales.ts";
+import Palette from "#app/features/commands/palette.astro";
+import { languages, locales } from "#app/i18n/locales.ts";
 
 import Icon from "#app/components/icon/icon.astro";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
-import { links } from "#app/i18n/navigationBar/content.ts";
+import { links, languageLabels } from "#app/i18n/navigationBar/content.ts";
 
 type Props = {
 	active?: (typeof links)[number]["id"];
@@ -11,6 +12,7 @@ type Props = {
 
 let locale = resolveLocale(Astro.currentLocale);
 
+let labels = languageLabels[locale];
 let { active } = Astro.props;
 let current = links.find((link) => link.id === active);
 ---
@@ -42,21 +44,50 @@ let current = links.find((link) => link.id === active);
 			)}
 		</a>
 	))}
-	{current &&
-		alternatives(locale).map((alternate) => (
+	{current && (
+		<button
+			type="button"
+			data-language-launcher
+			aria-haspopup="dialog"
+			aria-controls="languages"
+			aria-label={labels.title}
+			title={labels.title}
+			class="relative flex cursor-pointer items-center rounded-lg px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 md:px-5.5"
+		>
+			<Icon name="globe" width="20px" height="20px" />
+		</button>
+	)}
+</nav>
+{current && (
+	<Palette id="languages" title={labels.title} search={labels.search}>
+		{languages.map((language) => (
 			<a
-				class="flex items-center rounded-lg px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 md:px-5.5"
-				href={createI18nLink(current.url, alternate)}
-				hreflang={alternate}
-				lang={alternate}
-				aria-label={locales[alternate].name}
+				data-command
+				href={createI18nLink(current.url, language)}
+				hreflang={language}
+				lang={language}
+				aria-current={language === locale ? "true" : undefined}
 			>
-				{alternate.toUpperCase()}
+				{locales[language].name}
+				{language === locale && (
+					<span class="float-right" aria-hidden="true">
+						✓
+					</span>
+				)}
 			</a>
 		))}
-</nav>
+	</Palette>
+)}
 
 <script>
+	import { initializePalette } from "#app/features/commands/initializePalette.ts";
+
+	let launcher = document.querySelector<HTMLButtonElement>("[data-language-launcher]");
+	let palette = document.querySelector<HTMLDialogElement>("#languages");
+	if (launcher && palette) {
+		initializePalette(launcher, palette);
+	}
+
 	for (let nav of document.querySelectorAll<HTMLElement>("[data-navigation]")) {
 		let selector = nav.querySelector<HTMLElement>("[data-selector]");
 
@@ -66,8 +97,8 @@ let current = links.find((link) => link.id === active);
 			}
 
 			let target =
-				nav.querySelector<HTMLElement>("a:focus-visible") ??
-				nav.querySelector<HTMLElement>("a:hover");
+				nav.querySelector<HTMLElement>(":is(a, button):focus-visible") ??
+				nav.querySelector<HTMLElement>(":is(a, button):hover");
 			if (target) {
 				selector.style.translate = `${target.offsetLeft}px`;
 				selector.style.width = `${target.offsetWidth}px`;
@@ -75,7 +106,7 @@ let current = links.find((link) => link.id === active);
 			selector.toggleAttribute("data-visible", !!target);
 		}
 
-		for (let link of nav.querySelectorAll("a")) {
+		for (let link of nav.querySelectorAll("a, button")) {
 			link.addEventListener("mouseenter", update);
 			link.addEventListener("mouseleave", update);
 			link.addEventListener("focus", update);

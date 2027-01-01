@@ -1,5 +1,11 @@
 import type { TLocale } from "../types.ts";
 
+export const languageLabels = {
+	en: { title: "Choose language", search: "Find a language…" },
+	ru: { title: "Выбрать язык", search: "Найти язык…" },
+	sr: { title: "Изабери језик", search: "Пронађи језик…" },
+} satisfies Record<TLocale, { title: string; search: string }>;
+
 export const links = [
 	{ id: "home", url: "/", label: { en: "Home", ru: "Главная", sr: "Почетна" } },
 	{ id: "cv", url: "/cv", label: { en: "CV", ru: "Резюме", sr: "Биографија" } },
