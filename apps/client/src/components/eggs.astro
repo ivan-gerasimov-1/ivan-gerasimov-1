@@ -15,14 +15,13 @@ let ru = Astro.currentLocale === "ru";
 	</form>
 </dialog>
 <script>
+	import { unlockPrism } from "#app/modules/themes.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
 	const SECRETS = ["matrix", "css", "fact"];
 
-	let palette = queryElement("#commands", HTMLDialogElement);
 	let restore = queryElement("#restore-view", HTMLButtonElement);
 	let discovery = queryElement("#discovery", HTMLDialogElement);
-	let prism = queryElement('[data-choice="Prism"]', HTMLButtonElement);
 	let message = queryElement("p", HTMLParagraphElement, discovery);
 	let ru = document.documentElement.lang.startsWith("ru");
 	let found = new Set<string>();
@@ -33,35 +32,27 @@ let ru = Astro.currentLocale === "ru";
 			if (localStorage.getItem(`egg:${key}`)) found.add(key);
 		}
 	} catch {}
-	prism.hidden = found.size !== SECRETS.length;
+	if (found.size === SECRETS.length) unlockPrism();
 
 	restore.onclick = reset;
 	window.addEventListener("keydown", (event) => {
 		if (event.key === "Escape" && !document.querySelector("dialog[open]")) reset();
 	});
 
-	for (let button of palette.querySelectorAll<HTMLButtonElement>("[data-egg]")) {
-		button.onclick = () => {
-			let key = button.dataset.egg;
-			if (!key) return;
-
-			palette.close();
-			reset();
-			if (key === "production") {
-				queryElement('[data-choice="Midnight"]', HTMLButtonElement).click();
-				document.querySelector<HTMLButtonElement>("#exit-inspector:not([hidden])")?.click();
-				return;
-			}
-
-			if (key === "surprise") {
-				let missing = SECRETS.filter((secret) => !found.has(secret));
-				key = pick(missing.length ? missing : SECRETS);
-			}
-			if (key && SECRETS.includes(key)) discover(key);
-		};
-	}
+	window.addEventListener("production-mode", reset);
+	window.addEventListener("run-egg", (event) => {
+		if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
+		let key: string = event.detail;
+		reset();
+		if (key === "surprise") {
+			let missing = SECRETS.filter((secret) => !found.has(secret));
+			key = pick(missing.length ? missing : SECRETS) ?? "";
+		}
+		if (SECRETS.includes(key)) discover(key);
+	});
 
 	function discover(key: string) {
+		let isNew = !found.has(key);
 		found.add(key);
 		try {
 			localStorage.setItem(`egg:${key}`, "1");
@@ -77,8 +68,8 @@ let ru = Astro.currentLocale === "ru";
 			if (key === "css") disableStyles();
 		}
 
-		if (prism.hidden && found.size === SECRETS.length) {
-			prism.hidden = false;
+		if (isNew && found.size === SECRETS.length) {
+			unlockPrism();
 			text += ru ? " ✦ Открыта тема Prism!" : " ✦ Prism theme unlocked!";
 		}
 		if (!text) return;

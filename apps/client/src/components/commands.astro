@@ -80,6 +80,7 @@ let title = ru ? "Команды" : "Commands";
 	}
 </style>
 <script>
+	import { selectTheme } from "#app/modules/themes.ts";
 	import { registerConsoleCommands } from "#app/modules/consoleCommands.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
@@ -128,6 +129,29 @@ let title = ru ? "Команды" : "Commands";
 		}
 	});
 	for (let link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
+
+	queryElement("#theme-command", HTMLButtonElement, palette).onclick = () => {
+		palette.close();
+		window.dispatchEvent(new Event("open-themes"));
+	};
+	queryElement("#inspect-command", HTMLButtonElement, palette).onclick = () => {
+		palette.close();
+		window.dispatchEvent(new Event("toggle-inspector"));
+	};
+	for (let button of palette.querySelectorAll<HTMLButtonElement>("[data-egg]")) {
+		button.onclick = () => {
+			let key = button.dataset.egg;
+			if (!key) return;
+
+			palette.close();
+			if (key === "production") {
+				selectTheme("Midnight");
+				window.dispatchEvent(new Event("production-mode"));
+				return;
+			}
+			window.dispatchEvent(new CustomEvent("run-egg", { detail: key }));
+		};
+	}
 
 	copy.onclick = async () => {
 		let email = copy.dataset.copy;

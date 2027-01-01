@@ -73,7 +73,7 @@ let { content, sectionTitle } = Astro.props;
 	<div class="col-start-1 row-start-2 resume-wide:col-start-3">
 		<Section title={sectionTitle.languages}>
 			<List items={content.languages}>
-				{(language: { name: string; level?: string }) => (
+				{(language: TCVContent["languages"][number]) => (
 					<>
 						<Text height="secondary">{language.name}</Text>
 
@@ -99,7 +99,7 @@ let { content, sectionTitle } = Astro.props;
 
 		<Section title={sectionTitle.education}>
 			<List items={content.education}>
-				{(item: { institution: string; years: string }) => (
+				{(item: TCVContent["education"][number]) => (
 					<>
 						<Text height="secondary">{item.institution}</Text>
 						<Text type="secondary">{item.years}</Text>

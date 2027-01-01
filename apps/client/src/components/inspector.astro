@@ -161,10 +161,10 @@ let ru = Astro.currentLocale === "ru";
 		draw();
 	}
 	exit.onclick = toggle;
-	queryElement("#inspect-command", HTMLButtonElement).onclick = () => {
-		queryElement("#commands", HTMLDialogElement).close();
-		toggle();
-	};
+	window.addEventListener("toggle-inspector", toggle);
+	window.addEventListener("production-mode", () => {
+		if (!overlay.hidden) toggle();
+	});
 	window.addEventListener("keydown", (event) => {
 		if (
 			event.repeat ||

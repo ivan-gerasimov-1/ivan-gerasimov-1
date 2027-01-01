@@ -1,12 +1,21 @@
+import { availableThemes, selectTheme } from "./themes.ts";
+
 export function registerConsoleCommands() {
 	Object.assign(window, {
 		ivan: {
-			about: () => profile("me"),
-			experience: () => profile("experience"),
-			contact: () => profile("contacts"),
+			about() {
+				return profile("me");
+			},
+			experience() {
+				return profile("experience");
+			},
+			contact() {
+				return profile("contacts");
+			},
 			theme,
-			secrets: () =>
-				"⌘/Ctrl K · ~ Inspector · type matrix in the palette · /changelog · /api/me.json",
+			secrets() {
+				return "⌘/Ctrl K · ~ Inspector · type matrix in the palette · /changelog · /api/me.json";
+			},
 		},
 	});
 
@@ -24,11 +33,11 @@ async function profile(resource: string) {
 }
 
 function theme(name?: string) {
-	let options = [...document.querySelectorAll<HTMLButtonElement>("[data-choice]:not([hidden])")];
+	let options = availableThemes();
 	let requested = name?.toLowerCase();
-	let option = options.find((item) => item.dataset.choice?.toLowerCase() === requested);
-	if (!option) return options.map((item) => item.dataset.choice);
+	let option = options.find((item) => item.toLowerCase() === requested);
+	if (!option) return options;
 
-	option.click();
-	return option.dataset.choice;
+	selectTheme(option);
+	return option;
 }

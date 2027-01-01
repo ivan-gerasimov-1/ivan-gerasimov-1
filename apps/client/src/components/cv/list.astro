@@ -1,10 +1,14 @@
 ---
 import Text from "#app/components/cv/text.astro";
+import type { TCVContent, TExperience } from "#app/i18n/cv/types.ts";
 
-type Props<T = unknown> = {
+type Props = {
 	class?: string;
 	title?: string;
-	items: T[];
+	items:
+		| TCVContent["languages"]
+		| TCVContent["education"]
+		| NonNullable<TExperience["achievements"]>;
 	spacing?: "small" | "medium";
 };
 
