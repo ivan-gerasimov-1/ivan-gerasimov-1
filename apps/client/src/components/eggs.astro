@@ -1,5 +1,5 @@
 ---
-const ru = Astro.currentLocale === "ru";
+let ru = Astro.currentLocale === "ru";
 ---
 
 <button hidden id="restore-view" class="fixed top-3 right-3 z-50 rounded bg-black p-3 text-white">
@@ -17,69 +17,91 @@ const ru = Astro.currentLocale === "ru";
 <script>
 	import { queryElement } from "#app/utils/queryElement.ts";
 
+	const SECRETS = ["matrix", "css", "fact"];
+
 	let palette = queryElement("#commands", HTMLDialogElement);
 	let restore = queryElement("#restore-view", HTMLButtonElement);
 	let discovery = queryElement("#discovery", HTMLDialogElement);
 	let prism = queryElement('[data-choice="Prism"]', HTMLButtonElement);
-	const ru = document.documentElement.lang.startsWith("ru");
-	const secrets = ["matrix", "css", "fact"];
-	const found = new Set<string>();
-	try {
-		for (const key of secrets) if (localStorage.getItem(`egg:${key}`)) found.add(key);
-	} catch {}
-	prism.hidden = found.size !== secrets.length;
-	const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]!;
+	let message = queryElement("p", HTMLParagraphElement, discovery);
+	let ru = document.documentElement.lang.startsWith("ru");
+	let found = new Set<string>();
 	let disabled: StyleSheet[] = [];
-	function reset() {
-		for (const sheet of disabled) sheet.disabled = false;
-		disabled = [];
-		document.body.classList.remove("matrix");
-		restore.hidden = true;
-	}
+
+	try {
+		for (let key of SECRETS) {
+			if (localStorage.getItem(`egg:${key}`)) found.add(key);
+		}
+	} catch {}
+	prism.hidden = found.size !== SECRETS.length;
+
 	restore.onclick = reset;
 	window.addEventListener("keydown", (event) => {
 		if (event.key === "Escape" && !document.querySelector("dialog[open]")) reset();
 	});
-	for (const button of palette.querySelectorAll<HTMLButtonElement>("[data-egg]")) {
+
+	for (let button of palette.querySelectorAll<HTMLButtonElement>("[data-egg]")) {
 		button.onclick = () => {
+			let key = button.dataset.egg;
+			if (!key) return;
+
 			palette.close();
 			reset();
-			let key = button.dataset.egg!;
 			if (key === "production") {
 				queryElement('[data-choice="Midnight"]', HTMLButtonElement).click();
 				document.querySelector<HTMLButtonElement>("#exit-inspector:not([hidden])")?.click();
 				return;
 			}
+
 			if (key === "surprise") {
-				const missing = secrets.filter((item) => !found.has(item));
-				key = pick(missing.length ? missing : secrets);
+				let missing = SECRETS.filter((secret) => !found.has(secret));
+				key = pick(missing.length ? missing : SECRETS);
 			}
-			found.add(key);
-			try {
-				localStorage.setItem(`egg:${key}`, "1");
-			} catch {}
-			const unlocked = prism.hidden && found.size === secrets.length;
-			if (unlocked) prism.hidden = false;
-			let message = "";
-			if (key === "fact") {
-				const fact = pick([...document.querySelectorAll("main dialog li")]);
-				message = fact.textContent?.trim() || "";
-			} else {
-				restore.hidden = false;
-				if (key === "matrix") document.body.classList.add("matrix");
-				else {
-					disabled = [...document.styleSheets].filter((sheet) => !sheet.disabled);
-					for (const sheet of disabled) sheet.disabled = true;
-					restore.focus();
-				}
-			}
-			if (unlocked) message += ru ? " ✦ Открыта тема Prism!" : " ✦ Prism theme unlocked!";
-			if (message) {
-				queryElement("p", HTMLParagraphElement, discovery).textContent =
-					`${message} · ${found.size}/${secrets.length}`;
-				discovery.showModal();
-			}
+			if (key && SECRETS.includes(key)) discover(key);
 		};
+	}
+
+	function discover(key: string) {
+		found.add(key);
+		try {
+			localStorage.setItem(`egg:${key}`, "1");
+		} catch {}
+
+		let text = "";
+		if (key === "fact") {
+			let fact = pick([...document.querySelectorAll("main dialog li")]);
+			text = fact?.textContent?.trim() || "";
+		} else {
+			restore.hidden = false;
+			if (key === "matrix") document.body.classList.add("matrix");
+			if (key === "css") disableStyles();
+		}
+
+		if (prism.hidden && found.size === SECRETS.length) {
+			prism.hidden = false;
+			text += ru ? " ✦ Открыта тема Prism!" : " ✦ Prism theme unlocked!";
+		}
+		if (!text) return;
+
+		message.textContent = `${text} · ${found.size}/${SECRETS.length}`;
+		discovery.showModal();
+	}
+
+	function disableStyles() {
+		disabled = [...document.styleSheets].filter((sheet) => !sheet.disabled);
+		for (let sheet of disabled) sheet.disabled = true;
+		restore.focus();
+	}
+
+	function reset() {
+		for (let sheet of disabled) sheet.disabled = false;
+		disabled = [];
+		document.body.classList.remove("matrix");
+		restore.hidden = true;
+	}
+
+	function pick<T>(items: T[]) {
+		return items[Math.floor(Math.random() * items.length)];
 	}
 </script>
 <style is:global>
