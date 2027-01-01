@@ -1,7 +1,7 @@
 ---
 import MainLayout from "#app/layouts/mainLayout.astro";
 import { resolveLocale, createI18nLink } from "#app/i18n/i18nLink.ts";
-import { badges, ids } from "#app/features/status/achievements.ts";
+import { badgeNames, ids } from "#app/features/status/achievements.ts";
 import { build } from "#app/features/status/build.ts";
 
 let locale = resolveLocale(Astro.currentLocale);
@@ -14,8 +14,10 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 
 <MainLayout {title} description={title}>
 	<main class="mx-auto w-full max-w-2xl px-6 py-14 text-sm">
-		<nav class="flex justify-between">
-			<a href={createI18nLink("/", locale)}>← {status.home}</a>
+		<nav class="flex flex-wrap justify-between gap-2">
+			<a href={createI18nLink("/", locale)}>
+				{locale === "ar" ? "→" : "←"} {status.home}
+			</a>
 			{alternatives(locale).map((language) => (
 				<a lang={language} hreflang={language} href={createI18nLink("/status", language)}>
 					{locales[language].name}
@@ -27,7 +29,7 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 			{fields.map((field) => (
 				<div class="flex justify-between">
 					<dt>{status.fields[field]}</dt>
-					<dd>{build[field]}</dd>
+					<dd dir="ltr">{build[field]}</dd>
 				</div>
 			))}
 			<div class="flex justify-between">
@@ -36,7 +38,7 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 			</div>
 		</dl>
 		<a class="mt-4 block underline" href="/api/status.json">
-			/api/status.json
+			<bdi dir="ltr">/api/status.json</bdi>
 		</a>
 		<section class="mt-12" id="achievements">
 			<h2 class="flex justify-between text-xl font-bold">
@@ -47,7 +49,7 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 				{ids.map((id) => (
 					<li class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 py-4">
 						<div>
-							<strong>{badges[id]}</strong>
+							<strong>{badgeNames(locale)[id]}</strong>
 							<p class="text-xs text-zinc-300">{status.hints[id]}</p>
 						</div>
 						<span id={id + "-date"} class="text-xs text-emerald-300">
@@ -58,6 +60,7 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 			</ul>
 			<form data-failure={status.failure} id="redeem" class="mt-6 flex gap-2">
 				<input
+					dir="auto"
 					required
 					aria-label={status.code}
 					placeholder={status.secret}
@@ -70,7 +73,7 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 	</main>
 </MainLayout>
 <script>
-	import { ids, readProgress, unlock } from "#app/features/status/achievements.ts";
+	import { badgeNames, ids, readProgress, unlock } from "#app/features/status/achievements.ts";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
 	let locale = document.documentElement.lang;
@@ -92,7 +95,13 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 	}
 
 	function renderNetwork() {
-		queryElement("#network", HTMLElement).textContent = navigator.onLine ? "Online" : "Offline";
+		queryElement("#network", HTMLElement).textContent = navigator.onLine
+			? locale === "ar"
+				? "متصل"
+				: "Online"
+			: locale === "ar"
+				? "غير متصل"
+				: "Offline";
 	}
 
 	// Terminal code redemption
@@ -104,7 +113,7 @@ let fields = Object.keys(build) as (keyof typeof build)[];
 		}
 		let failureMessage = form.dataset.failure ?? "";
 		queryElement("#feedback", HTMLElement).textContent = isValid
-			? "✓ Terminally Online"
+			? "✓ " + badgeNames(locale).terminal
 			: failureMessage;
 	};
 

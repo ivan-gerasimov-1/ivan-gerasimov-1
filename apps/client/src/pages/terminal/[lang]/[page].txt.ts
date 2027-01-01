@@ -11,9 +11,14 @@ const HOME_SKILL_LIMIT = 6;
 const STATUS_LABEL_WIDTH = 14;
 
 // Text formatting
-function formatBuildStatus() {
+function formatBuildStatus(lang: TLocale) {
 	return Object.entries(build)
-		.map(([key, value]) => key.padEnd(STATUS_LABEL_WIDTH) + value)
+		.map(
+			([key, value]) =>
+				(lang === "ar" ? statusContent.ar.fields[key as keyof typeof build] : key).padEnd(
+					STATUS_LABEL_WIDTH,
+				) + value,
+		)
 		.join("\n");
 }
 
@@ -34,8 +39,12 @@ function terminalPages(lang: TLocale): Record<TerminalPage, string> {
 
 	return {
 		home: [header, profile.skills.slice(0, HOME_SKILL_LIMIT).join(" · "), help].join("\n\n"),
-		cv: [header, ...jobs, "https://gerasimov.dev" + profile.cv.link].join("\n\n"),
-		status: formatBuildStatus(),
+		cv: [
+			header,
+			...jobs,
+			(lang === "ar" ? profile.cv.label + "\n" : "") + "https://gerasimov.dev" + profile.cv.link,
+		].join("\n\n"),
+		status: formatBuildStatus(lang),
 		help,
 		coffee: formatCoffeeMessage(base, lang),
 	};

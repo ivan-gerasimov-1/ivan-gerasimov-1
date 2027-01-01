@@ -34,7 +34,7 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 					data-component="CompanyCard"
 					aria-controls={company.id}
 					style={{ "--accent": ACCENTS[company.id] }}
-					class="company flex grow basis-[35%] cursor-pointer gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-left text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+3]:col-span-3"
+					class="company flex grow basis-[35%] cursor-pointer gap-8 rounded-[11px] border border-white/6.25 bg-white/[7.14%] px-2.5 py-3 text-start text-xs/none text-zinc-100 transition-colors ease-in-out hover:border-white/12.5 md:col-span-2 md:nth-[-n+3]:col-span-3 rtl:gap-2"
 				>
 					<span data-inspectable class="flex grow flex-col">
 						{company.name}
@@ -49,7 +49,7 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 					aria-labelledby={`${company.id}-title`}
 					class="m-auto max-h-[85dvh] w-[min(36rem,90vw)] rounded-2xl border border-white/15 bg-zinc-900 p-6 text-sm leading-relaxed text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
 				>
-					<form method="dialog" class="float-right">
+					<form method="dialog" class="float-end">
 						<button class="size-8 cursor-pointer text-xl" aria-label={labels.close}>
 							×
 						</button>
@@ -75,15 +75,17 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 					</p>
 					<div data-technical>
 						<p class="my-4">{company.summary}</p>
-						<ul class="list-disc space-y-2 pl-5">
+						<ul class="list-disc space-y-2 ps-5">
 							{company.highlights.map((item) => (
 								<li>{item}</li>
 							))}
 						</ul>
-						<p class="my-4 text-xs opacity-75">{company.skills}</p>
+						<p class="my-4 text-xs opacity-75">
+							<bdi dir="ltr">{company.skills}</bdi>
+						</p>
 					</div>
 					<a class="underline" href={createI18nLink("/cv", locale)}>
-						{labels.fullCv} →
+						{labels.fullCv} {locale === "ar" ? "←" : "→"}
 					</a>
 				</dialog>
 			</>

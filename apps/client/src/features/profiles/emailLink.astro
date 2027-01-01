@@ -11,7 +11,9 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 ---
 
 <div class="group relative flex items-center gap-2">
-	<Link to=`mailto:${email.to}`>{email.label}</Link>
+	<Link to=`mailto:${email.to}`>
+		<bdi dir="ltr">{email.label}</bdi>
+	</Link>
 	<button
 		id="copy-email"
 		data-email={email.to}
@@ -35,7 +37,7 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 	<span
 		id="email-status"
 		role="status"
-		class="absolute right-0 bottom-full text-xs whitespace-nowrap transition-opacity empty:opacity-0"
+		class="absolute end-0 bottom-full text-xs whitespace-nowrap transition-opacity empty:opacity-0"
 		data-ok={labels.copied}
 		data-error={labels.copyManually}
 	></span>

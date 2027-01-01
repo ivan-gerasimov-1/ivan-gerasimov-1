@@ -68,9 +68,9 @@ let current = links.find((link) => link.id === active);
 				lang={language}
 				aria-current={language === locale ? "true" : undefined}
 			>
-				{locales[language].name}
+				<bdi>{locales[language].name}</bdi>
 				{language === locale && (
-					<span class="float-right" aria-hidden="true">
+					<span class="float-end" aria-hidden="true">
 						✓
 					</span>
 				)}

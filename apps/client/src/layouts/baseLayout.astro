@@ -17,7 +17,7 @@ let { title, description, class: className } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -46,7 +46,7 @@ let { title, description, class: className } = Astro.props;
 			id="badge"
 			hidden
 			role="status"
-			class="fixed right-4 bottom-4 z-50 rounded-xl bg-zinc-950 p-4 text-sm text-white shadow-xl print:hidden"
+			class="fixed end-4 bottom-4 z-50 rounded-xl bg-zinc-950 p-4 text-sm text-white shadow-xl print:hidden"
 		>
 			🏆 {labels.achievement} ·{" "}
 			<a class="underline" href={createI18nLink("/status#achievements", locale)}></a>
@@ -55,14 +55,14 @@ let { title, description, class: className } = Astro.props;
 			id="offline"
 			hidden
 			role="status"
-			class="fixed bottom-3 left-3 rounded-lg bg-black p-3 text-sm text-white print:hidden"
+			class="fixed start-3 bottom-3 rounded-lg bg-black p-3 text-sm text-white print:hidden"
 		>
 			{labels.offline}
 		</aside>
 		<script>
 			import { queryElement } from "#app/utils/queryElement.ts";
 
-			import { badges, unlock, type Badge } from "#app/features/status/achievements.ts";
+			import { badgeNames, unlock, type Badge } from "#app/features/status/achievements.ts";
 			import { SECRETS } from "#app/features/eggs/types.ts";
 
 			const BADGE_DURATION_MS = 4500;
@@ -80,7 +80,9 @@ let { title, description, class: className } = Astro.props;
 				if (id === "status" || id === "terminal") {
 					return;
 				}
-				queryElement("a", HTMLAnchorElement, toast).textContent = badges[id];
+				queryElement("a", HTMLAnchorElement, toast).textContent = badgeNames(
+					document.documentElement.lang,
+				)[id];
 				toast.hidden = false;
 				clearTimeout(hideToastTimer);
 				hideToastTimer = window.setTimeout(() => {

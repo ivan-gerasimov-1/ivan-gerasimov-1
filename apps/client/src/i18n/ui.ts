@@ -12,6 +12,17 @@ export const ui = {
 		offline: "You're offline. This site still works. That's my thing.",
 		dependencies: "Dependencies",
 	},
+	ar: {
+		close: "إغلاق",
+		copyEmail: "نسخ عنوان البريد الإلكتروني",
+		changelog: "سجل التغييرات",
+		appearance: "المظهر",
+		copied: "تم النسخ ✓",
+		copyManually: "يرجى النسخ يدويًا",
+		achievement: "إنجاز",
+		offline: "انقطع الاتصال بالإنترنت، لكن الموقع لا يزال يعمل. هذا اختصاصي!",
+		dependencies: "الاعتماديات",
+	},
 	ja: {
 		close: "閉じる",
 		copyEmail: "メールアドレスをコピー",

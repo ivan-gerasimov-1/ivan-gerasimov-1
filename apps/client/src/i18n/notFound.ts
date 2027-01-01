@@ -32,6 +32,18 @@ const contentEn: TContent = {
 };
 
 export const notFound = {
+	ar: {
+		meta: {
+			description: "لم نعثر على الصفحة التي تبحث عنها.",
+			title: "إيفان غيراسيموف | الصفحة غير موجودة",
+		},
+		content: {
+			title: "الصفحة غير موجودة",
+			description: "أنا مكوّن تائه، ولا أجد المكوّن الأب. هل تعيدني إلى الصفحة الرئيسية؟",
+			action: "العودة إلى الرئيسية",
+			copyright: `© إيفان غيراسيموف، ${new Date().getFullYear()}`,
+		},
+	},
 	ja: {
 		meta: {
 			description: "お探しのページが見つかりませんでした。",

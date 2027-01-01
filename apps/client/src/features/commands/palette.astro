@@ -15,7 +15,7 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 	class="m-auto w-[min(28rem,92vw)] rounded-2xl border border-white/15 bg-zinc-900 p-3 text-sm text-zinc-100 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
 >
 	<form method="dialog" class="flex border-b border-current/20 pb-2">
-		<input autofocus class="min-w-0 grow px-3" aria-label={title} placeholder={search} />
+		<input dir="auto" autofocus class="min-w-0 grow px-3" aria-label={title} placeholder={search} />
 		<button class="size-8 cursor-pointer" aria-label={labels.close}>
 			×
 		</button>
@@ -34,7 +34,7 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 	.actions > :global([data-command]:not([hidden])) {
 		display: block;
 		width: 100%;
-		text-align: left;
+		text-align: start;
 		padding: 0.75rem;
 		cursor: pointer;
 		border-radius: 0.5rem;

@@ -11,6 +11,20 @@ export const badges = {
 	terminal: "Terminally Online",
 } as const;
 
+const arabicBadges = {
+	status: "فحص الموقع",
+	cv: "الأوراق الرسمية",
+	changelog: "ملاحظات الإصدار",
+	mom: "الآن فهمت!",
+	inspect: "خلف الكواليس",
+	theme: "على ذوقك",
+	offline: "لا إنترنت؟ لا مشكلة!",
+	eggs: "صيّاد المفاجآت",
+	terminal: "متصل دائمًا عبر الطرفية",
+} satisfies Record<keyof typeof badges, string>;
+export function badgeNames(locale: string) {
+	return locale === "ar" ? arabicBadges : badges;
+}
 export type Badge = keyof typeof badges;
 export const ids = Object.keys(badges) as Badge[];
 

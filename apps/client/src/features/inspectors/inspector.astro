@@ -1,29 +1,30 @@
 ---
 import { labelsByLocale } from "./content.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
-let labels = labelsByLocale[resolveLocale(Astro.currentLocale)];
+let locale = resolveLocale(Astro.currentLocale);
+let labels = labelsByLocale[locale];
 ---
 
 <div id="inspector" hidden aria-hidden="true">
 	<div id="bounds"></div>
-	<pre></pre>
+	<pre dir="ltr"></pre>
 </div>
 <select
 	hidden
 	id="layer"
 	aria-label={labels.layer}
-	class="fixed top-3 left-3 z-50 rounded bg-cyan-200 p-2 text-sm text-black"
+	class="fixed start-3 top-3 z-50 rounded bg-cyan-200 p-2 text-sm text-black"
 >
 	<option value="css">CSS</option>
 	<option value="html">HTML</option>
-	<option value="components">Components</option>
-	<option value="accessibility">Accessibility</option>
-	<option value="performance">Performance</option>
+	<option value="components">{locale === "ar" ? "المكوّنات" : "Components"}</option>
+	<option value="accessibility">{locale === "ar" ? "إمكانية الوصول" : "Accessibility"}</option>
+	<option value="performance">{locale === "ar" ? "الأداء" : "Performance"}</option>
 </select>
 <button
 	hidden
 	id="exit-inspector"
-	class="fixed top-3 right-3 z-50 cursor-pointer rounded bg-cyan-200 px-3 py-2 text-xs text-black"
+	class="fixed end-3 top-3 z-50 cursor-pointer rounded bg-cyan-200 px-3 py-2 text-xs text-black"
 >
 	{labels.exit} · Esc
 </button>

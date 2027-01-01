@@ -6,7 +6,7 @@ let { facts } = Astro.props;
 let labels = labelsByLocale[resolveLocale(Astro.currentLocale)];
 ---
 
-<button hidden id="restore-view" class="fixed top-3 right-3 z-50 rounded bg-black p-3 text-white">
+<button hidden id="restore-view" class="fixed end-3 top-3 z-50 rounded bg-black p-3 text-white">
 	{labels.restore} · Esc
 </button>
 <dialog

@@ -7,6 +7,7 @@ export const languageLabels = {
 	fr: { title: "Choisir une langue", search: "Rechercher une langue…" },
 	ja: { title: "言語を選択", search: "言語を検索…" },
 	ru: { title: "Выбрать язык", search: "Найти язык…" },
+	ar: { title: "اختر اللغة", search: "ابحث عن لغة…" },
 	sr: { title: "Изабери језик", search: "Пронађи језик…" },
 } satisfies Record<TLocale, { title: string; search: string }>;
 
@@ -15,6 +16,7 @@ export const links = [
 		id: "home",
 		url: "/",
 		label: {
+			ar: "الرئيسية",
 			en: "Home",
 			de: "Startseite",
 			es: "Inicio",
@@ -28,6 +30,7 @@ export const links = [
 		id: "cv",
 		url: "/cv",
 		label: {
+			ar: "السيرة الذاتية",
 			en: "CV",
 			de: "Lebenslauf",
 			es: "CV",

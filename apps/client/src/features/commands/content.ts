@@ -10,6 +10,15 @@ export const labelsByLocale = {
 		noMatches: "No matches",
 		copyFailed: "Copy failed",
 	},
+	ar: {
+		commands: "الأوامر",
+		search: "ابحث عن أمر…",
+		viewJson: "عرض بصيغة JSON",
+		production: "تفعيل وضع الإنتاج",
+		developerMode: "وضع المطوّر",
+		noMatches: "لا توجد نتائج مطابقة",
+		copyFailed: "تعذّر النسخ",
+	},
 	ja: {
 		commands: "コマンド",
 		search: "コマンドを検索…",

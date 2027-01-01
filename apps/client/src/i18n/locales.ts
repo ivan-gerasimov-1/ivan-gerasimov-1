@@ -6,6 +6,7 @@ export const locales = {
 	ja: { name: "日本語", ogLocale: "ja_JP" },
 	sr: { name: "Српски", ogLocale: "sr_RS" },
 	ru: { name: "Русский", ogLocale: "ru_RU" },
+	ar: { name: "العربية", ogLocale: "ar_SA" },
 } as const;
 
 export type TLocale = keyof typeof locales;

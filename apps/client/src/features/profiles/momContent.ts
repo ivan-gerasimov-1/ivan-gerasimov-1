@@ -8,6 +8,13 @@ export const momContent = {
 			"I make programs that work on the internet. Sometimes they even work without it. After ten years I’ve also learned how to help other programmers. Pick a company and I’ll tell you about it.",
 		cv: "Résumé for Aunt Lena",
 	},
+	ar: {
+		command: "تشغيل وضع «ماما» أو إيقافه",
+		role: "مبرمج. نعم، ما زلت أمام الكمبيوتر.",
+		description:
+			"أصنع برامج تعمل على الإنترنت، وأحيانًا تعمل حتى من دونه! وبعد عشر سنوات، تعلّمت أيضًا كيف أساعد مبرمجين آخرين. اختاري شركة وسأحكي لكِ عن عملي فيها.",
+		cv: "السيرة الذاتية للخالة لينا (بالإنجليزية)",
+	},
 	ja: {
 		command: "お母さんモードを切り替える",
 		role: "プログラマーだよ。うん、今もパソコンの前。",

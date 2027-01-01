@@ -17,7 +17,7 @@ export function formattedExperiences(locale: TLocale) {
 
 		return {
 			...jobSummary(job),
-			company: job.name + ", " + job.country,
+			company: job.name + (locale === "ar" ? "، " : ", ") + job.country,
 			years: formatMonthYear(start) + " — " + endLabel,
 			description: job.description,
 			additional: job.additional,

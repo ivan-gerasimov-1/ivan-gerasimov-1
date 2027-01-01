@@ -26,7 +26,7 @@ let { class: className, spacing = "medium", title, items = [] } = Astro.props;
 	{items.map(async (item) => (
 		<li
 			class:list={[
-				"relative leading-[1.33] before:absolute before:top-[0.035rem] before:-left-2.5 before:content-['•']",
+				"relative leading-[1.33] before:absolute before:-start-2.5 before:top-[0.035rem] before:content-['•']",
 				ESpacing[spacing],
 			]}
 			set:html={await Astro.slots.render("default", [item])}
