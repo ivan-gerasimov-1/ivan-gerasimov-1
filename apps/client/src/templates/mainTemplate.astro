@@ -14,7 +14,8 @@ import CompanyTimeline from "#app/features/experiences/companyTimeline.astro";
 import EmailLink from "#app/features/profiles/emailLink.astro";
 import type { TProfile } from "#app/features/profiles/types.ts";
 
-import { formattedExperiences } from "#app/features/experiences/formatExperience.ts";
+import { experiences, experienceFacts } from "#app/features/experiences/experiences.ts";
+import { timelineCompanies } from "#app/features/experiences/timeline.ts";
 import { resolveLocale } from "#app/i18n/i18nLink.ts";
 import Eggs from "#app/features/eggs/eggs.astro";
 import Inspector from "#app/features/inspectors/inspector.astro";
@@ -24,8 +25,9 @@ type Props = TProfile;
 
 let { name, role, description, email, cv, socialLinks } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
-let companies = formattedExperiences(locale);
-let facts = companies.flatMap(({ highlights }) => highlights);
+let jobs = experiences(locale);
+let companies = timelineCompanies(jobs, locale);
+let facts = experienceFacts(jobs);
 let labels = labelsByLocale[locale];
 let commands = [
 	{ id: EMainCommand.Theme, label: ui[locale].appearance },
@@ -97,6 +99,20 @@ let links = [
 <Eggs {facts} />
 <Inspector />
 <Themes />
+<style is:global>
+	body:has(#postcardAndTag[open], #efResearch[open]) #portrait {
+		filter: sepia(0.8);
+	}
+	body:has(#arm[open]) #portrait {
+		filter: grayscale(1);
+	}
+	body.matrix #portrait {
+		filter: grayscale(1) sepia(1) hue-rotate(75deg) saturate(4);
+	}
+	body.matrix [data-ambient] {
+		opacity: 0;
+	}
+</style>
 <script>
 	import { EMainCommand } from "./mainCommands.ts";
 	import { initializeThemes } from "#app/features/themes/initializeThemes.ts";

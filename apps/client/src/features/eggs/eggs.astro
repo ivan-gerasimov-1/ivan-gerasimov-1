@@ -15,7 +15,7 @@ let labels = labelsByLocale[resolveLocale(Astro.currentLocale)];
 	class="m-auto max-w-sm rounded-xl bg-zinc-900 p-6 text-zinc-100 backdrop:bg-black/60"
 >
 	{facts.map((fact) => (
-		<template>{fact}</template>
+		<span hidden data-fact={fact}></span>
 	))}
 	<p></p>
 	<form method="dialog">
@@ -30,9 +30,6 @@ let labels = labelsByLocale[resolveLocale(Astro.currentLocale)];
 		--color-zinc-300: #80ff96;
 		font-family: monospace;
 	}
-	body.matrix .ambient {
-		opacity: 0;
-	}
 	body.matrix::before {
 		content: "";
 		position: fixed;
@@ -40,9 +37,6 @@ let labels = labelsByLocale[resolveLocale(Astro.currentLocale)];
 		pointer-events: none;
 		background: repeating-linear-gradient(transparent 0 3px, #12fe681a 3px 4px);
 		z-index: 40;
-	}
-	body.matrix #portrait {
-		filter: grayscale(1) sepia(1) hue-rotate(75deg) saturate(4);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		body.matrix::before {

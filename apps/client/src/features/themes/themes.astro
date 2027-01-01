@@ -40,8 +40,8 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 <style is:global>
 	@media (prefers-reduced-motion: no-preference) {
 		body,
-		body .ambient,
-		body :is(main, footer, h1, .company) {
+		body [data-ambient],
+		body :is(main, footer, h1, [data-company-card]) {
 			transition-property: background-color, color, filter, opacity, border-color, translate;
 			transition-duration: 0.45s, 0.45s, 0.8s, 0.8s, 0.2s, 2s;
 		}
@@ -49,7 +49,7 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 	body[data-theme="Prism"] {
 		background: linear-gradient(135deg, #210a42, #073855, #44204e);
 	}
-	body[data-theme="Prism"] .ambient {
+	body[data-theme="Prism"] [data-ambient] {
 		opacity: 0.25;
 	}
 	body[data-theme="Prism"] h1 {
@@ -59,19 +59,19 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 	body[data-theme="Graphite"] {
 		background-color: #36383c;
 	}
-	body[data-theme="Graphite"] .ambient {
+	body[data-theme="Graphite"] [data-ambient] {
 		filter: grayscale(1) blur(6px);
 	}
 	body[data-theme="Aurora"] {
 		background-color: #123841;
 	}
-	body[data-theme="Aurora"] .ambient {
+	body[data-theme="Aurora"] [data-ambient] {
 		filter: hue-rotate(150deg) saturate(2) blur(6px);
 	}
 	body[data-theme="Ember"] {
 		background-color: #45211d;
 	}
-	body[data-theme="Ember"] .ambient {
+	body[data-theme="Ember"] [data-ambient] {
 		filter: sepia(0.65) saturate(2) blur(6px);
 	}
 	body[data-theme="Paper"] {
@@ -80,11 +80,11 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 		--color-zinc-300: #443c32;
 		--color-zinc-900: #fffaf1;
 	}
-	body[data-theme="Paper"] .ambient {
+	body[data-theme="Paper"] [data-ambient] {
 		opacity: 0.09;
 		filter: grayscale(1) blur(6px);
 	}
-	body[data-theme="Paper"] .company:not(:hover, :focus-visible) {
+	body[data-theme="Paper"] [data-company-card]:not(:hover, :focus-visible) {
 		background: #4337210d;
 		border-color: #43372125;
 	}
@@ -94,7 +94,7 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 		--color-zinc-300: #74e590;
 		--color-zinc-900: #061209;
 	}
-	body[data-theme="Terminal"] .ambient {
+	body[data-theme="Terminal"] [data-ambient] {
 		opacity: 0;
 	}
 	body[data-theme="Terminal"] h1 {

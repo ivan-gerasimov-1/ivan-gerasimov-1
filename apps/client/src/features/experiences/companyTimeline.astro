@@ -3,10 +3,10 @@ import { labelsByLocale } from "./content.ts";
 import { ui } from "#app/i18n/ui.ts";
 import Icon from "#app/components/icon/icon.astro";
 
-import type { formattedExperiences } from "./formatExperience.ts";
+import type { timelineCompanies } from "./timeline.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 
-type Props = { companies: ReturnType<typeof formattedExperiences> };
+type Props = { companies: ReturnType<typeof timelineCompanies> };
 
 const ACCENTS = {
 	fundraiseUp: "#ff853d",
@@ -143,12 +143,6 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 		background: #182036db;
 		backdrop-filter: blur(18px);
 		color: white;
-	}
-	:global(body:has(#postcardAndTag[open], #efResearch[open]) #portrait) {
-		filter: sepia(0.8);
-	}
-	:global(body:has(#arm[open]) #portrait) {
-		filter: grayscale(1);
 	}
 </style>
 <script>

@@ -5,6 +5,7 @@ import background from "#app/assets/background.jpg";
 ---
 
 <Image
+	data-ambient
 	class="ambient size-full object-cover mix-blend-overlay"
 	src={background}
 	alt=""
@@ -38,7 +39,7 @@ import background from "#app/assets/background.jpg";
 
 	const HOUR_MS = 3_600_000;
 
-	let image = queryElement(".ambient", HTMLImageElement);
+	let image = queryElement("[data-ambient]", HTMLImageElement);
 	let motion = matchMedia("(prefers-reduced-motion: no-preference)");
 
 	updateTemperature();

@@ -4,14 +4,14 @@ import { type createDiscoveries, pick } from "./discoveries.ts";
 
 export function initializeEggs(
 	discoveries: ReturnType<typeof createDiscoveries>,
-	unlockPrism: () => void,
+	onComplete: () => void,
 ) {
 	let restore = queryElement("#restore-view", HTMLButtonElement);
 	let discovery = queryElement("#discovery", HTMLDialogElement);
 	let message = queryElement("p", HTMLParagraphElement, discovery);
 	let facts = Array.from(
-		discovery.querySelectorAll("template"),
-		(item) => item.content.textContent,
+		discovery.querySelectorAll<HTMLElement>("[data-fact]"),
+		(item) => item.dataset.fact,
 	);
 	let disabled: StyleSheet[] = [];
 
@@ -37,7 +37,7 @@ export function initializeEggs(
 		}
 
 		if (unlocked) {
-			unlockPrism();
+			onComplete();
 			text += discovery.dataset.unlocked ?? "";
 		}
 		if (!text) return;
