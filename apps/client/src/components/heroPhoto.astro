@@ -19,27 +19,205 @@ type Props = { alt: string };
 			backgroundImage: `url(${placeholder})`,
 		}}
 	/>
+	<span class="reflections" aria-hidden="true"></span>
 </div>
 <style>
 	#portrait {
-		background: repeating-conic-gradient(
-			from var(--angle, -45deg),
-			#fff9,
-			#fff2 28deg,
-			#8882 90deg,
-			#fff2 152deg,
-			#fff9 180deg
-		);
+		--light-x: -0.45;
+		--light-y: -0.6;
+		position: relative;
+		isolation: isolate;
+	}
+
+	#portrait img {
+		box-shadow:
+			0 3px 6px #0003,
+			calc(-8px * var(--light-x)) calc(5px - 8px * var(--light-y)) 24px -6px #0007;
+	}
+
+	#portrait::before,
+	#portrait::after,
+	.reflections {
+		content: "";
+		position: absolute;
+		inset: 5px;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		#portrait img,
+		#portrait::after,
+		.reflections {
+			translate: var(--shift-x, 0px) var(--shift-y, 0px);
+		}
+
+		#portrait img {
+			transition: box-shadow 360ms ease-out;
+		}
+
+		#portrait::before {
+			transition: transform 240ms ease-out;
+		}
+
+		#portrait::after {
+			transition: box-shadow 150ms ease-out;
+		}
+
+		.reflections {
+			transition: background-position 180ms ease-out;
+		}
+	}
+
+	#portrait::before {
+		z-index: -1;
+		background: #cce3ff4d;
+		filter: blur(16px);
+		transform: translate(calc(16% * var(--light-x)), calc(16% * var(--light-y)));
+	}
+
+	.reflections {
+		mask-image: radial-gradient(closest-side, transparent 42%, black 82%);
+		background-image:
+			radial-gradient(ellipse 30% 23%, #ffffff70, #ffffff26 55%, transparent),
+			radial-gradient(circle closest-side, #ffdeb866, #ffd8aa20 25%, transparent 43%);
+		background-size: 200% 200%;
+		background-repeat: no-repeat;
+		background-position:
+			calc(50% - 50% * var(--light-x)) calc(50% - 50% * var(--light-y)),
+			calc(50% + 50% * var(--light-x)) calc(50% + 50% * var(--light-y));
+	}
+
+	#portrait::after {
+		box-shadow:
+			calc(1.25px * var(--light-x)) calc(1.25px * var(--light-y)) 0 #ffffffcf,
+			0 0 0 1px #ffffff24,
+			inset calc(-5px * var(--light-x)) calc(-5px * var(--light-y)) 10px -3px #fff6,
+			inset calc(7px * var(--light-x)) calc(7px * var(--light-y)) 14px -4px #0003;
 	}
 </style>
 <script>
 	const photo = document.querySelector<HTMLElement>("#portrait")!;
-	const enabled = matchMedia("(prefers-reduced-motion: no-preference) and (any-hover: hover)");
-	window.addEventListener("pointermove", (event) => {
-		if (!enabled.matches || event.pointerType !== "mouse") return;
+	const motion = matchMedia("(prefers-reduced-motion: no-preference) and (any-hover: hover)");
+	const MAX_SHIFT_PX = 3.5;
+	const REACH_RADII = 5;
+	const REST_LIGHT = { x: -0.45, y: -0.6 };
+
+	// Spring simulation
+	const STIFFNESS = 400;
+	const DAMPING = 15;
+	const MAX_FRAME_SECONDS = 0.032;
+	const STEPS_PER_SECOND = 240;
+	const REST_DISTANCE = 0.01;
+	const REST_SPEED = 0.1;
+
+	function createSpring(property: string) {
+		return { property, position: 0, velocity: 0, target: 0 };
+	}
+
+	const horizontal = createSpring("--shift-x");
+	const vertical = createSpring("--shift-y");
+	const springs = [horizontal, vertical];
+	let frame = 0;
+	let lastTime = 0;
+
+	function advanceSpring(spring: typeof horizontal, steps: number, step: number) {
+		for (let index = 0; index < steps; index++) {
+			const force = STIFFNESS * (spring.target - spring.position) - DAMPING * spring.velocity;
+			spring.velocity += force * step;
+			spring.position += spring.velocity * step;
+		}
+
+		const isAtRest =
+			Math.abs(spring.position - spring.target) < REST_DISTANCE &&
+			Math.abs(spring.velocity) < REST_SPEED;
+		if (isAtRest) {
+			spring.position = spring.target;
+			spring.velocity = 0;
+		}
+		return isAtRest;
+	}
+
+	function animate(time: number) {
+		const elapsed = Math.min(MAX_FRAME_SECONDS, Math.max(0, time - lastTime) / 1000);
+		lastTime = time;
+		const steps = Math.ceil(elapsed * STEPS_PER_SECOND) || 1;
+		let isMoving = false;
+
+		for (const spring of springs) {
+			if (!advanceSpring(spring, steps, elapsed / steps)) {
+				isMoving = true;
+			}
+			photo.style.setProperty(spring.property, `${spring.position}px`);
+		}
+
+		frame = isMoving ? requestAnimationFrame(animate) : 0;
+	}
+
+	/** Snap only the destination so the photo settles sharply without stepping during motion. */
+	function moveTo(offsetX: number, offsetY: number) {
+		const ratio = window.devicePixelRatio;
+		const targetX = Math.round(offsetX * ratio) / ratio;
+		const targetY = Math.round(offsetY * ratio) / ratio;
+		if (horizontal.target === targetX && vertical.target === targetY) {
+			return;
+		}
+
+		horizontal.target = targetX;
+		vertical.target = targetY;
+		if (!frame) {
+			lastTime = performance.now();
+			frame = requestAnimationFrame(animate);
+		}
+	}
+
+	// Portrait interaction
+	function resetPortrait() {
+		photo.style.removeProperty("--light-x");
+		photo.style.removeProperty("--light-y");
+		if (motion.matches) {
+			moveTo(0, 0);
+			return;
+		}
+
+		cancelAnimationFrame(frame);
+		frame = 0;
+		for (const spring of springs) {
+			spring.position = 0;
+			spring.velocity = 0;
+			spring.target = 0;
+			photo.style.removeProperty(spring.property);
+		}
+	}
+
+	function followPointer(event: PointerEvent) {
+		if (!motion.matches || event.pointerType !== "mouse") {
+			return;
+		}
+
 		const rect = photo.getBoundingClientRect();
-		const x = event.clientX - rect.left - rect.width / 2;
-		const y = event.clientY - rect.top - rect.height / 2;
-		photo.style.setProperty("--angle", `${Math.atan2(x, -y)}rad`);
-	});
+		const radius = rect.width / 2;
+		const offsetX = event.clientX - rect.left - radius;
+		const offsetY = event.clientY - rect.top - rect.height / 2;
+		const distance = Math.hypot(offsetX, offsetY);
+		if (!radius || distance >= REACH_RADII * radius) {
+			resetPortrait();
+			return;
+		}
+
+		const scale = Math.max(radius, distance);
+		const fade = Math.max(0, (distance / radius - 1) / (REACH_RADII - 1));
+		const shift = (MAX_SHIFT_PX * (1 - fade)) / scale;
+		moveTo(offsetX * shift, offsetY * shift);
+
+		const lightX = (offsetX / scale) * (1 - fade) + REST_LIGHT.x * fade;
+		const lightY = (offsetY / scale) * (1 - fade) + REST_LIGHT.y * fade;
+		photo.style.setProperty("--light-x", String(lightX));
+		photo.style.setProperty("--light-y", String(lightY));
+	}
+
+	motion.addEventListener("change", resetPortrait);
+	document.documentElement.addEventListener("pointerleave", resetPortrait);
+	window.addEventListener("blur", resetPortrait);
+	window.addEventListener("pointermove", followPointer);
 </script>
