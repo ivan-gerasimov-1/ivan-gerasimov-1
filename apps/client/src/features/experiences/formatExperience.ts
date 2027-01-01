@@ -14,6 +14,7 @@ export function formattedExperiences(locale: TLocale) {
 		return {
 			id,
 			name: shortName ?? name,
+			highlights: details.achievements?.slice(0, 3) ?? [],
 			startYear: start[0],
 			shortYears: start[0] + "—" + (end?.[0] ?? shortPresent),
 			company: name + ", " + country,

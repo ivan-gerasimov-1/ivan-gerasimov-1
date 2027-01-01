@@ -1,9 +1,9 @@
 import { queryElement } from "#app/utils/queryElement.ts";
 
 import { matchesCommand, nextCommand } from "./commands.ts";
-import type { TActions } from "./types.ts";
+import type { TCommandHandler } from "./types.ts";
 
-export function initializeCommands({ openThemes, toggleInspector, commands, reset }: TActions) {
+export function initializeCommands(commands: TCommandHandler[]) {
 	let launcher = queryElement("#launcher", HTMLButtonElement);
 	let palette = queryElement("#commands", HTMLDialogElement);
 	let form = queryElement("form", HTMLFormElement, palette);
@@ -47,18 +47,6 @@ export function initializeCommands({ openThemes, toggleInspector, commands, rese
 	});
 	for (let link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
 
-	queryElement("#theme-command", HTMLButtonElement, palette).onclick = () => {
-		palette.close();
-		openThemes();
-	};
-	queryElement("#inspect-command", HTMLButtonElement, palette).onclick = () => {
-		palette.close();
-		toggleInspector();
-	};
-	queryElement("#reset-command", HTMLButtonElement, palette).onclick = () => {
-		palette.close();
-		reset();
-	};
 	for (let button of actions) {
 		let command = commands.find(({ id }) => id === button.dataset.action);
 		if (!command) continue;

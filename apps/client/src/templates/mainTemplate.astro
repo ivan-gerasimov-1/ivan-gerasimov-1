@@ -1,4 +1,7 @@
 ---
+import { EMainCommand } from "./mainCommands.ts";
+import { labelsByLocale } from "#app/features/commands/content.ts";
+import { ui } from "#app/i18n/ui.ts";
 import { eggActions } from "#app/features/eggs/actions.ts";
 import Commands from "#app/features/commands/commands.astro";
 import Divider from "#app/components/divider.astro";
@@ -22,7 +25,18 @@ type Props = TProfile;
 let { name, role, description, email, cv, socialLinks } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
 let companies = formattedExperiences(locale);
-let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ?? []);
+let facts = companies.flatMap(({ highlights }) => highlights);
+let labels = labelsByLocale[locale];
+let commands = [
+	{ id: EMainCommand.Theme, label: ui[locale].appearance },
+	...eggActions(locale),
+	{ id: EMainCommand.Reset, label: labels.production },
+	{ id: EMainCommand.Inspect, label: labels.developerMode + " · ~" },
+];
+let links = [
+	{ link: socialLinks.github.link, label: "GitHub" },
+	{ link: socialLinks.linkedin.link, label: "LinkedIn" },
+];
 ---
 
 <header class="sticky top-0 mx-auto">
@@ -75,7 +89,7 @@ let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ??
 			</Link>
 		</div>
 
-		<Commands commands={eggActions(locale)} {cv} {email} {socialLinks} />
+		<Commands {commands} download={cv} email={email.to} {links} />
 		<EmailLink {email} />
 	</div>
 </footer>
@@ -84,6 +98,7 @@ let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ??
 <Inspector />
 <Themes />
 <script>
+	import { EMainCommand } from "./mainCommands.ts";
 	import { initializeThemes } from "#app/features/themes/initializeThemes.ts";
 	import { initializeCommands } from "#app/features/commands/initializeCommands.ts";
 	import { registerConsoleCommands } from "#app/features/commands/consoleCommands.ts";
@@ -101,17 +116,16 @@ let facts = companies.flatMap(({ achievements }) => achievements?.slice(0, 3) ??
 	let eggs = initializeEggs(discoveries, themes.unlockPrism);
 	let inspector = initializeInspector();
 	registerConsoleCommands(themes.selectByName, MATRIX_KEYWORD);
-	initializeCommands({
-		openThemes: themes.open,
-		toggleInspector: inspector.toggle,
-		commands: EGG_ACTIONS.map((id) => ({
-			id,
-			execute: () => eggs.run(id),
-		})),
-		reset() {
-			themes.reset();
-			eggs.reset();
-			inspector.close();
-		},
-	});
+	initializeCommands([
+		{ id: EMainCommand.Theme, execute: themes.open },
+		...EGG_ACTIONS.map((id) => ({ id, execute: () => eggs.run(id) })),
+		{ id: EMainCommand.Reset, execute: reset },
+		{ id: EMainCommand.Inspect, execute: inspector.toggle },
+	]);
+
+	function reset() {
+		themes.reset();
+		eggs.reset();
+		inspector.close();
+	}
 </script>

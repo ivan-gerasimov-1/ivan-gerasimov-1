@@ -2,13 +2,17 @@
 import { labelsByLocale } from "./content.ts";
 import { ELocale } from "#app/i18n/types.ts";
 import { ui } from "#app/i18n/ui.ts";
-import type { TProfile } from "#app/features/profiles/types.ts";
 import { createI18nLink, resolveLocale } from "#app/i18n/i18nLink.ts";
 
 import type { TCommand } from "./types.ts";
-type Props = Pick<TProfile, "email" | "cv" | "socialLinks"> & { commands: TCommand[] };
+type Props = {
+	download: { link: string; label: string };
+	email: string;
+	links: { link: string; label: string }[];
+	commands: TCommand[];
+};
 
-let { email, cv, socialLinks, commands } = Astro.props;
+let { download, email, links, commands } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
 let alternate = locale === ELocale.Russian ? ELocale.English : ELocale.Russian;
 
@@ -36,18 +40,17 @@ let title = labels.commands;
 		</button>
 	</form>
 	<div id="actions">
-		<a data-command href={cv.link} download>
-			{cv.label}
+		<a data-command href={download.link} download>
+			{download.label}
 		</a>
-		<button data-command data-copy={email.to}>
+		<button data-command data-copy={email}>
 			{labels.copyEmail}
 		</button>
-		<a data-command href={socialLinks.github.link}>
-			GitHub ↗
-		</a>
-		<a data-command href={socialLinks.linkedin.link}>
-			LinkedIn ↗
-		</a>
+		{links.map(({ link, label }) => (
+			<a data-command href={link}>
+				{label} ↗
+			</a>
+		))}
 		<a data-command href={createI18nLink("/", alternate)}>
 			{ui[alternate].language}
 		</a>
@@ -57,20 +60,11 @@ let title = labels.commands;
 		<a data-command href="/api/me.json">
 			{labels.viewJson}
 		</a>
-		<button data-command id="theme-command">
-			{labels.appearance}
-		</button>
 		{commands.map(({ id, label, keyword }) => (
 			<button data-command data-action={id} data-keyword={keyword} hidden={keyword !== undefined}>
 				{label}
 			</button>
 		))}
-		<button data-command id="reset-command">
-			{labels.production}
-		</button>
-		<button data-command id="inspect-command">
-			{labels.developerMode} · ~
-		</button>
 	</div>
 	<p
 		role="status"
