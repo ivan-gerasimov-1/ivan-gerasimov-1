@@ -1,5 +1,5 @@
 ---
-const { class: className } = Astro.props;
+let { class: className } = Astro.props;
 ---
 
 <hr class:list={["h-px w-full rounded-xs border-0 bg-zinc-100 opacity-25", className]} />

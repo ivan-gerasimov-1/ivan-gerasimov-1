@@ -127,7 +127,7 @@ let title = ru ? "Команды" : "Commands";
 			(visible[next] ?? input).focus();
 		}
 	});
-	for (const link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
+	for (let link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
 
 	copy.onclick = async () => {
 		let email = copy.dataset.copy;

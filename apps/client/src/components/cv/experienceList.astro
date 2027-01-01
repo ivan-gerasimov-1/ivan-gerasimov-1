@@ -8,9 +8,9 @@ type Props = {
 	items: TExperience[];
 };
 
-const { items } = Astro.props;
-const locale = resolveLocale(Astro.currentLocale);
-const achievementsTitle = locale === "ru" ? "Основные достижения:" : "Key Achievements:";
+let { items } = Astro.props;
+let locale = resolveLocale(Astro.currentLocale);
+let achievementsTitle = locale === "ru" ? "Основные достижения:" : "Key Achievements:";
 ---
 
 <div class="mt-4 flex flex-col gap-6">

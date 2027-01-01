@@ -16,7 +16,7 @@ type Props = {
 	sectionTitle: TSectionTitle;
 };
 
-const { content, sectionTitle } = Astro.props;
+let { content, sectionTitle } = Astro.props;
 ---
 
 <header class="sticky top-0 z-1 mx-auto print:hidden">

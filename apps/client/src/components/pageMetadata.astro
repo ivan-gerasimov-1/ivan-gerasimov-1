@@ -7,17 +7,17 @@ import { content as ru } from "#app/i18n/main/ru/main.ts";
 import type { TPageMeta } from "#app/i18n/types.ts";
 
 type Props = TPageMeta;
-const { title, description } = Astro.props;
-const locale = resolveLocale(Astro.currentLocale);
-const path = Astro.url.pathname.replace(/^\/ru(?=\/|$)/, "").replace(/\/$/, "") || "/";
-const urls = {
+let { title, description } = Astro.props;
+let locale = resolveLocale(Astro.currentLocale);
+let path = Astro.url.pathname.replace(/^\/ru(?=\/|$)/, "").replace(/\/$/, "") || "/";
+let urls = {
 	en: new URL(createI18nLink(path, "en"), Astro.site).href,
 	ru: new URL(createI18nLink(path, "ru"), Astro.site).href,
 };
-const profile = locale === "ru" ? ru : en;
-const image = await getImage({ src: portrait, width: 600, height: 600, format: "jpg" });
-const imageUrl = new URL(image.src, Astro.site).href;
-const person = {
+let profile = locale === "ru" ? ru : en;
+let image = await getImage({ src: portrait, width: 600, height: 600, format: "jpg" });
+let imageUrl = new URL(image.src, Astro.site).href;
+let person = {
 	"@context": "https://schema.org",
 	"@type": "Person",
 	name: profile.name,

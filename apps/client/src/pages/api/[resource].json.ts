@@ -1,4 +1,4 @@
-import type { APIRoute } from "astro";
+import type { APIContext } from "astro";
 import { content } from "#app/i18n/cv/en/cv.ts";
 
 const { name, occupation, location, skills, employmentHistory, contacts, links } = content;
@@ -16,4 +16,6 @@ export function getStaticPaths() {
 	}));
 }
 
-export const GET: APIRoute = ({ props }) => Response.json(props.data);
+export function GET({ props }: APIContext) {
+	return Response.json(props.data);
+}

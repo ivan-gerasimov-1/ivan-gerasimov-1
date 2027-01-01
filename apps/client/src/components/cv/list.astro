@@ -8,7 +8,7 @@ type Props<T = unknown> = {
 	spacing?: "small" | "medium";
 };
 
-const { class: className, spacing = "medium", title, items = [] } = Astro.props;
+let { class: className, spacing = "medium", title, items = [] } = Astro.props;
 ---
 
 <ul class={className}>

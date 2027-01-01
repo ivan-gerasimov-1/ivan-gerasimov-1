@@ -10,8 +10,8 @@ type Props = TPageMeta & {
 	class?: string;
 };
 
-const locale = resolveLocale(Astro.currentLocale);
-const { title, description, class: className } = Astro.props;
+let locale = resolveLocale(Astro.currentLocale);
+let { title, description, class: className } = Astro.props;
 ---
 
 <!doctype html>

@@ -7,21 +7,10 @@ type Props = {
 	target?: string;
 };
 
-const { class: className, to, download, target } = Astro.props;
+let { class: className, to, download, target } = Astro.props;
 
-const downloadAttr = getDownloadAttr(download);
-
-function getDownloadAttr(download?: boolean | string) {
-	if (typeof download === "string") {
-		return download;
-	}
-
-	if (!download) {
-		return undefined;
-	}
-
-	return "";
-}
+let downloadAttr = typeof download === "string" ? download : undefined;
+if (download === true) downloadAttr = "";
 ---
 
 <a

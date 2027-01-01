@@ -3,7 +3,7 @@ type Props = {
 	items: string[];
 };
 
-const { items } = Astro.props;
+let { items } = Astro.props;
 ---
 
 {items.length > 0 && (

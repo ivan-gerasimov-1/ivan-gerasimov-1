@@ -4,7 +4,7 @@ type Props = {
 	url: string;
 };
 
-const { class: className, url } = Astro.props;
+let { class: className, url } = Astro.props;
 ---
 
 <a class:list={["transition-colors ease-[ease] hover:text-resume-link", className]} href={url}>

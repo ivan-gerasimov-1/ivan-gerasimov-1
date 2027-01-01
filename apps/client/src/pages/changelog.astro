@@ -3,9 +3,9 @@ import MainLayout from "#app/layouts/mainLayout.astro";
 import { content as en } from "#app/i18n/cv/en/cv.ts";
 import { content as ru } from "#app/i18n/cv/ru/cv.ts";
 import { content } from "#app/i18n/main/en/main.ts";
-const russian = Astro.currentLocale === "ru";
-const cv = russian ? ru : en;
-const title = russian ? "История изменений" : "Changelog";
+let russian = Astro.currentLocale === "ru";
+let cv = russian ? ru : en;
+let title = russian ? "История изменений" : "Changelog";
 ---
 
 <MainLayout title={`${cv.name} · ${title}`} description={title}>

@@ -3,21 +3,21 @@ self.oninstall = (event) =>
 self.onactivate = (event) =>
 	event.waitUntil(
 		(async () => {
-			for (const key of await caches.keys()) {
+			for (let key of await caches.keys()) {
 				if (key.startsWith("ivan-") && key !== version) await caches.delete(key);
 			}
 			await self.clients.claim();
 		})(),
 	);
 self.onfetch = (event) => {
-	const request = event.request;
-	const url = new URL(request.url);
-	const path = url.pathname.replace(/\/$/, "") || "/";
+	let { request } = event;
+	let url = new URL(request.url);
+	let path = url.pathname.replace(/\/$/, "") || "/";
 	if (request.method !== "GET" || url.origin !== self.location.origin || !paths.includes(path))
 		return;
 	event.respondWith(
 		(async () => {
-			const cached = await caches.match(path, { cacheName: version });
+			let cached = await caches.match(path, { cacheName: version });
 			if (request.mode === "navigate") {
 				try {
 					return await fetch(request);
