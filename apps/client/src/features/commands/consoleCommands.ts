@@ -29,6 +29,8 @@ export function registerConsoleCommands(
 
 async function profile(resource: "me" | "experience" | "contacts") {
 	let response = await fetch(`/api/${resource}.json`);
-	if (!response.ok) throw new Error(response.statusText);
+	if (!response.ok) {
+		throw new Error(response.statusText);
+	}
 	return response.json();
 }

@@ -60,7 +60,10 @@ let current = links.find((link) => link.id === active);
 		let selector = nav.querySelector<HTMLElement>("[data-selector]");
 
 		function update() {
-			if (!selector) return;
+			if (!selector) {
+				return;
+			}
+
 			let target =
 				nav.querySelector<HTMLElement>("a:focus-visible") ??
 				nav.querySelector<HTMLElement>("a:hover");

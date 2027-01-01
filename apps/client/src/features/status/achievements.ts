@@ -12,15 +12,20 @@ export const badges = {
 
 export type Badge = keyof typeof badges;
 export const ids = Object.keys(badges) as Badge[];
-let key = "ivan:achievements";
+
+const PROGRESS_KEY = "ivan:achievements";
+
+function isUnlockTimestamp(value: unknown): value is number {
+	return (
+		typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= Date.now()
+	);
+}
 
 export function readProgress(): Partial<Record<Badge, number>> {
 	try {
-		let data = JSON.parse(localStorage.getItem(key) || "{}");
+		let data = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
 		return Object.fromEntries(
-			ids
-				.filter((id) => Number.isSafeInteger(data[id]) && data[id] > 0 && data[id] <= Date.now())
-				.map((id) => [id, data[id]]),
+			ids.filter((id) => isUnlockTimestamp(data[id])).map((id) => [id, data[id]]),
 		);
 	} catch {
 		return {};
@@ -29,12 +34,16 @@ export function readProgress(): Partial<Record<Badge, number>> {
 
 export function unlock(id: Badge) {
 	let progress = readProgress();
-	if (progress[id]) return;
+	if (progress[id]) {
+		return;
+	}
+
 	progress[id] = Date.now();
 	try {
-		localStorage.setItem(key, JSON.stringify(progress));
+		localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
 	} catch {
 		return;
 	}
+
 	window.dispatchEvent(new CustomEvent("achievement", { detail: id }));
 }

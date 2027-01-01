@@ -177,23 +177,39 @@ let labels = { ...ui[locale], ...labelsByLocale[locale] };
 <script>
 	import { queryElement } from "#app/utils/queryElement.ts";
 
+	function companyDialog(id: string) {
+		return queryElement("#" + CSS.escape(id), HTMLDialogElement);
+	}
+
+	function switchCompany(dialog: HTMLDialogElement, nextId: string) {
+		let nextDialog = companyDialog(nextId);
+		dialog.close();
+		nextDialog.showModal();
+		queryElement("[aria-current]", HTMLButtonElement, nextDialog).focus();
+	}
+
 	for (let card of document.querySelectorAll<HTMLButtonElement>("[data-company-card]")) {
 		let id = card.getAttribute("aria-controls");
-		if (!id) continue;
-		let dialog = queryElement("#" + CSS.escape(id), HTMLDialogElement);
+		if (!id) {
+			continue;
+		}
+
+		let dialog = companyDialog(id);
 		card.onclick = () => dialog.showModal();
 		dialog.addEventListener("click", (event) => {
-			if (event.target === dialog && !dialog.matches(":hover")) dialog.close();
+			if (event.target === dialog && !dialog.matches(":hover")) {
+				dialog.close();
+			}
 		});
 
 		for (let step of dialog.querySelectorAll<HTMLButtonElement>("[data-era]")) {
 			step.onclick = () => {
 				let era = step.dataset.era;
-				if (!era || era === id) return;
-				let next = queryElement("#" + CSS.escape(era), HTMLDialogElement);
-				dialog.close();
-				next.showModal();
-				queryElement("[aria-current]", HTMLButtonElement, next).focus();
+				if (!era || era === id) {
+					return;
+				}
+
+				switchCompany(dialog, era);
 			};
 		}
 	}

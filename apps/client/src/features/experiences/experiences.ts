@@ -3,6 +3,7 @@ import { descriptions as en } from "./en.ts";
 import { descriptions as ru } from "./ru.ts";
 import { ECompany, type TJob } from "./types.ts";
 
+const HIGHLIGHTS_PER_JOB = 3;
 const DESCRIPTIONS = { en, ru };
 const JOBS = [
 	{ id: ECompany.fundraiseUp, name: "Fundraise Up", start: [2021, 1], end: null },
@@ -23,7 +24,7 @@ export function experienceFacts(jobs: TJob[]) {
 }
 
 export function jobHighlights(job: TJob) {
-	return job.achievements?.slice(0, 3) ?? [];
+	return job.achievements?.slice(0, HIGHLIGHTS_PER_JOB) ?? [];
 }
 
 export function experiences(locale: TLocale) {

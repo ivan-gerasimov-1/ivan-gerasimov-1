@@ -4,8 +4,9 @@ import { matchesCommand, nextCommand } from "./commands.ts";
 
 test("search ignores case and surrounding whitespace but secrets require an exact keyword", () => {
 	assert.ok(matchesCommand(" ПОЧ ", "Скопировать почту"));
-	for (let query of ["", "mat", "matrix!", "secret"])
+	for (let query of ["", "mat", "matrix!", "secret"]) {
 		assert.ok(!matchesCommand(query, "Secret", "matrix"));
+	}
 	assert.ok(matchesCommand(" Matrix ", "Secret", "matrix"));
 });
 test("arrow navigation returns to the input at either end", () => {

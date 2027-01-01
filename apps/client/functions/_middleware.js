@@ -8,10 +8,13 @@ export async function onRequest({ request, env, next }) {
 	) {
 		return next();
 	}
+
 	let [, lang = "en", page = "home"] = route;
 	url.pathname = "/terminal/" + lang + "/" + page + ".txt";
 	let asset = await env.ASSETS.fetch(url.href);
-	if (!asset.ok) return asset;
+	if (!asset.ok) {
+		return asset;
+	}
 	return new Response(asset.body, {
 		status: page === "coffee" ? 418 : 200,
 		headers: {

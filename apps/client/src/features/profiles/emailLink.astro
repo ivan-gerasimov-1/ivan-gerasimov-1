@@ -44,13 +44,17 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 <script>
 	import { queryElement } from "#app/utils/queryElement.ts";
 
+	const NOTICE_DURATION_MS = 2200;
+
 	let copy = queryElement("#copy-email", HTMLButtonElement);
 	let notice = queryElement("#email-status", HTMLElement);
 	let reset: number;
 
 	copy.onclick = async () => {
 		let email = copy.dataset.email;
-		if (!email) return;
+		if (!email) {
+			return;
+		}
 		try {
 			await navigator.clipboard.writeText(email);
 			notice.textContent = notice.dataset.ok ?? "";
@@ -58,6 +62,6 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 			notice.textContent = notice.dataset.error ?? "";
 		}
 		clearTimeout(reset);
-		reset = window.setTimeout(() => (notice.textContent = ""), 2200);
+		reset = window.setTimeout(() => (notice.textContent = ""), NOTICE_DURATION_MS);
 	};
 </script>

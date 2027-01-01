@@ -5,7 +5,7 @@ export const THEME_KEY = "appearance";
 
 export function createThemes(
 	saved: string | null,
-	unlocked: boolean,
+	isPrismUnlocked: boolean,
 	apply: (theme: TTheme) => void,
 ) {
 	let current = available().find((name) => name === saved) ?? ETheme.Midnight;
@@ -23,31 +23,40 @@ export function createThemes(
 	};
 
 	function available() {
-		return THEMES.filter((name) => name !== ETheme.Prism || unlocked);
+		return THEMES.filter((name) => name !== ETheme.Prism || isPrismUnlocked);
 	}
 
 	function unlockPrism() {
-		unlocked = true;
+		isPrismUnlocked = true;
 	}
 
 	function selectByName(name?: string) {
 		let options = available();
 		let requested = name?.toLowerCase();
 		let option = options.find((item) => item.toLowerCase() === requested);
-		if (!option) return options;
+		if (!option) {
+			return options;
+		}
+
 		select(option);
 		return option;
 	}
 
 	function select(name: TTheme) {
-		if (!available().includes(name) || name === current) return;
+		if (!available().includes(name) || name === current) {
+			return;
+		}
+
 		previous = current;
 		current = name;
 		apply(name);
 	}
 
 	function undo() {
-		if (!previous) return;
+		if (!previous) {
+			return;
+		}
+
 		current = previous;
 		previous = undefined;
 		apply(current);

@@ -24,6 +24,8 @@ test("discoveries survive a reload", () => {
 		},
 	};
 	let progress = loadDiscoveries(storage);
-	for (let key of ["matrix", "css", "fact"]) progress.discover(key);
+	for (let key of ["matrix", "css", "fact"]) {
+		progress.discover(key);
+	}
 	assert.ok(loadDiscoveries(storage).complete());
 });

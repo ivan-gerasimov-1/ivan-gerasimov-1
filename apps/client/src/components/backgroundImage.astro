@@ -38,6 +38,8 @@ import background from "#app/assets/background.jpg";
 	import { queryElement } from "#app/utils/queryElement.ts";
 
 	const HOUR_MS = 3_600_000;
+	const HALF_DAY_HOURS = 12;
+	const MAX_HUE_SHIFT_DEGREES = 10;
 
 	let image = queryElement("[data-ambient]", HTMLImageElement);
 	let motion = matchMedia("(prefers-reduced-motion: no-preference)");
@@ -46,14 +48,16 @@ import background from "#app/assets/background.jpg";
 	setInterval(updateTemperature, HOUR_MS);
 
 	window.addEventListener("pointermove", (event) => {
-		if (!motion.matches || event.pointerType !== "mouse") return;
+		if (!motion.matches || event.pointerType !== "mouse") {
+			return;
+		}
 		image.style.setProperty("--x", `${1 - (2 * event.clientX) / innerWidth}%`);
 		image.style.setProperty("--y", `${1 - (2 * event.clientY) / innerHeight}%`);
 	});
 
 	function updateTemperature() {
 		let hour = new Date().getHours();
-		let degrees = -10 * Math.cos((hour * Math.PI) / 12);
+		let degrees = -MAX_HUE_SHIFT_DEGREES * Math.cos((hour * Math.PI) / HALF_DAY_HOURS);
 		image.style.setProperty("--temperature", `${degrees}deg`);
 	}
 </script>

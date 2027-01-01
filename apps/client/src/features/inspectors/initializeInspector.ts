@@ -1,6 +1,11 @@
 import { unlock } from "../status/achievements.ts";
+import { isShortcutBlocked } from "#app/utils/isShortcutBlocked.ts";
 import { queryElement } from "#app/utils/queryElement.ts";
 
+const VIEWPORT_MARGIN = 4;
+const TARGET_GAP = 6;
+const MAX_LABEL_LENGTH = 80;
+const BYTES_PER_KIB = 1024;
 const TARGETS = "[data-component], [data-inspectable], [data-inspect-actions] :is(a, button)";
 
 export function initializeInspector() {
@@ -10,9 +15,13 @@ export function initializeInspector() {
 	let info = queryElement("pre", HTMLPreElement, overlay);
 	let target = queryElement("[data-inspect-start]", HTMLElement);
 	let layer = queryElement("#layer", HTMLSelectElement);
-	layer.onchange = draw;
+
+	// Overlay layout
 	function draw() {
-		if (overlay.hidden) return;
+		if (overlay.hidden) {
+			return;
+		}
+
 		let rect = target.getBoundingClientRect();
 		info.textContent = describe(rect);
 		Object.assign(box.style, {
@@ -21,17 +30,30 @@ export function initializeInspector() {
 			width: `${rect.width}px`,
 			height: `${rect.height}px`,
 		});
+		positionInfo(rect);
+	}
+
+	function positionInfo(rect: DOMRect) {
 		info.style.left = "";
-		info.style.left = `${Math.max(4, Math.min(rect.left, innerWidth - info.offsetWidth - 4))}px`;
-		let top = rect.bottom + 6;
-		if (top + info.offsetHeight + 4 >= innerHeight)
-			top = Math.max(4, rect.top - info.offsetHeight - 6);
+		let rightLimit = innerWidth - info.offsetWidth - VIEWPORT_MARGIN;
+		let left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, rightLimit));
+		info.style.left = `${left}px`;
+
+		let top = rect.bottom + TARGET_GAP;
+		if (top + info.offsetHeight + VIEWPORT_MARGIN >= innerHeight) {
+			top = Math.max(VIEWPORT_MARGIN, rect.top - info.offsetHeight - TARGET_GAP);
+		}
 		info.style.top = `${top}px`;
 	}
 
+	// Layer content
 	function describe(rect: DOMRect) {
-		if (layer.value === "performance") return performanceInfo();
-		if (layer.value === "accessibility") return accessibilityInfo();
+		if (layer.value === "performance") {
+			return performanceInfo();
+		}
+		if (layer.value === "accessibility") {
+			return accessibilityInfo();
+		}
 		if (layer.value === "html") {
 			let clone = target.cloneNode(false);
 			return clone instanceof Element ? clone.outerHTML : "";
@@ -39,7 +61,9 @@ export function initializeInspector() {
 
 		let name = target.dataset.component ?? target.localName;
 		let size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
-		if (layer.value === "components") return `<${name} />\n${size}`;
+		if (layer.value === "components") {
+			return `<${name} />\n${size}`;
+		}
 
 		let style = getComputedStyle(target);
 		return [
@@ -54,10 +78,16 @@ export function initializeInspector() {
 	function accessibilityInfo() {
 		let elements = document.querySelectorAll<HTMLElement>("a[href],button,input,select,[tabindex]");
 		let order = [...elements].filter(
-			(el) => el.tabIndex >= 0 && el.getClientRects().length && el !== layer && el !== exit,
+			(element) =>
+				element.tabIndex >= 0 &&
+				element.getClientRects().length &&
+				element !== layer &&
+				element !== exit,
 		);
 		let label =
-			target.ariaLabel || target.getAttribute("alt") || target.innerText.trim().slice(0, 80);
+			target.ariaLabel ||
+			target.getAttribute("alt") ||
+			target.innerText.trim().slice(0, MAX_LABEL_LENGTH);
 		return [
 			`element: ${target.localName}`,
 			`role: ${target.role || "implicit"}`,
@@ -67,59 +97,76 @@ export function initializeInspector() {
 	}
 
 	function performanceInfo() {
-		let nav = performance.getEntriesByType("navigation")[0];
+		let navigation = performance.getEntriesByType("navigation")[0];
 		if (
 			typeof PerformanceNavigationTiming === "undefined" ||
-			!(nav instanceof PerformanceNavigationTiming)
-		)
+			!(navigation instanceof PerformanceNavigationTiming)
+		) {
 			return "Performance data unavailable";
+		}
 
 		let resources = performance.getEntriesByType("resource");
-		let bytes = nav.transferSize;
+		let bytes = navigation.transferSize;
 		for (let entry of resources) {
-			if (entry instanceof PerformanceResourceTiming) bytes += entry.transferSize;
+			if (entry instanceof PerformanceResourceTiming) {
+				bytes += entry.transferSize;
+			}
 		}
 		return [
-			`DOM ready: ${Math.round(nav.domContentLoadedEventEnd)} ms`,
+			`DOM ready: ${Math.round(navigation.domContentLoadedEventEnd)} ms`,
 			`${resources.length} resources`,
-			`Transferred: ${Math.round(bytes / 1024)} KiB`,
+			`Transferred: ${Math.round(bytes / BYTES_PER_KIB)} KiB`,
 		].join("\n");
 	}
 
+	// Visibility and input
 	function toggle() {
-		layer.hidden = overlay.hidden = exit.hidden = !overlay.hidden;
+		let isHidden = !overlay.hidden;
+		exit.hidden = isHidden;
+		overlay.hidden = isHidden;
+		layer.hidden = isHidden;
+
 		document.body.classList.toggle("inspecting", !overlay.hidden);
-		if (!overlay.hidden) unlock("inspect");
+		if (!overlay.hidden) {
+			unlock("inspect");
+		}
 		draw();
 	}
-	exit.onclick = toggle;
+
 	function close() {
-		if (!overlay.hidden) toggle();
+		if (!overlay.hidden) {
+			toggle();
+		}
 	}
+
+	layer.onchange = draw;
+	exit.onclick = toggle;
+
 	window.addEventListener("keydown", (event) => {
-		if (
-			event.repeat ||
-			event.metaKey ||
-			event.ctrlKey ||
-			event.altKey ||
-			document.querySelector("dialog[open],input:focus,textarea:focus,[contenteditable]:focus")
-		)
+		if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || isShortcutBlocked()) {
 			return;
+		}
 		if (
 			event.code === "Backquote" ||
 			event.key === "~" ||
 			(event.key === "Escape" && !overlay.hidden)
-		)
+		) {
 			toggle();
+		}
 	});
+
 	window.addEventListener("pointermove", (event) => {
-		if (overlay.hidden || !(event.target instanceof Element)) return;
+		if (overlay.hidden || !(event.target instanceof Element)) {
+			return;
+		}
+
 		let node = event.target.closest<HTMLElement>(TARGETS);
 		if (node && node !== target) {
 			target = node;
 			draw();
 		}
 	});
+
 	document.addEventListener("focusin", (event) => {
 		if (
 			!overlay.hidden &&
@@ -132,6 +179,7 @@ export function initializeInspector() {
 			draw();
 		}
 	});
+
 	window.addEventListener("resize", draw);
 	window.addEventListener("scroll", draw);
 	return { toggle, close };

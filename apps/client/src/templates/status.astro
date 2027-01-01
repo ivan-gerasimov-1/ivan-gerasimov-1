@@ -5,27 +5,29 @@ import { badges, ids } from "#app/features/status/achievements.ts";
 import { build } from "#app/features/status/build.ts";
 
 let locale = resolveLocale(Astro.currentLocale);
-let ru = locale === "ru";
-let title = ru ? "Статус сайта" : "Site status";
-let names = ru ? ["Версия", "Фреймворк", "Аналитика", "Языки", "Пасхалки"] : Object.keys(build);
+let isRussian = locale === "ru";
+let title = isRussian ? "Статус сайта" : "Site status";
+let names = isRussian
+	? ["Версия", "Фреймворк", "Аналитика", "Языки", "Пасхалки"]
+	: Object.keys(build);
 ---
 
 <MainLayout {title} description={title}>
 	<main class="mx-auto w-full max-w-2xl px-6 py-14 text-sm">
 		<nav class="flex justify-between">
-			<a href={createI18nLink("/", locale)}>← {ru ? "На главную" : "Home"}</a>
-			<a href={ru ? "/status" : "/ru/status"}>{ru ? "English" : "Русский"}</a>
+			<a href={createI18nLink("/", locale)}>← {isRussian ? "На главную" : "Home"}</a>
+			<a href={isRussian ? "/status" : "/ru/status"}>{isRussian ? "English" : "Русский"}</a>
 		</nav>
 		<h1 class="mt-12 mb-6 text-3xl font-bold">{title}</h1>
 		<dl class="space-y-3 rounded-xl border border-white/15 bg-black/20 p-5">
-			{Object.values(build).map((value, i) => (
+			{Object.values(build).map((value, fieldIndex) => (
 				<div class="flex justify-between">
-					<dt>{names[i]}</dt>
+					<dt>{names[fieldIndex]}</dt>
 					<dd>{value}</dd>
 				</div>
 			))}
 			<div class="flex justify-between">
-				<dt>{ru ? "Сеть браузера" : "Browser network"}</dt>
+				<dt>{isRussian ? "Сеть браузера" : "Browser network"}</dt>
 				<dd id="network">—</dd>
 			</div>
 		</dl>
@@ -34,17 +36,19 @@ let names = ru ? ["Версия", "Фреймворк", "Аналитика", "�
 		</a>
 		<section class="mt-12" id="achievements">
 			<h2 class="flex justify-between text-xl font-bold">
-				{ru ? "Достижения" : "Achievements"} <output id="score"></output>
+				{isRussian ? "Достижения" : "Achievements"} <output id="score"></output>
 			</h2>
 			<p class="my-3 text-zinc-300">
-				{ru ? "Прогресс хранится только в этом браузере." : "Progress stays in this browser."}
+				{isRussian
+					? "Прогресс хранится только в этом браузере."
+					: "Progress stays in this browser."}
 			</p>
 			<ul>
 				{ids.map((id) => (
 					<li class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 py-4">
 						<div>
 							<strong>{badges[id][0]}</strong>
-							<p class="text-xs text-zinc-300">{badges[id][ru ? 2 : 1]}</p>
+							<p class="text-xs text-zinc-300">{badges[id][isRussian ? 2 : 1]}</p>
 						</div>
 						<span id={id + "-date"} class="text-xs text-emerald-300">
 							—
@@ -55,11 +59,11 @@ let names = ru ? ["Версия", "Фреймворк", "Аналитика", "�
 			<form id="redeem" class="mt-6 flex gap-2">
 				<input
 					required
-					aria-label={ru ? "Код" : "Code"}
-					placeholder={ru ? "Секретный код" : "Secret code"}
+					aria-label={isRussian ? "Код" : "Code"}
+					placeholder={isRussian ? "Секретный код" : "Secret code"}
 					class="min-w-0 grow rounded border border-white/30 p-3"
 				/>
-				<button class="cursor-pointer underline">{ru ? "Проверить" : "Unlock"}</button>
+				<button class="cursor-pointer underline">{isRussian ? "Проверить" : "Unlock"}</button>
 			</form>
 			<p role="status" id="feedback"></p>
 		</section>
@@ -70,10 +74,12 @@ let names = ru ? ["Версия", "Фреймворк", "Аналитика", "�
 	import { queryElement } from "#app/utils/queryElement.ts";
 
 	let locale = document.documentElement.lang;
-	let ru = locale === "ru";
+	let isRussian = locale === "ru";
 	let form = queryElement("#redeem", HTMLFormElement);
 	let input = queryElement("input", HTMLInputElement, form);
-	function render() {
+
+	// Progress and connection status
+	function renderProgress() {
 		let progress = readProgress();
 		queryElement("#score", HTMLElement).textContent =
 			Object.keys(progress).length + "/" + ids.length;
@@ -85,25 +91,32 @@ let names = ru ? ["Версия", "Фреймворк", "Аналитика", "�
 		}
 		form.hidden = Boolean(progress.terminal);
 	}
-	function network() {
+
+	function renderNetwork() {
 		queryElement("#network", HTMLElement).textContent = navigator.onLine ? "Online" : "Offline";
 	}
+
+	// Terminal code redemption
 	form.onsubmit = (event) => {
 		event.preventDefault();
-		let valid = input.value.trim().toUpperCase() === "EARL-GREY";
-		if (valid) unlock("terminal");
-		queryElement("#feedback", HTMLElement).textContent = valid
+		let isValid = input.value.trim().toUpperCase() === "EARL-GREY";
+		if (isValid) {
+			unlock("terminal");
+		}
+		let failureMessage = isRussian ? "Не тот код" : "Try again";
+		queryElement("#feedback", HTMLElement).textContent = isValid
 			? "✓ Terminally Online"
-			: ru
-				? "Не тот код"
-				: "Try again";
+			: failureMessage;
 	};
-	window.addEventListener("achievement", render);
-	window.addEventListener("storage", render);
-	window.addEventListener("pageshow", render);
-	window.addEventListener("online", network);
-	window.addEventListener("offline", network);
-	network();
+
+	// Initial render and updates
+	window.addEventListener("achievement", renderProgress);
+	window.addEventListener("storage", renderProgress);
+	window.addEventListener("pageshow", renderProgress);
+	window.addEventListener("online", renderNetwork);
+	window.addEventListener("offline", renderNetwork);
+
+	renderNetwork();
 	unlock("status");
-	render();
+	renderProgress();
 </script>

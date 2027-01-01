@@ -25,16 +25,16 @@ type Props = TProfile;
 
 let { name, role, description, email, cv, socialLinks } = Astro.props;
 let locale = resolveLocale(Astro.currentLocale);
-let ru = locale === "ru";
+let isRussian = locale === "ru";
 let jobs = experiences(locale);
 let companies = timelineCompanies(jobs, locale);
 let facts = experienceFacts(jobs);
 let labels = labelsByLocale[locale];
 let commands = [
 	{ id: EMainCommand.Theme, label: ui[locale].appearance },
-	{ id: "achievements", label: ru ? "Достижения" : "Achievements" },
-	{ id: "status", label: ru ? "Статус сайта" : "Site status" },
-	{ id: "mom", label: ru ? "Режим для мамы · Mom Mode" : "Toggle Mom Mode" },
+	{ id: "achievements", label: isRussian ? "Достижения" : "Achievements" },
+	{ id: "status", label: isRussian ? "Статус сайта" : "Site status" },
+	{ id: "mom", label: isRussian ? "Режим для мамы · Mom Mode" : "Toggle Mom Mode" },
 	...eggActions(locale),
 	{ id: EMainCommand.Reset, label: labels.production },
 	{ id: EMainCommand.Inspect, label: labels.developerMode + " · ~" },
@@ -69,7 +69,7 @@ let links = [
 			<span data-inspectable class="mt-1 text-[clamp(1rem,2vw,1.5rem)] tracking-[-0.5px]">
 				<span data-technical>{role}</span>
 				<span data-mom>
-					{ru
+					{isRussian
 						? "Программист. Да, всё ещё за компьютером."
 						: "Programmer. Yes, still on the computer."}
 				</span>
@@ -79,7 +79,7 @@ let links = [
 		<div data-component="Description" class="col-start-2 row-start-2 max-w-[40rem]">
 			<div data-technical set:html={description} />
 			<p data-mom>
-				{ru
+				{isRussian
 					? "Я делаю программы, которые работают в интернете. Иногда они работают даже без интернета. За десять лет научился ещё и помогать другим программистам. Нажми на название компании — расскажу, чем там занимался."
 					: "I make programs that work on the internet. Sometimes they even work without it. After ten years I’ve also learned how to help other programmers. Pick a company and I’ll tell you about it."}
 			</p>
@@ -104,7 +104,7 @@ let links = [
 
 			<Link to={cv.link} target="_blank" download>
 				<span data-technical>{cv.label}</span>
-				<span data-mom>{ru ? "Резюме для тёти Лены" : "Résumé for Aunt Lena"}</span>
+				<span data-mom>{isRussian ? "Резюме для тёти Лены" : "Résumé for Aunt Lena"}</span>
 			</Link>
 		</div>
 
@@ -143,24 +143,37 @@ let links = [
 	import { initializeEggs } from "#app/features/eggs/initializeEggs.ts";
 	import { loadDiscoveries } from "#app/features/eggs/discoveryStorage.ts";
 	import { EGG_ACTIONS, MATRIX_KEYWORD } from "#app/features/eggs/types.ts";
-
 	import { unlock } from "#app/features/status/achievements.ts";
 
-	let storage: Storage | undefined;
-	try {
-		storage = window.localStorage;
-	} catch {}
-	let statusPath = document.documentElement.lang === "ru" ? "/ru/status" : "/status";
-	function setMom(enabled: boolean) {
-		document.body.classList.toggle("mom", enabled);
-		if (enabled) unlock("mom");
+	// Saved preferences
+	function getStorage() {
 		try {
-			storage?.setItem("mom", String(enabled));
+			return window.localStorage;
+		} catch {
+			return undefined;
+		}
+	}
+
+	let storage = getStorage();
+	let statusPath = document.documentElement.lang === "ru" ? "/ru/status" : "/status";
+
+	function setMomMode(isEnabled: boolean) {
+		document.body.classList.toggle("mom", isEnabled);
+		if (isEnabled) {
+			unlock("mom");
+		}
+		try {
+			storage?.setItem("mom", String(isEnabled));
 		} catch {}
 	}
+
 	try {
-		if (storage?.getItem("mom") === "true") setMom(true);
+		if (storage?.getItem("mom") === "true") {
+			setMomMode(true);
+		}
 	} catch {}
+
+	// Interactive features
 	let discoveries = loadDiscoveries(storage);
 	let themes = initializeThemes(storage, discoveries.complete());
 	let eggs = initializeEggs(discoveries, () => {
@@ -168,11 +181,13 @@ let links = [
 		unlock("eggs");
 	});
 	let inspector = initializeInspector();
+
+	// Commands
 	registerConsoleCommands(themes.selectByName, MATRIX_KEYWORD);
 	initializeCommands([
 		{ id: "status", execute: () => location.assign(statusPath) },
 		{ id: "achievements", execute: () => location.assign(statusPath + "#achievements") },
-		{ id: "mom", execute: () => setMom(!document.body.classList.contains("mom")) },
+		{ id: "mom", execute: () => setMomMode(!document.body.classList.contains("mom")) },
 		{ id: EMainCommand.Theme, execute: themes.open },
 		...EGG_ACTIONS.map((id) => ({ id, execute: () => eggs.run(id) })),
 		{ id: EMainCommand.Reset, execute: reset },
@@ -180,7 +195,7 @@ let links = [
 	]);
 
 	function reset() {
-		setMom(false);
+		setMomMode(false);
 		themes.reset();
 		eggs.reset();
 		inspector.close();

@@ -13,26 +13,45 @@ export function initializeCommands(commands: TCommandHandler[]) {
 	let copy = queryElement("[data-copy]", HTMLButtonElement, palette);
 	let { empty = "", success = "", failure = "" } = status.dataset;
 
-	if (!/Mac|iPhone|iPad/.test(navigator.platform)) launcher.textContent = "Ctrl K";
+	if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
+		launcher.textContent = "Ctrl K";
+	}
 
+	// Palette controls
 	launcher.onclick = () => {
 		input.value = "";
-		filter();
+		filterCommands();
 		palette.showModal();
 		input.focus();
 	};
-	input.oninput = filter;
+	input.oninput = filterCommands;
 	form.onsubmit = (event) => {
-		if (event.submitter === null) event.preventDefault();
+		if (event.submitter === null) {
+			event.preventDefault();
+		}
 	};
-	window.addEventListener("keydown", (event) => {
+
+	window.addEventListener("keydown", handleKeydown);
+
+	// Keyboard navigation
+	function togglePalette() {
+		if (palette.open) {
+			palette.close();
+		} else if (!document.querySelector("dialog[open]")) {
+			launcher.click();
+		}
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
 		if ((event.metaKey || event.ctrlKey) && event.code === "KeyK") {
 			event.preventDefault();
-			if (palette.open) palette.close();
-			else if (!document.querySelector("dialog[open]")) launcher.click();
+			togglePalette();
 			return;
 		}
-		if (!palette.open) return;
+		if (!palette.open) {
+			return;
+		}
+
 		let visible = actions.filter((item) => !item.hidden);
 		if (event.key === "Enter" && event.target === input) {
 			event.preventDefault();
@@ -41,15 +60,23 @@ export function initializeCommands(commands: TCommandHandler[]) {
 		if (event.key === "ArrowUp" || event.key === "ArrowDown") {
 			event.preventDefault();
 			let active = document.activeElement;
-			let next = nextCommand(visible, active instanceof HTMLElement ? active : null, event.key);
+			let activeCommand = active instanceof HTMLElement ? active : null;
+			let next = nextCommand(visible, activeCommand, event.key);
 			(next ?? input).focus();
 		}
-	});
-	for (let link of palette.querySelectorAll("a")) link.onclick = () => palette.close();
+	}
+
+	// Command actions
+	for (let link of palette.querySelectorAll("a")) {
+		link.onclick = () => palette.close();
+	}
 
 	for (let button of actions) {
 		let command = commands.find(({ id }) => id === button.dataset.action);
-		if (!command) continue;
+		if (!command) {
+			continue;
+		}
+
 		button.onclick = () => {
 			palette.close();
 			command.execute();
@@ -58,7 +85,9 @@ export function initializeCommands(commands: TCommandHandler[]) {
 
 	copy.onclick = async () => {
 		let email = copy.dataset.copy;
-		if (!email) return;
+		if (!email) {
+			return;
+		}
 
 		try {
 			await navigator.clipboard.writeText(email);
@@ -68,7 +97,7 @@ export function initializeCommands(commands: TCommandHandler[]) {
 		}
 	};
 
-	function filter() {
+	function filterCommands() {
 		for (let action of actions) {
 			action.hidden = !matchesCommand(input.value, action.textContent, action.dataset.keyword);
 		}

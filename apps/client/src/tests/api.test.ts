@@ -30,6 +30,8 @@ test("public profile only exposes API fields and shares the standalone experienc
 	]);
 	for (let job of profile.experience) {
 		assert.ok(job.company && job.position && job.years);
-		for (let key of Object.keys(job)) assert.ok(fields.has(key), key);
+		for (let key of Object.keys(job)) {
+			assert.ok(fields.has(key), key);
+		}
 	}
 });

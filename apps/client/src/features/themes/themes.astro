@@ -34,7 +34,9 @@ let labels = ui[resolveLocale(Astro.currentLocale)];
 >
 	try {
 		let saved = localStorage.getItem(key);
-		if (publicThemes.includes(saved)) document.body.dataset.theme = saved;
+		if (publicThemes.includes(saved)) {
+			document.body.dataset.theme = saved;
+		}
 	} catch {}
 </script>
 <style is:global>

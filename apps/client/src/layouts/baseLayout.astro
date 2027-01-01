@@ -65,40 +65,70 @@ let { title, description, class: className } = Astro.props;
 			import { badges, unlock, type Badge } from "#app/features/status/achievements.ts";
 			import { SECRETS } from "#app/features/eggs/types.ts";
 
+			const BADGE_DURATION_MS = 4500;
+
 			let toast = queryElement("#badge", HTMLElement);
-			let timer: number;
-			window.addEventListener("achievement", (event) => {
+			let hideToastTimer: number;
+
+			window.addEventListener("achievement", showAchievement);
+			unlockPageAchievements();
+			registerOfflineSupport();
+
+			// Achievements
+			function showAchievement(event: Event) {
 				let id = (event as CustomEvent<Badge>).detail;
-				if (id === "status" || id === "terminal") return;
+				if (id === "status" || id === "terminal") {
+					return;
+				}
 				queryElement("a", HTMLAnchorElement, toast).textContent = badges[id][0];
 				toast.hidden = false;
-				clearTimeout(timer);
-				timer = window.setTimeout(() => {
+				clearTimeout(hideToastTimer);
+				hideToastTimer = window.setTimeout(() => {
 					toast.hidden = true;
-				}, 4500);
-			});
-			let path = location.pathname.replace(/\/$/, "");
-			if (path.endsWith("/cv")) unlock("cv");
-			if (path.endsWith("/changelog")) unlock("changelog");
-			if (!navigator.onLine) unlock("offline");
-			try {
-				if (SECRETS.every((secret) => localStorage.getItem("egg:" + secret))) unlock("eggs");
-			} catch {}
+				}, BADGE_DURATION_MS);
+			}
 
-			if (import.meta.env.PROD && "serviceWorker" in navigator) {
+			function unlockPageAchievements() {
+				let path = location.pathname.replace(/\/$/, "");
+				if (path.endsWith("/cv")) {
+					unlock("cv");
+				}
+				if (path.endsWith("/changelog")) {
+					unlock("changelog");
+				}
+				if (!navigator.onLine) {
+					unlock("offline");
+				}
+				try {
+					if (SECRETS.every((secret) => localStorage.getItem("egg:" + secret))) {
+						unlock("eggs");
+					}
+				} catch {}
+			}
+
+			// Offline support
+			function registerOfflineSupport() {
+				if (!import.meta.env.PROD || !("serviceWorker" in navigator)) {
+					return;
+				}
+
 				navigator.serviceWorker
 					.register("/sw.js")
 					.then(() => navigator.serviceWorker.ready)
-					.then(() => {
-						let offline = queryElement("#offline", HTMLElement);
-						function update() {
-							offline.hidden = navigator.onLine;
-						}
-						window.addEventListener("online", update);
-						window.addEventListener("offline", update);
-						update();
-					})
+					.then(watchConnection)
 					.catch(console.warn);
+			}
+
+			function watchConnection() {
+				let offline = queryElement("#offline", HTMLElement);
+
+				function updateOfflineNotice() {
+					offline.hidden = navigator.onLine;
+				}
+
+				window.addEventListener("online", updateOfflineNotice);
+				window.addEventListener("offline", updateOfflineNotice);
+				updateOfflineNotice();
 			}
 		</script>
 	</body>
