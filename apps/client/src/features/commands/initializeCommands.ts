@@ -3,6 +3,28 @@ import { queryElement } from "#app/utils/queryElement.ts";
 import { matchesCommand, nextCommand } from "./commands.ts";
 import type { TCommandHandler } from "./types.ts";
 
+function bindCommands(
+	palette: HTMLDialogElement,
+	actions: HTMLElement[],
+	commands: TCommandHandler[],
+) {
+	for (let link of palette.querySelectorAll("a")) {
+		link.onclick = () => palette.close();
+	}
+
+	for (let button of actions) {
+		let command = commands.find(({ id }) => id === button.dataset.action);
+		if (!command) {
+			continue;
+		}
+
+		button.onclick = () => {
+			palette.close();
+			command.execute();
+		};
+	}
+}
+
 export function initializeCommands(commands: TCommandHandler[]) {
 	let launcher = queryElement("#launcher", HTMLButtonElement);
 	let palette = queryElement("#commands", HTMLDialogElement);
@@ -55,37 +77,25 @@ export function initializeCommands(commands: TCommandHandler[]) {
 			return;
 		}
 
-		let visibleCommands = actions.filter((action) => !action.hidden);
-
 		if (event.key === "Enter" && event.target === input) {
 			event.preventDefault();
-			visibleCommands[0]?.click();
+			actions.find(isVisible)?.click();
+			return;
 		}
-		if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-			event.preventDefault();
-			let active = document.activeElement;
-			let activeCommand = active instanceof HTMLElement ? active : null;
-			let nextFocus = nextCommand(visibleCommands, activeCommand, event.key) ?? input;
-			nextFocus.focus();
+
+		if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+			return;
 		}
+
+		event.preventDefault();
+		let active = document.activeElement;
+		let current = active instanceof HTMLElement ? active : null;
+		let next = nextCommand(actions.filter(isVisible), current, event.key);
+		(next ?? input).focus();
 	}
 
 	// Command actions
-	for (let link of palette.querySelectorAll("a")) {
-		link.onclick = () => palette.close();
-	}
-
-	for (let button of actions) {
-		let command = commands.find(({ id }) => id === button.dataset.action);
-		if (!command) {
-			continue;
-		}
-
-		button.onclick = () => {
-			palette.close();
-			command.execute();
-		};
-	}
+	bindCommands(palette, actions, commands);
 
 	copy.onclick = async () => {
 		let email = copy.dataset.copy;
@@ -101,12 +111,15 @@ export function initializeCommands(commands: TCommandHandler[]) {
 		}
 	};
 
+	function isVisible(action: HTMLElement) {
+		return !action.hidden;
+	}
+
 	function filterCommands() {
 		for (let action of actions) {
 			action.hidden = !matchesCommand(input.value, action.textContent, action.dataset.keyword);
 		}
 
-		let hasNoMatches = actions.every((action) => action.hidden);
-		status.textContent = hasNoMatches ? empty : "";
+		status.textContent = actions.some(isVisible) ? "" : empty;
 	}
 }
