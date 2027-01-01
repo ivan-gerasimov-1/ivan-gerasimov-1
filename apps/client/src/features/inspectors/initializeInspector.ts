@@ -1,12 +1,24 @@
+import { describeTarget } from "./describeTarget.ts";
 import { unlock } from "../status/achievements.ts";
 import { isShortcutBlocked } from "#app/utils/isShortcutBlocked.ts";
 import { queryElement } from "#app/utils/queryElement.ts";
 
 const VIEWPORT_MARGIN = 4;
 const TARGET_GAP = 6;
-const MAX_LABEL_LENGTH = 80;
-const BYTES_PER_KIB = 1024;
 const TARGETS = "[data-component], [data-inspectable], [data-inspect-actions] :is(a, button)";
+
+function positionInfo(info: HTMLElement, rect: DOMRect) {
+	info.style.left = "";
+	let rightLimit = innerWidth - info.offsetWidth - VIEWPORT_MARGIN;
+	let left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, rightLimit));
+	info.style.left = `${left}px`;
+
+	let top = rect.bottom + TARGET_GAP;
+	if (top + info.offsetHeight + VIEWPORT_MARGIN >= innerHeight) {
+		top = Math.max(VIEWPORT_MARGIN, rect.top - info.offsetHeight - TARGET_GAP);
+	}
+	info.style.top = `${top}px`;
+}
 
 export function initializeInspector() {
 	let overlay = queryElement("#inspector", HTMLElement);
@@ -23,116 +35,25 @@ export function initializeInspector() {
 		}
 
 		let rect = target.getBoundingClientRect();
-		info.textContent = describe(rect);
+		info.textContent = describeTarget(target, rect, layer, exit);
 		Object.assign(box.style, {
 			left: `${rect.left}px`,
 			top: `${rect.top}px`,
 			width: `${rect.width}px`,
 			height: `${rect.height}px`,
 		});
-		positionInfo(rect);
-	}
-
-	function positionInfo(rect: DOMRect) {
-		info.style.left = "";
-		let rightLimit = innerWidth - info.offsetWidth - VIEWPORT_MARGIN;
-		let left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, rightLimit));
-		info.style.left = `${left}px`;
-
-		let top = rect.bottom + TARGET_GAP;
-		if (top + info.offsetHeight + VIEWPORT_MARGIN >= innerHeight) {
-			top = Math.max(VIEWPORT_MARGIN, rect.top - info.offsetHeight - TARGET_GAP);
-		}
-		info.style.top = `${top}px`;
-	}
-
-	// Layer content
-	function describe(rect: DOMRect) {
-		if (layer.value === "performance") {
-			return performanceInfo();
-		}
-		if (layer.value === "accessibility") {
-			return accessibilityInfo();
-		}
-		if (layer.value === "html") {
-			let clone = target.cloneNode(false);
-			return clone instanceof Element ? clone.outerHTML : "";
-		}
-
-		let name = target.dataset.component ?? target.localName;
-		let size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
-		if (layer.value === "components") {
-			return `<${name} />\n${size}`;
-		}
-
-		let style = getComputedStyle(target);
-		return [
-			`<${name} />  ${size}`,
-			`padding: ${style.padding}`,
-			`margin: ${style.margin}`,
-			`${style.fontFamily.split(",")[0]} ${style.fontSize}`,
-			style.color,
-		].join("\n");
-	}
-
-	function pageTabOrder() {
-		let elements = document.querySelectorAll<HTMLElement>("a[href],button,input,select,[tabindex]");
-		return [...elements].filter(
-			(element) =>
-				element.tabIndex >= 0 &&
-				element.getClientRects().length &&
-				element !== layer &&
-				element !== exit,
-		);
-	}
-
-	function accessibilityInfo() {
-		let tabOrder = pageTabOrder();
-		let label =
-			target.ariaLabel ||
-			target.getAttribute("alt") ||
-			target.innerText.trim().slice(0, MAX_LABEL_LENGTH);
-
-		return [
-			`element: ${target.localName}`,
-			`role: ${target.role || "implicit"}`,
-			`label: ${label}`,
-			`Tab: ${tabOrder.indexOf(target) + 1 || "—"}`,
-		].join("\n");
-	}
-
-	function performanceInfo() {
-		let navigation = performance.getEntriesByType("navigation")[0];
-		if (
-			typeof PerformanceNavigationTiming === "undefined" ||
-			!(navigation instanceof PerformanceNavigationTiming)
-		) {
-			return "Performance data unavailable";
-		}
-
-		let resources = performance.getEntriesByType("resource");
-		let bytes = navigation.transferSize;
-		for (let entry of resources) {
-			if (entry instanceof PerformanceResourceTiming) {
-				bytes += entry.transferSize;
-			}
-		}
-		return [
-			`DOM ready: ${Math.round(navigation.domContentLoadedEventEnd)} ms`,
-			`${resources.length} resources`,
-			`Transferred: ${Math.round(bytes / BYTES_PER_KIB)} KiB`,
-		].join("\n");
+		positionInfo(info, rect);
 	}
 
 	// Visibility and input
 	function toggle() {
-		let shouldHide = !overlay.hidden;
-		exit.hidden = shouldHide;
-		overlay.hidden = shouldHide;
-		layer.hidden = shouldHide;
+		let isOpening = Boolean(overlay.hidden);
+		exit.hidden = !isOpening;
+		overlay.hidden = !isOpening;
+		layer.hidden = !isOpening;
 
-		document.body.classList.toggle("inspecting", !overlay.hidden);
-		if (!overlay.hidden) {
+		document.body.classList.toggle("inspecting", isOpening);
+		if (isOpening) {
 			unlock("inspect");
 		}
 		draw();
