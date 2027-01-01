@@ -99,8 +99,8 @@ type Props = { alt: string };
 <script>
 	import { queryElement } from "#app/utils/queryElement.ts";
 
-	let photo = queryElement("#portrait", HTMLElement);
-	const motion = matchMedia("(prefers-reduced-motion: no-preference) and (any-hover: hover)");
+	type TSpring = ReturnType<typeof createSpring>;
+
 	const MAX_SHIFT_PX = 3.5;
 	const REACH_RADII = 5;
 	const REST_LIGHT = { x: -0.45, y: -0.6 };
@@ -113,24 +113,26 @@ type Props = { alt: string };
 	const REST_DISTANCE = 0.01;
 	const REST_SPEED = 0.1;
 
+	let photo = queryElement("#portrait", HTMLElement);
+	let motion = matchMedia("(prefers-reduced-motion: no-preference) and (any-hover: hover)");
+	let horizontal = createSpring("--shift-x");
+	let vertical = createSpring("--shift-y");
+	let springs = [horizontal, vertical];
+	let frame = 0;
+	let lastTime = 0;
+
 	function createSpring(property: string) {
 		return { property, position: 0, velocity: 0, target: 0 };
 	}
 
-	const horizontal = createSpring("--shift-x");
-	const vertical = createSpring("--shift-y");
-	const springs = [horizontal, vertical];
-	let frame = 0;
-	let lastTime = 0;
-
-	function advanceSpring(spring: typeof horizontal, steps: number, step: number) {
+	function advanceSpring(spring: TSpring, steps: number, step: number) {
 		for (let index = 0; index < steps; index++) {
-			const force = STIFFNESS * (spring.target - spring.position) - DAMPING * spring.velocity;
+			let force = STIFFNESS * (spring.target - spring.position) - DAMPING * spring.velocity;
 			spring.velocity += force * step;
 			spring.position += spring.velocity * step;
 		}
 
-		const isAtRest =
+		let isAtRest =
 			Math.abs(spring.position - spring.target) < REST_DISTANCE &&
 			Math.abs(spring.velocity) < REST_SPEED;
 		if (isAtRest) {
@@ -141,13 +143,14 @@ type Props = { alt: string };
 	}
 
 	function animate(time: number) {
-		const elapsed = Math.min(MAX_FRAME_SECONDS, Math.max(0, time - lastTime) / 1000);
+		let elapsed = Math.min(MAX_FRAME_SECONDS, Math.max(0, time - lastTime) / 1000);
 		lastTime = time;
-		const steps = Math.ceil(elapsed * STEPS_PER_SECOND) || 1;
+		let steps = Math.max(1, Math.ceil(elapsed * STEPS_PER_SECOND));
+		let step = elapsed / steps;
 		let isMoving = false;
 
-		for (const spring of springs) {
-			if (!advanceSpring(spring, steps, elapsed / steps)) {
+		for (let spring of springs) {
+			if (!advanceSpring(spring, steps, step)) {
 				isMoving = true;
 			}
 			photo.style.setProperty(spring.property, `${spring.position}px`);
@@ -158,9 +161,9 @@ type Props = { alt: string };
 
 	/** Snap only the destination so the photo settles sharply without stepping during motion. */
 	function moveTo(offsetX: number, offsetY: number) {
-		const ratio = window.devicePixelRatio;
-		const targetX = Math.round(offsetX * ratio) / ratio;
-		const targetY = Math.round(offsetY * ratio) / ratio;
+		let ratio = window.devicePixelRatio;
+		let targetX = Math.round(offsetX * ratio) / ratio;
+		let targetY = Math.round(offsetY * ratio) / ratio;
 		if (horizontal.target === targetX && vertical.target === targetY) {
 			return;
 		}
@@ -184,7 +187,7 @@ type Props = { alt: string };
 
 		cancelAnimationFrame(frame);
 		frame = 0;
-		for (const spring of springs) {
+		for (let spring of springs) {
 			spring.position = 0;
 			spring.velocity = 0;
 			spring.target = 0;
@@ -197,23 +200,23 @@ type Props = { alt: string };
 			return;
 		}
 
-		const rect = photo.getBoundingClientRect();
-		const radius = rect.width / 2;
-		const offsetX = event.clientX - rect.left - radius;
-		const offsetY = event.clientY - rect.top - rect.height / 2;
-		const distance = Math.hypot(offsetX, offsetY);
+		let rect = photo.getBoundingClientRect();
+		let radius = rect.width / 2;
+		let offsetX = event.clientX - rect.left - radius;
+		let offsetY = event.clientY - rect.top - rect.height / 2;
+		let distance = Math.hypot(offsetX, offsetY);
 		if (!radius || distance >= REACH_RADII * radius) {
 			resetPortrait();
 			return;
 		}
 
-		const scale = Math.max(radius, distance);
-		const fade = Math.max(0, (distance / radius - 1) / (REACH_RADII - 1));
-		const shift = (MAX_SHIFT_PX * (1 - fade)) / scale;
+		let scale = Math.max(radius, distance);
+		let fade = Math.max(0, (distance / radius - 1) / (REACH_RADII - 1));
+		let shift = (MAX_SHIFT_PX * (1 - fade)) / scale;
 		moveTo(offsetX * shift, offsetY * shift);
 
-		const lightX = (offsetX / scale) * (1 - fade) + REST_LIGHT.x * fade;
-		const lightY = (offsetY / scale) * (1 - fade) + REST_LIGHT.y * fade;
+		let lightX = (offsetX / scale) * (1 - fade) + REST_LIGHT.x * fade;
+		let lightY = (offsetY / scale) * (1 - fade) + REST_LIGHT.y * fade;
 		photo.style.setProperty("--light-x", String(lightX));
 		photo.style.setProperty("--light-y", String(lightY));
 	}
